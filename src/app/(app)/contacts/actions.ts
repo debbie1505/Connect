@@ -1,0 +1,163 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { parseLinkedInConnections } from "@/lib/linkedin";
+import { askSchema, contactSchema, interactionSchema } from "@/lib/schemas";
+import { createClient } from "@/lib/supabase/server";
+import { userNow } from "@/lib/user-day";
+
+// Server actions are public endpoints: every one re-validates its input with Zod, and RLS makes
+// sure a user can only ever read or change their own rows, whatever ids they send.
+
+export type FormState = {
+  status: "idle" | "success" | "error";
+  message?: string;
+  /** What the user typed, so the form can show it again after an error. */
+  values?: Record<string, string>;
+};
+
+const raw = (formData: FormData) =>
+  Object.fromEntries([...formData].filter(([k, v]) => !k.startsWith("$") && typeof v === "string")) as Record<string, string>;
+
+const firstIssue = (e: z.ZodError) => e.issues[0]?.message ?? "Check the form.";
+
+function duplicateLinkedIn(error: { code?: string; message?: string } | null) {
+  return error?.code === "23505" && error.message?.includes("contacts_user_linkedin");
+}
+
+// ─── Contacts ─────────────────────────────────────────────────────────────────
+
+export async function createContact(_prev: FormState, formData: FormData): Promise<FormState> {
+  const values = raw(formData);
+  const parsed = contactSchema.safeParse(values);
+  if (!parsed.success) return { status: "error", message: firstIssue(parsed.error), values };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("contacts").insert(parsed.data).select("id").single();
+  if (duplicateLinkedIn(error)) {
+    return { status: "error", message: "You already have a contact with that LinkedIn profile.", values };
+  }
+  if (error || !data) return { status: "error", message: "Couldn't save that contact. Try again.", values };
+  redirect(`/contacts/${data.id}`);
+}
+
+export async function updateContact(id: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const values = raw(formData);
+  if (!z.uuid().safeParse(id).success) return { status: "error", message: "Unknown contact.", values };
+  const parsed = contactSchema.safeParse(values);
+  if (!parsed.success) return { status: "error", message: firstIssue(parsed.error), values };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("contacts").update(parsed.data).eq("id", id).select("id").maybeSingle();
+  if (duplicateLinkedIn(error)) {
+    return { status: "error", message: "Another contact already has that LinkedIn profile.", values };
+  }
+  if (error || !data) return { status: "error", message: "Couldn't save your changes. Try again.", values };
+  redirect(`/contacts/${id}`);
+}
+
+export async function deleteContact(formData: FormData): Promise<void> {
+  const id = z.uuid().safeParse(formData.get("id"));
+  if (!id.success) return;
+  const supabase = await createClient();
+  // Interactions and asks go with it (on delete cascade).
+  await supabase.from("contacts").delete().eq("id", id.data);
+  redirect("/contacts");
+}
+
+// ─── Timeline ─────────────────────────────────────────────────────────────────
+
+export async function logInteraction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const values = raw(formData);
+  const parsed = interactionSchema.safeParse(values);
+  if (!parsed.success) return { status: "error", message: firstIssue(parsed.error), values };
+  const { occurred_on, ...rest } = parsed.data;
+
+  const { today } = await userNow();
+  if (occurred_on > today) return { status: "error", message: "Log things that already happened.", values };
+
+  // Today's entries get the real time so they sort correctly; past days get midday.
+  const occurred_at = occurred_on === today ? new Date().toISOString() : `${occurred_on}T12:00:00Z`;
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("interactions").insert({ ...rest, occurred_at });
+  if (error) return { status: "error", message: "Couldn't log that. Try again.", values };
+
+  refresh();
+  return { status: "success", message: "Logged." };
+}
+
+export async function deleteInteraction(formData: FormData): Promise<void> {
+  const id = z.uuid().safeParse(formData.get("id"));
+  if (!id.success) return;
+  const supabase = await createClient();
+  await supabase.from("interactions").delete().eq("id", id.data);
+  refresh();
+}
+
+// ─── Asks ─────────────────────────────────────────────────────────────────────
+
+export async function addAsk(_prev: FormState, formData: FormData): Promise<FormState> {
+  const values = raw(formData);
+  const parsed = askSchema.safeParse(values);
+  if (!parsed.success) return { status: "error", message: firstIssue(parsed.error), values };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("asks").insert(parsed.data);
+  if (error) return { status: "error", message: "Couldn't add that ask. Try again.", values };
+
+  refresh();
+  return { status: "success", message: "Ask added. It'll show on Today when it's due." };
+}
+
+// ─── LinkedIn import ──────────────────────────────────────────────────────────
+
+export type ImportState =
+  | { status: "idle" }
+  | { status: "error"; message: string }
+  | { status: "success"; added: number; alreadyHad: number; skipped: number };
+
+const MAX_FILE_BYTES = 4 * 1024 * 1024; // ~30,000 connections; LinkedIn caps networks at 30,000
+const BATCH = 500;
+
+export async function importLinkedIn(_prev: ImportState, formData: FormData): Promise<ImportState> {
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) return { status: "error", message: "Choose your Connections.csv file." };
+  if (file.size > MAX_FILE_BYTES) return { status: "error", message: "That file is too large (4 MB max)." };
+  if (!/\.csv$/i.test(file.name)) return { status: "error", message: "Upload the .csv file, not the .zip. Unzip it first." };
+
+  const parsed = parseLinkedInConnections(await file.text());
+  if (!parsed.ok) return { status: "error", message: parsed.error };
+  if (!parsed.connections.length) return { status: "error", message: "No connections found in that file." };
+
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  const userId = auth?.claims.sub;
+  if (!userId) return { status: "error", message: "Your session expired. Sign in again." };
+
+  const rows = parsed.connections.map((c) => ({ ...c, user_id: userId, source: "linkedin", how_met: "LinkedIn connection" }));
+  const withUrl = rows.filter((r) => r.linkedin_url);
+  const withoutUrl = rows.filter((r) => !r.linkedin_url);
+
+  let added = 0;
+  for (let i = 0; i < withUrl.length; i += BATCH) {
+    // ON CONFLICT DO NOTHING on (user_id, linkedin_url): people you already have are left untouched,
+    // so importing the same file twice, or a newer export later, never creates duplicates.
+    const { data, error } = await supabase
+      .from("contacts")
+      .upsert(withUrl.slice(i, i + BATCH), { onConflict: "user_id,linkedin_url", ignoreDuplicates: true })
+      .select("id");
+    if (error) {
+      return { status: "error", message: `Imported ${added} before something went wrong. Try again; it won't duplicate anyone.` };
+    }
+    added += data?.length ?? 0;
+  }
+  if (withoutUrl.length) {
+    const { data, error } = await supabase.from("contacts").insert(withoutUrl).select("id");
+    if (!error) added += data?.length ?? 0;
+  }
+
+  return { status: "success", added, alreadyHad: withUrl.length + withoutUrl.length - added, skipped: parsed.skipped };
+}

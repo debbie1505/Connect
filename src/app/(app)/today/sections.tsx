@@ -1,10 +1,12 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { AskActions, primaryBtn, smallBtn } from "@/components/ask-actions";
 import { ASK_KIND_LABEL, nextStepLabel, type AskKind, type AskStatus } from "@/lib/asks";
 import { addDays, describeAgo, describeDue, formatDay, greeting, streak } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { userNow } from "@/lib/user-day";
 import { SubmitButton } from "@/components/submit-button";
-import { bumpOutreach, setDailyGoal, touchContact, updateAsk } from "./actions";
+import { bumpOutreach, setDailyGoal, touchContact } from "./actions";
 
 // ─── Shared bits ──────────────────────────────────────────────────────────────
 
@@ -34,13 +36,9 @@ function Empty({ children }: { children: ReactNode }) {
   return <p className="rounded-md bg-black/[0.03] p-4 text-sm opacity-75 dark:bg-white/5">{children}</p>;
 }
 
-const smallBtn =
-  "rounded-md border border-black/15 px-2.5 py-1 text-sm hover:bg-black/5 disabled:opacity-50 dark:border-white/20 dark:hover:bg-white/10";
-const primaryBtn = "rounded-md bg-indigo-600 px-2.5 py-1 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50";
-
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-");
 
-type ContactRef = { full_name: string; company: string | null } | null;
+type ContactRef = { id: string; full_name: string; company: string | null } | null;
 
 // ─── Greeting ─────────────────────────────────────────────────────────────────
 
@@ -74,7 +72,13 @@ export async function GettingStarted() {
         <li>Add an <strong>ask</strong> (a referral, an intro, some advice) and we&apos;ll schedule your follow-ups.</li>
         <li>Log your outreach each day to build a streak.</li>
       </ol>
-      <p className="mt-3 text-sm opacity-70">Importing your LinkedIn connections is coming next.</p>
+      <p className="mt-3 text-sm">
+        Have a big network already?{" "}
+        <Link href="/contacts/import" className="font-medium underline">
+          Import your LinkedIn connections
+        </Link>
+        .
+      </p>
     </div>
   );
 }
@@ -95,7 +99,7 @@ export async function DueAsks() {
   const [supabase, { today }] = await Promise.all([createClient(), userNow()]);
   const { data } = await supabase
     .from("asks")
-    .select("id, title, kind, status, follow_ups, next_action_on, contact:contacts(full_name, company)")
+    .select("id, title, kind, status, follow_ups, next_action_on, contact:contacts(id, full_name, company)")
     .is("closed_at", null)
     .lte("next_action_on", addDays(today, 7))
     .order("next_action_on")
@@ -119,12 +123,17 @@ export async function DueAsks() {
       <ul className="divide-y divide-black/10 dark:divide-white/10">
         {due.map((ask) => {
           const overdue = ask.next_action_on < today;
-          const open = ask.status !== "planned";
           return (
             <li key={ask.id} className="py-3 first:pt-0 last:pb-0">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <p className="font-medium">
-                  {ask.contact?.full_name ?? "Unknown contact"}
+                  {ask.contact ? (
+                    <Link href={`/contacts/${ask.contact.id}`} className="hover:underline">
+                      {ask.contact.full_name}
+                    </Link>
+                  ) : (
+                    "Unknown contact"
+                  )}
                   {ask.contact?.company && <span className="font-normal opacity-60"> · {ask.contact.company}</span>}
                 </p>
                 <p className={`text-xs ${overdue ? "font-medium text-red-600 dark:text-red-400" : "opacity-60"}`}>
@@ -138,29 +147,7 @@ export async function DueAsks() {
                 {ask.title}
               </p>
               <p className="mt-1 text-sm opacity-70">Next: {nextStepLabel(ask)}</p>
-              <form action={updateAsk} className="mt-2 flex flex-wrap gap-2">
-                <input type="hidden" name="id" value={ask.id} />
-                {open ? (
-                  <>
-                    <SubmitButton name="op" value="followed_up" pendingLabel="Saving…" className={primaryBtn}>
-                      I followed up
-                    </SubmitButton>
-                    <SubmitButton name="op" value="won" pendingLabel="Saving…" className={smallBtn}>
-                      They said yes
-                    </SubmitButton>
-                    <SubmitButton name="op" value="declined" pendingLabel="Saving…" className={smallBtn}>
-                      Close
-                    </SubmitButton>
-                  </>
-                ) : (
-                  <SubmitButton name="op" value="sent" pendingLabel="Saving…" className={primaryBtn}>
-                    I sent it
-                  </SubmitButton>
-                )}
-                <SubmitButton name="op" value="snooze" pendingLabel="Saving…" className={smallBtn}>
-                  Snooze 3 days
-                </SubmitButton>
-              </form>
+              <AskActions id={ask.id} status={ask.status} />
             </li>
           );
         })}
@@ -207,7 +194,9 @@ export async function Reconnect() {
       {data.map((c) => (
         <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
           <div>
-            <p className="font-medium">{c.full_name}</p>
+            <Link href={`/contacts/${c.id}`} className="font-medium hover:underline">
+              {c.full_name}
+            </Link>
             <p className="text-sm opacity-60">
               {[c.role, c.company].filter(Boolean).join(" at ") || "No role yet"} ·{" "}
               {c.last_touch_at ? `last in touch ${describeAgo(dayOf(c.last_touch_at), today)}` : "no contact logged yet"}
@@ -338,7 +327,7 @@ export async function Recent() {
   const [supabase, { today, timeZone }] = await Promise.all([createClient(), userNow()]);
   const { data } = await supabase
     .from("interactions")
-    .select("id, kind, summary, occurred_at, contact:contacts(full_name, company)")
+    .select("id, kind, summary, occurred_at, contact:contacts(id, full_name, company)")
     .order("occurred_at", { ascending: false })
     .limit(6)
     .returns<RecentRow[]>();
@@ -352,7 +341,11 @@ export async function Recent() {
       {data.map((i) => (
         <li key={i.id} className="flex justify-between gap-3">
           <span>
-            <span className="font-medium">{i.contact?.full_name}</span>
+            {i.contact && (
+              <Link href={`/contacts/${i.contact.id}`} className="font-medium hover:underline">
+                {i.contact.full_name}
+              </Link>
+            )}
             <span className="opacity-70"> · {i.summary || KIND_LABEL[i.kind]}</span>
           </span>
           <span className="shrink-0 opacity-50">{describeAgo(dayOf(i.occurred_at), today)}</span>

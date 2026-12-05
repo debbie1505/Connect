@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { quickAddSchema } from "./schemas";
+import { contactSchema, quickAddSchema, sanitizeSearch } from "./schemas";
 
 /** Build FormData the way a browser would from the Quick add form. */
 function form(fields: Record<string, string>) {
@@ -43,5 +43,37 @@ describe("quickAddSchema", () => {
   it("rejects values the form can't produce", () => {
     expect(quickAddSchema.safeParse(form({ full_name: "A", cadence_days: "7" })).success).toBe(false);
     expect(quickAddSchema.safeParse(form({ full_name: "A", ask_kind: "bribe" })).success).toBe(false);
+  });
+});
+
+describe("contactSchema", () => {
+  const base = { full_name: "Jane Doe" };
+
+  it("normalizes LinkedIn links and tags", () => {
+    const r = contactSchema.parse({ ...base, linkedin_url: "linkedin.com/in/JaneDoe/", tags: "Mentor, stripe ,mentor," });
+    expect(r.linkedin_url).toBe("https://www.linkedin.com/in/janedoe");
+    expect(r.tags).toEqual(["mentor", "stripe"]);
+  });
+
+  it("rejects a non-LinkedIn profile link and a bad email", () => {
+    expect(contactSchema.safeParse({ ...base, linkedin_url: "https://evil.com/in/x" }).success).toBe(false);
+    expect(contactSchema.safeParse({ ...base, email: "not-an-email" }).success).toBe(false);
+  });
+
+  it("treats blank optional fields as empty", () => {
+    expect(contactSchema.parse({ ...base, email: " ", linkedin_url: "", cadence_days: "" })).toMatchObject({
+      email: null,
+      linkedin_url: null,
+      cadence_days: null,
+      tags: [],
+    });
+  });
+});
+
+describe("sanitizeSearch", () => {
+  it("strips PostgREST filter syntax and wildcards", () => {
+    expect(sanitizeSearch("acme),full_name.eq.(x")).toBe("acme full name.eq. x");
+    expect(sanitizeSearch("100%_off")).toBe("100 off");
+    expect(sanitizeSearch(undefined)).toBe("");
   });
 });
