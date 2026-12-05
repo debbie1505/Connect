@@ -1,38 +1,37 @@
-import { ArrowRight, BellRing, CalendarCheck, MessagesSquare, Sparkles, Upload, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, BellRing, CalendarCheck, Mail, MessagesSquare, Sparkles, Upload, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { LogoMark, Wordmark } from "@/components/brand";
 
-const FEATURES: { icon: LucideIcon; title: string; body: string; later?: boolean }[] = [
+const FEATURES: { icon: LucideIcon; title: string; body: string }[] = [
   {
-    icon: Users,
-    title: "Every person, every touchpoint",
-    body: "One profile per contact with the full history: messages, coffee chats, events, and what you talked about.",
+    icon: CalendarCheck,
+    title: "A daily plan, not a database",
+    body: "Today shows which asks to send, who to follow up with and who to reconnect with. A short morning email says the same.",
   },
   {
     icon: BellRing,
     title: "Asks that don't go stale",
-    body: "Track referral and intro requests from the first message to a yes, with follow-ups scheduled for you.",
-  },
-  {
-    icon: Upload,
-    title: "Bring your LinkedIn network",
-    body: "Import your connections from LinkedIn's data export in one step. Nothing is scraped.",
-  },
-  {
-    icon: CalendarCheck,
-    title: "A daily plan, not a database",
-    body: "Today shows who to follow up with, who to reconnect with, and how your outreach is going.",
-  },
-  {
-    icon: MessagesSquare,
-    title: "A network that keeps growing",
-    body: "Keep a queue of people you want to meet, and see who you already know at their company to ask for a warm intro.",
+    body: "Track referral and intro requests from the first message to a yes. Follow-ups are scheduled for you, ahead of any deadline.",
   },
   {
     icon: Sparkles,
     title: "Never start from a blank message",
-    body: "AI drafts notes and follow-ups from your shared history, and tells you who to reach out to next.",
-    later: true,
+    body: "AI drafts notes and follow-ups from your shared history, and suggests who to reach out to first. You always send them yourself.",
+  },
+  {
+    icon: Mail,
+    title: "Logs itself from your inbox",
+    body: "BCC your private Conexus address when you email someone, and the touch is logged and counted toward your goal.",
+  },
+  {
+    icon: Upload,
+    title: "Bring your LinkedIn network",
+    body: "Import your connections from LinkedIn's data download in one step, then sort who to keep in touch with. Nothing is scraped.",
+  },
+  {
+    icon: MessagesSquare,
+    title: "A network that keeps growing",
+    body: "Keep a list of people you want to meet, and see who you already know at their company to ask for a warm intro.",
   },
 ];
 
@@ -83,15 +82,12 @@ export default function Home() {
               Built for job seekers first, and for anyone who wants to stay close to the people they meet.
             </p>
             <ul className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-              {FEATURES.map(({ icon: Icon, title, body, later }) => (
+              {FEATURES.map(({ icon: Icon, title, body }) => (
                 <li key={title}>
                   <span className="grid size-9 place-items-center rounded-lg bg-accent-soft text-accent">
                     <Icon aria-hidden className="size-[18px]" />
                   </span>
-                  <h3 className="mt-4 flex flex-wrap items-center gap-2 font-semibold">
-                    {title}
-                    {later && <span className="badge bg-subtle text-muted ring-1 ring-inset ring-line">Coming later</span>}
-                  </h3>
+                  <h3 className="mt-4 font-semibold">{title}</h3>
                   <p className="mt-1.5 text-sm text-muted">{body}</p>
                 </li>
               ))}
@@ -103,7 +99,7 @@ export default function Home() {
           <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-5 py-16 sm:flex-row sm:items-center sm:px-8">
             <div>
               <h2 className="text-2xl font-semibold tracking-tight">Start organizing your network today</h2>
-              <p className="mt-2 text-muted">Free to start. Your contacts stay private to you.</p>
+              <p className="mt-2 text-muted">Free to start. Your contacts stay private to you, and you can download or delete everything at any time.</p>
             </div>
             <Link href="/signup" className="btn btn-primary btn-lg">
               Create your account

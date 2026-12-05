@@ -1,8 +1,10 @@
-import { Plus } from "lucide-react";
+import { Briefcase, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Section, SkeletonRows } from "@/components/ui";
+import { EmailsToSort } from "./emails-to-sort";
+import { NewJobs } from "./new-jobs";
 import { SortNetwork } from "./sort-network";
 import { WhereToStart } from "./where-to-start";
 import { AllDone, DueAsks, GettingStarted, Greeting, Outreach, OutreachSummary, Reconnect } from "./sections";
@@ -28,10 +30,16 @@ export default function TodayPage() {
             </Suspense>
           </p>
         </div>
-        <Link href="/today/add" className="btn btn-lg">
-          <Plus aria-hidden className="size-4" />
-          Quick add
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/today/job" className="btn btn-lg">
+            <Briefcase aria-hidden className="size-4" />
+            Start from a job
+          </Link>
+          <Link href="/today/add" className="btn btn-lg">
+            <Plus aria-hidden className="size-4" />
+            Quick add
+          </Link>
+        </div>
       </header>
 
       <Suspense fallback={null}>
@@ -55,6 +63,14 @@ export default function TodayPage() {
           <Reconnect />
         </Suspense>
       </Section>
+
+      <Suspense fallback={null}>
+        <NewJobs />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <EmailsToSort />
+      </Suspense>
 
       <Suspense fallback={null}>
         <SortNetwork />

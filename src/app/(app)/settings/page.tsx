@@ -1,4 +1,5 @@
-import { LogOut } from "lucide-react";
+import { Download, LogOut } from "lucide-react";
+import { DeleteAccount } from "@/components/delete-account";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageHeader, Section, SkeletonRows } from "@/components/ui";
@@ -14,6 +15,9 @@ import { saveDigestSettings } from "@/lib/email-settings";
 import { createClient } from "@/lib/supabase/server";
 import { getVillageState } from "@/lib/village";
 import { DailyGoalForm } from "../today/sections";
+import { CopyField } from "@/components/copy-field";
+import { inboundConfigured, inboundDomain } from "@/lib/inbound-receive";
+import { logAddress } from "@/lib/inbound";
 
 export const metadata: Metadata = { title: "Settings · Conexus" };
 
@@ -33,6 +37,17 @@ export default function SettingsPage({ searchParams }: PageProps<"/settings">) {
           </Suspense>
         </Section>
       )}
+      {inboundConfigured() && (
+        <Section
+          id="log-by-email"
+          title="Log by email"
+          hint="Email someone from your own inbox and Conexus logs it: it counts toward your daily goal and resets their check-in."
+        >
+          <Suspense fallback={<SkeletonRows rows={1} />}>
+            <LogAddress />
+          </Suspense>
+        </Section>
+      )}
       {aiConfigured() && (
         <Section
           title="About you"
@@ -47,12 +62,22 @@ export default function SettingsPage({ searchParams }: PageProps<"/settings">) {
         <VillageSection searchParams={searchParams} />
       </Suspense>
       <Section title="Account">
-        <form action="/auth/signout" method="post">
-          <button className="btn">
-            <LogOut aria-hidden className="size-4" />
-            Sign out
-          </button>
-        </form>
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-wrap gap-2">
+            <form action="/auth/signout" method="post">
+              <button className="btn">
+                <LogOut aria-hidden className="size-4" />
+                Sign out
+              </button>
+            </form>
+            {/* A plain link: the browser downloads the file. */}
+            <a href="/api/export" download className="btn">
+              <Download aria-hidden className="size-4" />
+              Download your data
+            </a>
+          </div>
+          <DeleteAccount />
+        </div>
       </Section>
     </div>
   );
@@ -171,5 +196,32 @@ async function DigestForm() {
           : "Your time zone is saved the next time Conexus is open in your browser."}
       </p>
     </RowForm>
+  );
+}
+
+async function LogAddress() {
+  const supabase = await createClient();
+  const { data: profile } = await supabase.from("profiles").select("log_token").maybeSingle<{ log_token: string | null }>();
+  const domain = inboundDomain();
+  if (!profile?.log_token || !domain) return <p className="text-sm text-muted">Your address isn&apos;t ready yet. Refresh in a minute.</p>;
+  return (
+    <div className="flex max-w-xl flex-col gap-4">
+      <CopyField
+        id="log-address"
+        label="Your logging address"
+        value={logAddress(profile.log_token, domain)}
+        hint="Private to you: anything sent to it is logged to your account. Save it as a contact in your email app."
+      />
+      <ul className="list-disc space-y-1 pl-5 text-sm">
+        <li>
+          <span className="font-medium">BCC it</span> when you email someone. We log it to whoever is in To and Cc.
+        </li>
+        <li>
+          <span className="font-medium">Forward a sent email</span> to it. We read who it was to from the forwarded header.
+        </li>
+        <li>We match people by email address. If we can&apos;t, the email waits on Today under &ldquo;Emails to sort&rdquo;.</li>
+      </ul>
+      <p className="text-sm text-muted">We keep the subject and addresses, not the message itself.</p>
+    </div>
   );
 }

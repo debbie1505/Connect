@@ -19,7 +19,14 @@ export function ImportForm({ next }: { next?: { href: string; label: string } } 
           <p className="font-medium">
             {state.added === 0 ? "Everyone was already in Conexus." : `Imported ${state.added.toLocaleString()} new contacts.`}
           </p>
-          {state.alreadyHad > 0 && <p>{state.alreadyHad.toLocaleString()} were already here, so we left them as they were.</p>}
+          {state.alreadyHad > 0 && (
+            <p>
+              {state.alreadyHad.toLocaleString()} were already here.
+              {state.changed > 0
+                ? ` ${state.changed.toLocaleString()} of them changed jobs: we updated their details and listed them on Today so you can congratulate them.`
+                : " Nothing else changed."}
+            </p>
+          )}
           {state.skipped > 0 && <p>{state.skipped.toLocaleString()} rows were skipped (duplicates or missing a name).</p>}
         </Alert>
         {next ? (
@@ -63,7 +70,7 @@ export function ImportForm({ next }: { next?: { href: string; label: string } } 
         {pending ? "Importing…" : "Import connections"}
       </button>
       <p className="text-xs text-muted">
-        Re-importing is safe: anyone already in Conexus is matched by their LinkedIn profile and left unchanged.
+        Re-importing is safe: anyone already in Conexus is matched by their LinkedIn profile, never duplicated. If someone has changed jobs since, we update their company and role and tell you on Today. Re-import every month or two to catch the news.
       </p>
     </form>
   );

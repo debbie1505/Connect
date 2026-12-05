@@ -20,6 +20,7 @@ import {
   RANK_SYSTEM,
   rankPrompt,
   type AskContext,
+  type JobChangeContext,
   type Purpose,
 } from "./prompts";
 
@@ -39,7 +40,7 @@ const fail = (message: string, remaining?: number): AiState => ({ status: "error
 const DraftInput = z.object({
   subject: z.enum(["contact", "target"]),
   id: z.uuid(),
-  purpose: z.string().regex(/^(check_in|note|(ask|thanks):[0-9a-f-]{36})$/),
+  purpose: z.string().regex(/^(check_in|note|(ask|thanks|congrats):[0-9a-f-]{36})$/),
   extra: z.string().max(EXTRA_MAX).optional().default(""),
 });
 
@@ -69,6 +70,15 @@ export async function draftMessage(_prev: AiState, formData: FormData): Promise<
       purpose = { kind: "check_in" };
     } else if (rawPurpose === "note") {
       return fail("That kind of message isn't available here.", left);
+    } else if (rawPurpose.startsWith("congrats:")) {
+      const { data: change } = await supabase
+        .from("job_changes")
+        .select("old_company, old_role, new_company, new_role")
+        .eq("id", rawPurpose.slice("congrats:".length))
+        .eq("contact_id", id)
+        .maybeSingle<JobChangeContext>();
+      if (!change) return fail("Couldn't find that job change.", left);
+      purpose = { kind: "congrats", change };
     } else {
       const [kind, askId] = rawPurpose.split(":") as ["ask" | "thanks", string];
       // contact_id check: the ask must belong to this contact, not just to this user.

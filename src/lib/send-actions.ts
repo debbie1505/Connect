@@ -14,7 +14,7 @@ import { updateTarget } from "@/app/(app)/grow/actions";
 const input = z.object({
   subject: z.enum(["contact", "target"]),
   id: z.uuid(),
-  purpose: z.string().regex(/^(check_in|note|(ask|thanks):[0-9a-f-]{36})$/),
+  purpose: z.string().regex(/^(check_in|note|(ask|thanks|congrats):[0-9a-f-]{36})$/),
 });
 
 const form = (fields: Record<string, string>) => {
@@ -35,8 +35,10 @@ export async function markDraftSent(raw: unknown): Promise<ActionResult> {
   if (purpose === "check_in") return touchContact(null, form({ id, op: "touched" }));
   if (purpose === "note") return failed();
 
-  const [kind, askId] = purpose.split(":") as ["ask" | "thanks", string];
   const supabase = await createClient();
+  if (purpose.startsWith("congrats:")) return markCongratulated(supabase, id, purpose.slice("congrats:".length));
+
+  const [kind, askId] = purpose.split(":") as ["ask" | "thanks", string];
   const { data: ask } = await supabase
     .from("asks")
     .select("id, title, status")
@@ -61,4 +63,27 @@ export async function markDraftSent(raw: unknown): Promise<ActionResult> {
   await supabase.rpc("bump_daily_log", { p_day: today, p_field: "messages", p_delta: 1 });
   refresh();
   return done("Logged your thank-you.", { kind: "remove_interaction", id: logged.id, unbump_messages: 1 });
+}
+
+/** A congratulations on a new job: log it, count it, and take it off Today's "New jobs" list. */
+async function markCongratulated(supabase: Awaited<ReturnType<typeof createClient>>, contactId: string, changeId: string): Promise<ActionResult> {
+  const { data: change } = await supabase
+    .from("job_changes")
+    .select("new_company, new_role")
+    .eq("id", changeId)
+    .eq("contact_id", contactId)
+    .maybeSingle<{ new_company: string | null; new_role: string | null }>();
+  if (!change) return failed("Couldn't find that job change.");
+  const job = [change.new_role, change.new_company].filter(Boolean).join(" at ");
+  const { data: logged, error } = await supabase
+    .from("interactions")
+    .insert({ contact_id: contactId, kind: "message", summary: job ? `Congratulated them on ${job}` : "Congratulated them on their new job" })
+    .select("id")
+    .single();
+  if (error || !logged) return failed();
+  await supabase.from("job_changes").update({ status: "congratulated" }).eq("id", changeId);
+  const { today } = await userNow();
+  await supabase.rpc("bump_daily_log", { p_day: today, p_field: "messages", p_delta: 1 });
+  refresh();
+  return done("Logged your congratulations.", { kind: "remove_interaction", id: logged.id, unbump_messages: 1 });
 }
