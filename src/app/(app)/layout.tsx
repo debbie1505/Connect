@@ -1,13 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { NavLinks } from "@/components/nav-links";
 import { TimezoneSync } from "@/components/timezone-sync";
 import { createClient } from "@/lib/supabase/server";
-
-const NAV = [
-  { href: "/today", label: "Today" },
-  // M1+: { href: "/contacts", label: "Contacts" }, { href: "/pipeline", label: "Pipeline" }, { href: "/grow", label: "Grow" },
-];
 
 // The nav is static and prerendered; everything that needs the user's session streams in below it.
 export default function AppLayout({ children }: LayoutProps<"/">) {
@@ -19,11 +15,10 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <Link href="/today" className="font-semibold">
             Connect
           </Link>
-          {NAV.map((item) => (
-            <Link key={item.href} href={item.href} className="text-sm opacity-80 hover:opacity-100">
-              {item.label}
-            </Link>
-          ))}
+          {/* usePathname() can't be known while prerendering a dynamic route, so the links suspend. */}
+          <Suspense fallback={<PlainLinks />}>
+            <NavLinks />
+          </Suspense>
           <form action="/auth/signout" method="post" className="ml-auto">
             <button className="text-sm opacity-70 hover:opacity-100">Sign out</button>
           </form>
@@ -44,4 +39,17 @@ async function RequireUser({ children }: { children: React.ReactNode }) {
   // The proxy already redirects, but check again here: pages must never rely on the proxy alone.
   if (!data?.claims) redirect("/login");
   return children;
+}
+
+function PlainLinks() {
+  return (
+    <>
+      <Link href="/today" className="text-sm opacity-70">
+        Today
+      </Link>
+      <Link href="/contacts" className="text-sm opacity-70">
+        Contacts
+      </Link>
+    </>
+  );
 }

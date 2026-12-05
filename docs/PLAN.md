@@ -92,7 +92,7 @@ Each milestone ends with something deployed, a walkthrough of the design choices
 | # | Milestone | You can do this afterward |
 |---|---|---|
 | **M0** ✅ done (+ Today page) | Scaffold: Next.js 16, Supabase, magic-link auth (Google sign-in added in M5), Vercel deploy, CI (lint, typecheck, test, build) | Sign in on a live URL |
-| **M1** | Contacts CRM: schema + RLS, contact list/search, contact page with timeline, log interaction, LinkedIn CSV import | Import your 306 connections |
+| **M1** 🚧 PR #2 | Contacts CRM: schema + RLS, contact list/search, contact page with timeline, log interaction, LinkedIn CSV import | Import your 306 connections |
 | **M2** | Asks pipeline: companies, jobs, asks board (drag between stages), auto follow-ups, **Today** view, **import your `crm/main` data from the artifact** | Retire the artifact and use Connect daily |
 | **M3** | Growth engine: daily goals and streak, target queue, daily-hour blocks, relationship strength, warm paths | Your daily hour runs in the app |
 | **M4** | AI assist: message drafts, next best actions, contact summaries; per-user rate limits and cost caps | One-click drafts |
