@@ -14,7 +14,23 @@ cp .env.example .env.local   # then paste your Supabase publishable key
 npm run dev                  # http://localhost:3000
 ```
 
-Apply the database schema: paste each file in `supabase/migrations/` (oldest first) into the Supabase dashboard's SQL Editor and run it. (Later: `npx supabase db push`.)
+`.env.local` points at the **development** database, so local work never touches real users.
+
+## Environments
+
+| Where | Supabase project | Ref |
+|---|---|---|
+| Local (`npm run dev`) and Vercel **Preview** | `connect-dev` | `qxyxgdbkjjnedwjgymsr` |
+| Vercel **Production** | `connect_db` | `gjqinjagmfuppufydbdd` |
+
+Vercel holds the production keys only; nobody needs them locally.
+
+## Database changes
+1. Add a file to `supabase/migrations/` named `YYYYMMDDHHMMSS_what.sql`.
+2. `npm run db:push:dev`, then test locally and on the PR's preview deployment.
+3. After merging: `npm run db:push:prod`.
+
+`npm run db:status` shows which migrations each database has. Auth settings (password rules, redirect URLs) live in `supabase/config.jsonc`; apply them with `npx supabase config push` (run `npx supabase config diff` first).
 
 ## Checks
 ```bash
