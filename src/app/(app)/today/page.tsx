@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Section, SkeletonRows } from "@/components/ui";
+import { SortNetwork } from "./sort-network";
 import { WhereToStart } from "./where-to-start";
 import { AllDone, DueAsks, GettingStarted, Greeting, Outreach, OutreachSummary, Reconnect } from "./sections";
 
@@ -55,11 +56,13 @@ export default function TodayPage() {
         </Suspense>
       </Section>
 
-      <Section title="Today's outreach" hint="Connection requests and messages you send count toward your daily goal." flush>
-        <Suspense fallback={<SkeletonRows rows={2} />}>
-          <Outreach />
-        </Suspense>
-      </Section>
+      <Suspense fallback={null}>
+        <SortNetwork />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <Outreach />
+      </Suspense>
     </div>
   );
 }

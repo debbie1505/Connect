@@ -1,9 +1,11 @@
 "use client";
 
-import { Check, Copy, PencilLine } from "lucide-react";
-import { useActionState, useId, useRef, useState, type ReactNode } from "react";
+import { Check, Copy, ExternalLink, Mail, PencilLine } from "lucide-react";
+import { useActionState, useId, useRef, useState, useTransition, type ReactNode } from "react";
 import { draftMessage, suggestNext, writeBrief, type AiState } from "@/lib/ai/actions";
 import { AI_DAILY_LIMIT, CONNECTION_NOTE_MAX, EXTRA_MAX } from "@/lib/ai/config";
+import { markDraftSent } from "@/lib/send-actions";
+import { useNotify } from "./feedback";
 import { Alert, inputClass } from "./form";
 
 // AI features in the UI. Nothing is sent to Claude until the user presses a button, and each
@@ -46,6 +48,7 @@ export function DraftMessage({
   sends,
   label = "Draft a message",
   ghost = false,
+  reach,
 }: {
   subject: "contact" | "target";
   id: string;
@@ -58,6 +61,8 @@ export function DraftMessage({
   label?: string;
   /** A quiet trigger, for busy list rows. */
   ghost?: boolean;
+  /** Where to send it: their LinkedIn profile and email, when known. */
+  reach?: { linkedin?: string | null; email?: string | null };
 }) {
   const [open, setOpen] = useState(initial != null);
   const [state, action, pending] = useActionState(draftMessage, IDLE);
@@ -133,29 +138,69 @@ export function DraftMessage({
           <Alert tone="error">{state.message}</Alert>
         </div>
       )}
-      {state.status === "ok" && <DraftResult key={state.at} text={state.text} limit={note ? CONNECTION_NOTE_MAX : undefined} />}
+      {state.status === "ok" && (
+        <DraftResult
+          key={state.at}
+          text={state.text}
+          limit={note ? CONNECTION_NOTE_MAX : undefined}
+          sent={state.purpose ? { subject, id, purpose: state.purpose } : undefined}
+          reach={reach}
+        />
+      )}
     </div>
   );
 }
 
-/** The draft, editable in place, with a copy button. A connection note shows its length. */
-function DraftResult({ text, limit }: { text: string; limit?: number }) {
+/**
+ * The draft, editable in place. "Copy and mark sent" copies it and records that it went out (the
+ * same as the matching button on Today, with Undo). Links open where it gets sent.
+ * A connection note shows its length.
+ */
+function DraftResult({
+  text,
+  limit,
+  sent,
+  reach,
+}: {
+  text: string;
+  limit?: number;
+  sent?: { subject: "contact" | "target"; id: string; purpose: string };
+  reach?: { linkedin?: string | null; email?: string | null };
+}) {
   const [value, setValue] = useState(text);
   const [copied, setCopied] = useState(false);
+  const [marked, setMarked] = useState(false);
+  const [saving, startSaving] = useTransition();
+  const notify = useNotify();
   const id = useId();
   const ref = useRef<HTMLTextAreaElement>(null);
   const over = limit != null && value.length > limit;
 
-  async function copy() {
+  async function copy(): Promise<boolean> {
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+      return true;
     } catch {
       // No clipboard permission: select the text so the user can copy it themselves.
       ref.current?.select();
+      return false;
     }
   }
+
+  function copyAndMark() {
+    if (!sent) return;
+    startSaving(async () => {
+      await copy();
+      const result = await markDraftSent(sent);
+      notify(result);
+      if (result.ok) setMarked(true);
+    });
+  }
+
+  const linkedin = reach?.linkedin ? (reach.linkedin.startsWith("http") ? reach.linkedin : `https://${reach.linkedin}`) : null;
+  const mail = reach?.email ? `mailto:${encodeURIComponent(reach.email)}?body=${encodeURIComponent(value)}` : null;
 
   return (
     <div className="mt-5 flex flex-col gap-1.5 border-t border-line pt-4">
@@ -179,15 +224,37 @@ function DraftResult({ text, limit }: { text: string; limit?: number }) {
         aria-describedby={limit != null ? `${id}-count` : undefined}
         className={`${inputClass} leading-relaxed`}
       />
-      <div className="mt-1 flex flex-wrap items-center gap-3">
+      <div className="mt-1 flex flex-wrap items-center gap-2">
+        {sent && (
+          <button type="button" onClick={copyAndMark} disabled={saving || marked} aria-busy={saving} className="btn btn-primary">
+            {marked ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
+            {marked ? "Marked sent" : saving ? "Saving…" : "Copy and mark sent"}
+          </button>
+        )}
         <button type="button" onClick={copy} className="btn">
           {copied ? <Check aria-hidden className="size-4 text-success-ink" /> : <Copy aria-hidden className="size-4" />}
-          {copied ? "Copied" : "Copy"}
+          {copied ? "Copied" : sent ? "Copy only" : "Copy"}
         </button>
-        <p role="status" className="text-sm text-muted">
-          {copied ? "Copied. Paste it into LinkedIn or your email." : "Check it, make it yours, then send it yourself."}
-        </p>
+        {linkedin && (
+          <a href={linkedin} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+            <ExternalLink aria-hidden className="size-4" />
+            Open LinkedIn<span className="sr-only"> (new tab)</span>
+          </a>
+        )}
+        {mail && (
+          <a href={mail} className="btn btn-ghost">
+            <Mail aria-hidden className="size-4" />
+            Email it
+          </a>
+        )}
       </div>
+      <p role="status" className="text-sm text-muted">
+        {marked
+          ? "Logged on their timeline and counted toward today's goal. Paste it and send."
+          : copied
+            ? "Copied. Paste it into LinkedIn or your email."
+            : "Check it, make it yours, then send it yourself."}
+      </p>
     </div>
   );
 }

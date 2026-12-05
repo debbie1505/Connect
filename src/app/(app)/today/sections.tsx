@@ -1,3 +1,4 @@
+import { Deadline } from "@/components/deadline";
 import { ArrowRight, ChevronDown, CircleCheck, MessageSquarePlus, Minus, Plus, Upload, UserPlus } from "lucide-react";
 import { loadTargets, TargetList, type TargetRow } from "../grow/queue";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { userNow } from "@/lib/user-day";
 import { RowMotion } from "@/components/motion";
 import { RowForm } from "@/components/row-form";
-import { Avatar, DueBadge, Empty, ReconnectBadge } from "@/components/ui";
+import { Avatar, DueBadge, Empty, ReconnectBadge, Section } from "@/components/ui";
 import { bumpOutreach, markAllSent, setDailyGoal, touchContact } from "./actions";
 
 type ContactRef = { id: string; full_name: string; company: string | null } | null;
@@ -74,6 +75,7 @@ export type AskRow = {
   status: AskStatus;
   follow_ups: number;
   next_action_on: string;
+  deadline: string | null;
   contact: ContactRef;
 };
 
@@ -81,7 +83,7 @@ export async function DueAsks() {
   const [supabase, { today }] = await Promise.all([createClient(), userNow()]);
   const { data } = await supabase
     .from("asks")
-    .select("id, title, kind, status, follow_ups, next_action_on, contact:contacts(id, full_name, company)")
+    .select("id, title, kind, status, follow_ups, next_action_on, deadline, contact:contacts(id, full_name, company)")
     .is("closed_at", null)
     .lte("next_action_on", addDays(today, 7))
     .order("next_action_on")
@@ -157,6 +159,11 @@ export function DueList({
                     <span className="tag mr-1.5">{ASK_KIND_LABEL[ask.kind]}</span>
                     {ask.title}
                   </p>
+                  {ask.deadline && (
+                    <p className="mt-1">
+                      <Deadline deadline={ask.deadline} today={today} />
+                    </p>
+                  )}
                   <p className="mt-1.5 text-sm text-muted">
                     Next: {nextStepLabel(ask)}
                     {drafts && ask.contact && (
@@ -344,8 +351,17 @@ export async function Outreach() {
       .returns<LogRow[]>(),
     loadTargets("queued", 2),
   ]);
-  return <OutreachLog goal={profile?.daily_goal ?? 5} logs={logs ?? []} today={today} next={next} />;
+  // New users see this once they've started reaching out (or queued someone on Grow): before
+  // that, a goal, a counter and a 7-day chart are one more thing to learn on an empty Today.
+  if (!started(logs ?? []) && !next.length) return null;
+  return (
+    <Section title="Today's outreach" hint="Connection requests and messages you send count toward your daily goal." flush>
+      <OutreachLog goal={profile?.daily_goal ?? 5} logs={logs ?? []} today={today} next={next} />
+    </Section>
+  );
 }
+
+const started = (logs: LogRow[]) => logs.some((l) => l.requests + l.messages > 0);
 
 /** "3 of 5 sent today · 2-day streak": the one-line summary under Today's greeting. */
 export async function OutreachSummary() {
@@ -354,6 +370,7 @@ export async function OutreachSummary() {
     supabase.from("profiles").select("daily_goal").maybeSingle(),
     supabase.from("daily_logs").select("day, requests, messages, accepts").gte("day", addDays(today, -90)).returns<LogRow[]>(),
   ]);
+  if (!started(logs ?? [])) return <>{formatDay(today)}</>;
   const goal = profile?.daily_goal ?? 5;
   const totals = new Map((logs ?? []).map((l) => [l.day, l.requests + l.messages]));
   const done = totals.get(today) ?? 0;
@@ -420,7 +437,7 @@ export function OutreachLog({ goal, logs, today, next = [] }: { goal: number; lo
         </summary>
         <div className="space-y-6 px-6 pb-6">
           <p className="text-sm text-muted">
-            Requests you mark on Grow are counted for you. Use these for messages and anything you sent elsewhere.
+            Asks and follow-ups you mark sent, check-ins, and requests you mark on Grow count on their own. Use these for anything else you sent.
           </p>
           <ul className="grid gap-3 sm:grid-cols-3">
         {COUNTERS.map(({ field, label }) => (

@@ -33,5 +33,9 @@ async function RequireUser({ children }: { children: React.ReactNode }) {
   const { data } = await supabase.auth.getClaims();
   // The proxy already redirects, but check again here: pages must never rely on the proxy alone.
   if (!data?.claims) redirect("/login");
+  // First visit: set up first (src/app/welcome). If the column isn't there yet (migration not
+  // pushed), the query errors and we let them through rather than lock anyone out.
+  const { data: profile, error } = await supabase.from("profiles").select("onboarded_at").eq("id", data.claims.sub).maybeSingle();
+  if (!error && profile && !profile.onboarded_at) redirect("/welcome");
   return children;
 }

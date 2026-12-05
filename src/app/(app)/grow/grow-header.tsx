@@ -19,7 +19,7 @@ export function GrowHeader({ current }: { current: GrowView }) {
     <div className="space-y-8">
       <PageHeader
         title="Grow your network"
-        description="People you want to meet, and who you already know who can introduce you."
+        description="People you want to meet but aren't connected with yet, and who you know who could introduce you. Once you connect, they move to Contacts."
         actions={
           <>
             <Link href="/grow/find" aria-current={current === "find" ? "page" : undefined} className="btn btn-lg">

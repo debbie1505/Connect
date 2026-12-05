@@ -30,6 +30,10 @@ export const quickAddSchema = z.object({
     .optional()
     .transform((v) => v || null),
   ask_detail: optionalText(250),
+  ask_deadline: z
+    .union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.literal("")])
+    .optional()
+    .transform((v) => v || null),
 });
 
 // ─── Full contact form (create + edit) ────────────────────────────────────────
@@ -92,6 +96,10 @@ export const askSchema = z.object({
   kind: z.enum(ASK_KINDS),
   title: z.string({ error: "Say what you're asking for." }).trim().min(1, "Say what you're asking for.").max(300),
   next_action_on: isoDay,
+  deadline: z
+    .union([isoDay, z.literal("")])
+    .optional()
+    .transform((v) => v || null),
 });
 
 /**

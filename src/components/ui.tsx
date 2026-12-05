@@ -58,8 +58,11 @@ export function Section({
   action,
   children,
   flush = false,
+  id,
 }: {
   title: string;
+  /** Anchor for links into the page, like /settings#email. */
+  id?: string;
   hint?: string;
   /** A small control on the right of the header, like "See all". */
   action?: ReactNode;
@@ -70,7 +73,7 @@ export function Section({
   // BlockMotion: when rows leave or return, the card's height and everything below it move with them.
   return (
     <BlockMotion>
-      <section aria-labelledby={slug(title)} className="card overflow-hidden">
+      <section id={id} aria-labelledby={slug(title)} className="card scroll-mt-6 overflow-hidden">
         <header className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
           <div>
             <h2 id={slug(title)} tabIndex={-1} className="section-title">

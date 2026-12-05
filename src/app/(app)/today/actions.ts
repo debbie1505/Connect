@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { done, failed, type ActionResult, type Undo } from "@/lib/action-result";
 import { addDays, formatDay } from "@/lib/dates";
-import { applyAskOp, ASK_KIND_LABEL, type AskOp, type AskStatus } from "@/lib/asks";
+import { applyAskOp, ASK_KIND_LABEL, fitDeadline, type AskOp, type AskStatus } from "@/lib/asks";
 import { quickAddSchema } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
 import { userNow } from "@/lib/user-day";
@@ -17,7 +17,7 @@ export type QuickAddState = { status: "idle" | "success" | "error"; message?: st
 export async function quickAddContact(_prev: QuickAddState, formData: FormData): Promise<QuickAddState> {
   const parsed = quickAddSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Check the form." };
-  const { ask_kind, ask_detail, ...contact } = parsed.data;
+  const { ask_kind, ask_detail, ask_deadline, ...contact } = parsed.data;
 
   const supabase = await createClient();
   const { data: created, error } = await supabase.from("contacts").insert(contact).select("id").single();
@@ -29,7 +29,7 @@ export async function quickAddContact(_prev: QuickAddState, formData: FormData):
     const title = ask_detail ?? (contact.company ? `${label} at ${contact.company}` : `${label} from ${contact.full_name}`);
     const { error: askError } = await supabase
       .from("asks")
-      .insert({ contact_id: created.id, kind: ask_kind, title, next_action_on: today });
+      .insert({ contact_id: created.id, kind: ask_kind, title, next_action_on: today, deadline: ask_deadline });
     if (askError) return { status: "error", message: "Saved the contact, but not the ask. Add it again." };
   }
 
@@ -57,7 +57,7 @@ export async function updateAsk(_prev: ActionResult | null, formData: FormData):
   const supabase = await createClient();
   const { data: ask } = await supabase
     .from("asks")
-    .select("contact_id, title, status, follow_ups, next_action_on, contact:contacts(full_name)")
+    .select("contact_id, title, status, follow_ups, next_action_on, deadline, contact:contacts(full_name)")
     .eq("id", id)
     .is("closed_at", null)
     .maybeSingle<{
@@ -66,6 +66,7 @@ export async function updateAsk(_prev: ActionResult | null, formData: FormData):
       status: AskStatus;
       follow_ups: number;
       next_action_on: string | null;
+      deadline: string | null;
       contact: { full_name: string } | null;
     }>();
   if (!ask) return failed("That ask was already updated. Refresh to see the latest.");
@@ -73,6 +74,8 @@ export async function updateAsk(_prev: ActionResult | null, formData: FormData):
   const { today } = await userNow();
   const next = applyAskOp(ask, op as AskOp, today, ask.title);
   if (op === "snooze" && days) next.next_action_on = addDays(today, days);
+  // A deadline pulls the next follow-up earlier (a snooze is the user's choice: left as is).
+  else next.next_action_on = fitDeadline(next.next_action_on, ask.deadline, next.status, today);
 
   let interactionId: string | null = null;
   if (next.log) {
@@ -97,6 +100,10 @@ export async function updateAsk(_prev: ActionResult | null, formData: FormData):
     return failed();
   }
 
+  // Sending the ask or a follow-up is outreach: it counts toward today's goal without a tap.
+  const counts = op === "sent" || op === "followed_up";
+  if (counts) await countMessages(supabase, today, 1);
+
   refresh();
   const name = ask.contact?.full_name ?? "them";
   const when = next.next_action_on ? formatDay(next.next_action_on) : "";
@@ -107,6 +114,7 @@ export async function updateAsk(_prev: ActionResult | null, formData: FormData):
     follow_ups: ask.follow_ups,
     next_action_on: ask.next_action_on,
     interaction_id: interactionId,
+    ...(counts ? { unbump_messages: 1 } : {}),
   };
   const message = {
     sent: `Marked as sent to ${name}. Follow up on ${when}.`,
@@ -125,7 +133,7 @@ export async function markAllSent(_prev: ActionResult | null, formData: FormData
   const supabase = await createClient();
   const { data: asks } = await supabase
     .from("asks")
-    .select("id, contact_id, title, status, follow_ups, next_action_on")
+    .select("id, contact_id, title, status, follow_ups, next_action_on, deadline")
     .in("id", ids.data)
     .eq("status", "planned")
     .is("closed_at", null);
@@ -135,6 +143,7 @@ export async function markAllSent(_prev: ActionResult | null, formData: FormData
   const undos: Extract<Undo, { kind: "ask" }>[] = [];
   for (const ask of asks) {
     const next = applyAskOp(ask as typeof ask & { status: AskStatus }, "sent", today, ask.title);
+    next.next_action_on = fitDeadline(next.next_action_on, ask.deadline, next.status, today);
     let interactionId: string | null = null;
     if (next.log) {
       const { data: logged } = await supabase
@@ -154,12 +163,13 @@ export async function markAllSent(_prev: ActionResult | null, formData: FormData
     }
     undos.push({ kind: "ask", id: ask.id, status: ask.status, follow_ups: ask.follow_ups, next_action_on: ask.next_action_on, interaction_id: interactionId });
   }
-  refresh();
   if (!undos.length) return failed();
+  await countMessages(supabase, today, undos.length);
+  refresh();
   const missed = asks.length - undos.length;
   return done(
     `Marked ${undos.length} ${undos.length === 1 ? "ask" : "asks"} as sent.${missed ? ` ${missed} couldn't be saved; try those again.` : ""}`,
-    { kind: "batch", items: undos },
+    { kind: "batch", items: undos, unbump_messages: undos.length },
   );
 }
 
@@ -186,8 +196,10 @@ export async function touchContact(_prev: ActionResult | null, formData: FormDat
       .select("id")
       .single();
     if (error || !logged) return failed();
+    const { today } = await userNow();
+    await countMessages(supabase, today, 1);
     refresh();
-    return done(`Logged a check-in with ${contact.full_name}.`, { kind: "remove_interaction", id: logged.id });
+    return done(`Logged a check-in with ${contact.full_name}.`, { kind: "remove_interaction", id: logged.id, unbump_messages: 1 });
   }
 
   const { today } = await userNow();
@@ -235,4 +247,41 @@ export async function setDailyGoal(_prev: ActionResult | null, formData: FormDat
   if (error) return failed();
   refresh();
   return done(`Saved. Your goal is ${parsed.data.daily_goal} a day.`);
+}
+
+/** Adds sent messages to today's outreach count (asks, follow-ups, check-ins mark themselves). */
+async function countMessages(supabase: Awaited<ReturnType<typeof createClient>>, today: string, n: number) {
+  if (n > 0) await supabase.rpc("bump_daily_log", { p_day: today, p_field: "messages", p_delta: n });
+}
+
+// ─── Sort your network ────────────────────────────────────────────────────────
+
+const sortSchema = z.object({ id: z.uuid(), choice: z.enum(["keep", "later", "skip"]) });
+/** "Keep in touch": check in every two months, the first time next week. */
+const KEEP_CADENCE = 60;
+const KEEP_FIRST_IN = 7;
+
+export async function sortContact(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  const parsed = sortSchema.safeParse({ id: formData.get("id"), choice: formData.get("choice") });
+  if (!parsed.success) return failed();
+  const { id, choice } = parsed.data;
+  const supabase = await createClient();
+  const { data: contact } = await supabase.from("contacts").select("full_name, cadence_days, next_touch_on").eq("id", id).maybeSingle();
+  if (!contact) return failed("That contact no longer exists.");
+  const undo = { kind: "contact_sort" as const, id, cadence_days: contact.cadence_days, next_touch_on: contact.next_touch_on };
+  const sorted = { sort_status: choice, sorted_at: new Date().toISOString() };
+
+  if (choice === "keep") {
+    // Setting the cadence schedules a check-in a full cadence away (trigger); then bring the first one closer.
+    const { today } = await userNow();
+    const { error } = await supabase.from("contacts").update({ ...sorted, cadence_days: KEEP_CADENCE }).eq("id", id);
+    if (error) return failed();
+    await supabase.from("contacts").update({ next_touch_on: addDays(today, KEEP_FIRST_IN) }).eq("id", id);
+    refresh();
+    return done(`Keeping in touch with ${contact.full_name}. First check-in on ${formatDay(addDays(today, KEEP_FIRST_IN))}.`, undo);
+  }
+  const { error } = await supabase.from("contacts").update(sorted).eq("id", id);
+  if (error) return failed();
+  refresh();
+  return done(choice === "later" ? `We'll ask about ${contact.full_name} again next month.` : `Skipped ${contact.full_name}.`, undo);
 }

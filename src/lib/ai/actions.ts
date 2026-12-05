@@ -5,7 +5,7 @@ import { z } from "zod";
 import { done, failed, type ActionResult } from "@/lib/action-result";
 import { createClient } from "@/lib/supabase/server";
 import { userNow } from "@/lib/user-day";
-import { autofillAbout } from "./about";
+import { autofillAbout, autofillAboutFromExport } from "./about";
 import { writeJson, writeText } from "./claude";
 import { EXTRA_MAX } from "./config";
 import { aiUsesLeft, loadCandidates, loadMe, loadPerson, OUT_OF_USES, recordUse } from "./data";
@@ -28,7 +28,8 @@ import {
 
 export type AiState =
   | { status: "idle" }
-  | { status: "ok"; text: string; remaining: number; at: number }
+  /** purpose: what the draft was for, so the panel can mark the right thing sent. */
+  | { status: "ok"; text: string; remaining: number; at: number; purpose?: string }
   | { status: "error"; message: string; remaining?: number; at: number };
 
 const fail = (message: string, remaining?: number): AiState => ({ status: "error", message, remaining, at: Date.now() });
@@ -86,7 +87,7 @@ export async function draftMessage(_prev: AiState, formData: FormData): Promise<
   const result = await writeText({ system: DRAFT_SYSTEM, prompt, effort: "low", maxTokens: 2000 });
   if (!result.ok) return fail(result.message, left);
   const remaining = await recordUse(supabase, today);
-  return { status: "ok", text: finishDraft(result.value, purpose), remaining, at: Date.now() };
+  return { status: "ok", text: finishDraft(result.value, purpose), remaining, at: Date.now(), purpose: rawPurpose };
 }
 
 // ─── Brief before a call ─────────────────────────────────────────────────────
@@ -185,4 +186,19 @@ export async function fillAboutFromProfile(_prev: ActionResult | null, formData:
   if (!result.ok) return failed(result.message);
   refresh();
   return done("Filled in from your profile. Check it and edit anything.");
+}
+
+const MAX_PROFILE_FILE = 1024 * 1024;
+
+/** Settings and setup: "Upload from your LinkedIn download". Rewrites headline and blurb. */
+export async function fillAboutFromExport(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  const files = formData.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
+  if (!files.length) return failed("Choose Profile.csv, Positions.csv or Education.csv.");
+  if (files.length > 4) return failed("Choose up to 4 files.");
+  if (files.some((f) => f.size > MAX_PROFILE_FILE)) return failed("Those files are bigger than LinkedIn's. Check you picked the right ones.");
+  const read = await Promise.all(files.map(async (f) => ({ name: f.name, text: await f.text() })));
+  const result = await autofillAboutFromExport(read);
+  if (!result.ok) return failed(result.message);
+  refresh();
+  return done("Filled in from your LinkedIn download. Check it and edit anything.");
 }

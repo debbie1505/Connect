@@ -210,6 +210,7 @@ export function TargetList({
                       usesLeft={ai.usesLeft}
                       label="Draft a connection note"
                       ghost
+                      reach={{ linkedin: t.linkedin_url }}
                       sends="Their name, role and company, your reason for meeting them and your About you (Settings), to Claude, Anthropic's AI. Only when you press Write draft."
                     />
                   </div>

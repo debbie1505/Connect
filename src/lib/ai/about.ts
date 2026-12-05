@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { userNow } from "@/lib/user-day";
 import { normalizeLinkedInUrl } from "@/lib/linkedin";
+import { parseProfileExport, type ProfileFile } from "@/lib/linkedin-profile";
 import { getVillage } from "@/lib/village";
 import { aiConfigured, writeJson } from "./claude";
 import { aiUsesLeft, recordUse } from "./data";
@@ -58,9 +59,36 @@ export async function autofillAbout(rawUrl: string): Promise<AutofillResult> {
     return { ok: false, reason: "failed", message: "Couldn't look up your profile right now. Try again later." };
   }
 
+  return writeAbout(supabase, userId, today, profile, me.goals ?? []);
+}
+
+/**
+ * Fill in "About you" from LinkedIn's data download (Profile.csv, Positions.csv, Education.csv):
+ * the same result as the Village lookup, without Village.
+ */
+export async function autofillAboutFromExport(files: ProfileFile[]): Promise<AutofillResult> {
+  const unavailable = (message: string): AutofillResult => ({ ok: false, reason: "unavailable", message });
+  if (!aiConfigured()) return unavailable("AI isn't set up on this server.");
+  const parsed = parseProfileExport(files);
+  if (!parsed.ok) return unavailable(parsed.error);
+
+  const [supabase, { today }] = await Promise.all([createClient(), userNow()]);
+  const { data: auth } = await supabase.auth.getClaims();
+  const userId = auth?.claims.sub;
+  if (!userId) return unavailable("Sign in again, then try again.");
+  const { data: me } = await supabase.from("profiles").select("goals").eq("id", userId).maybeSingle<{ goals: string[] | null }>();
+  if ((await aiUsesLeft(supabase, today)) <= 0) return { ok: false, reason: "out_of_uses", message: "You've used today's AI uses. Try again tomorrow." };
+  return writeAbout(supabase, userId, today, parsed.profile, me?.goals ?? []);
+}
+
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+/** Claude writes the headline and blurb from the profile; they're saved and the use is counted. */
+async function writeAbout(supabase: Supabase, userId: string, today: string, profile: OwnProfile, goals: string[]): Promise<AutofillResult> {
+  const me = { goals };
   const result = await writeJson(About, {
     system: ABOUT_SYSTEM,
-    prompt: aboutPrompt({ profile, goals: me.goals ?? [] }),
+    prompt: aboutPrompt({ profile, goals: me.goals }),
     effort: "low",
     maxTokens: 2000,
   });

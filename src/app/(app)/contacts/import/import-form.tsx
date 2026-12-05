@@ -7,7 +7,8 @@ import { useActionState, useState } from "react";
 import { Alert, buttonClass } from "@/components/form";
 import { importLinkedIn, type ImportState } from "../actions";
 
-export function ImportForm() {
+/** `next`: where to go after a successful import (first-run setup). Defaults to Contacts and Today. */
+export function ImportForm({ next }: { next?: { href: string; label: string } } = {}) {
   const [state, action, pending] = useActionState<ImportState, FormData>(importLinkedIn, { status: "idle" });
   const [fileName, setFileName] = useState("");
 
@@ -21,6 +22,11 @@ export function ImportForm() {
           {state.alreadyHad > 0 && <p>{state.alreadyHad.toLocaleString()} were already here, so we left them as they were.</p>}
           {state.skipped > 0 && <p>{state.skipped.toLocaleString()} rows were skipped (duplicates or missing a name).</p>}
         </Alert>
+        {next ? (
+          <Link href={next.href} className={buttonClass}>
+            {next.label} <ArrowRight />
+          </Link>
+        ) : (
         <div className="flex gap-4 text-sm">
           <Link href="/contacts?filter=linkedin&sort=added" className="link">
             See imported contacts <ArrowRight />
@@ -29,6 +35,7 @@ export function ImportForm() {
             Back to Today
           </Link>
         </div>
+        )}
       </div>
     );
   }

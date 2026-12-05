@@ -91,6 +91,7 @@ describe("buildCandidates", () => {
     const c = buildCandidates(input, today);
     expect(c.map((x) => x.key)).toEqual(["a1", "r1", "t1"]);
     expect(c[0]!.line).toContain("3 days overdue");
+    expect(buildCandidates({ ...input, asks: [{ ...input.asks[0]!, deadline: "2026-12-10" }] }, today)[0]!.line).toContain("hard deadline in 5 days");
     expect(c[0]!.href).toBe("/contacts/c-1?tab=asks");
     expect(c[1]!.line).toContain("due today");
     expect(c[2]!.line).toContain("2 of the user's contacts work there");

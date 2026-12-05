@@ -5,7 +5,8 @@ import { NextResponse, type NextRequest } from "next/server";
 const PUBLIC_PATHS = ["/", "/login", "/signup", "/forgot-password"];
 // Signed-in users who open these get sent to the app instead.
 const SIGNED_OUT_ONLY = ["/login", "/signup", "/forgot-password"];
-const PUBLIC_PREFIXES = ["/auth/"];
+// /api/digest: the hourly digest job. Vercel's scheduler calls it with no session.
+const PUBLIC_PREFIXES = ["/auth/", "/api/digest"];
 
 function isPublic(pathname: string) {
   return PUBLIC_PATHS.includes(pathname) || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));

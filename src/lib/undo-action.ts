@@ -17,13 +17,14 @@ const askUndo = z.object({
   follow_ups: z.number().int().min(0).max(100),
   next_action_on: day.nullable(),
   interaction_id: z.uuid().nullable(),
+  unbump_messages: z.number().int().min(0).max(30).optional(),
 });
 type AskUndo = z.infer<typeof askUndo>;
 
 const undoSchema = z.discriminatedUnion("kind", [
   askUndo,
-  z.object({ kind: z.literal("batch"), items: z.array(askUndo).min(1).max(30) }),
-  z.object({ kind: z.literal("remove_interaction"), id: z.uuid() }),
+  z.object({ kind: z.literal("batch"), items: z.array(askUndo).min(1).max(30), unbump_messages: z.number().int().min(0).max(30).optional() }),
+  z.object({ kind: z.literal("remove_interaction"), id: z.uuid(), unbump_messages: z.number().int().min(0).max(30).optional() }),
   z.object({
     kind: z.literal("restore_interaction"),
     contact_id: z.uuid(),
@@ -31,6 +32,22 @@ const undoSchema = z.discriminatedUnion("kind", [
     summary: z.string().max(2000).nullable(),
     occurred_at: z.iso.datetime({ offset: true }),
   }),
+  z.object({
+    kind: z.literal("restore_ask"),
+    ask: z.object({
+      id: z.uuid(),
+      contact_id: z.uuid(),
+      kind: z.enum(["referral", "intro", "advice", "partnership", "hire", "other"]),
+      title: z.string().min(1).max(300),
+      status: z.enum(["planned", "asked", "following_up", "won", "declined"]),
+      next_action_on: day.nullable(),
+      deadline: day.nullable(),
+      follow_ups: z.number().int().min(0).max(100),
+      closed_at: z.iso.datetime({ offset: true }).nullable(),
+      created_at: z.iso.datetime({ offset: true }),
+    }),
+  }),
+  z.object({ kind: z.literal("contact_sort"), id: z.uuid(), cadence_days: z.number().int().min(1).max(365).nullable(), next_touch_on: day.nullable() }),
   z.object({ kind: z.literal("contact_touch"), id: z.uuid(), next_touch_on: day.nullable() }),
   z.object({
     kind: z.literal("target"),
@@ -63,6 +80,14 @@ export async function undoAction(input: unknown): Promise<ActionResult> {
         .from("interactions")
         .insert({ contact_id: u.contact_id, kind: u.entry_kind, summary: u.summary, occurred_at: u.occurred_at }));
       break;
+    case "restore_ask":
+      ({ error } = await supabase.from("asks").insert(u.ask));
+      break;
+    case "contact_sort":
+      // Cadence first (its trigger reschedules), then the exact date it had.
+      ({ error } = await supabase.from("contacts").update({ sort_status: null, sorted_at: null, cadence_days: u.cadence_days }).eq("id", u.id));
+      if (!error) ({ error } = await supabase.from("contacts").update({ next_touch_on: u.next_touch_on }).eq("id", u.id));
+      break;
     case "contact_touch":
       ({ error } = await supabase.from("contacts").update({ next_touch_on: u.next_touch_on }).eq("id", u.id));
       break;
@@ -76,6 +101,12 @@ export async function undoAction(input: unknown): Promise<ActionResult> {
     }
   }
   if (error) return failed("Couldn't undo that. Try again.");
+  // Take back what the action counted toward today's outreach goal.
+  const unbump = "unbump_messages" in u ? (u.unbump_messages ?? 0) : 0;
+  if (unbump > 0) {
+    const { today } = await userNow();
+    await supabase.rpc("bump_daily_log", { p_day: today, p_field: "messages", p_delta: -unbump });
+  }
   refresh();
   return done("Undone.");
 }

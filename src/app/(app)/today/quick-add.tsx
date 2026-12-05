@@ -93,6 +93,17 @@ export function QuickAdd() {
           <p className="text-xs text-muted">It&apos;ll show up in Due today so you can send it.</p>
         </div>
       )}
+      {askKind && (
+        <div className="flex flex-col gap-1">
+          <label htmlFor="qa-deadline" className="label">
+            Deadline <span className="font-normal text-muted">(optional)</span>
+          </label>
+          <input id="qa-deadline" name="ask_deadline" type="date" aria-describedby="qa-deadline-hint" className={`${inputClass} w-48`} />
+          <p id="qa-deadline-hint" className="text-xs text-muted">
+            When the application closes, for example. Follow-ups are moved up so they land in time.
+          </p>
+        </div>
+      )}
       <button
         type="submit"
         disabled={pending}

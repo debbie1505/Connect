@@ -64,6 +64,7 @@ type AskRow = {
   status: AskStatus;
   follow_ups: number;
   next_action_on: Day;
+  deadline: Day | null;
   contact: { full_name: string; company: string | null } | null;
 };
 type ContactRow = { id: string; full_name: string; role: string | null; company: string | null; how_met: string | null; last_touch_at: string | null; next_touch_on: Day | null };
@@ -75,7 +76,7 @@ export async function loadCandidates(supabase: Supabase, today: Day, timeZone: s
   const [{ data: asks }, { data: reconnect }, { data: targets }, { data: quiet }, { data: companies }] = await Promise.all([
     supabase
       .from("asks")
-      .select("contact_id, kind, title, status, follow_ups, next_action_on, contact:contacts(full_name, company)")
+      .select("contact_id, kind, title, status, follow_ups, next_action_on, deadline, contact:contacts(full_name, company)")
       .is("closed_at", null)
       .lte("next_action_on", addDays(today, 2))
       .order("next_action_on")

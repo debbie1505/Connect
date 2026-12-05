@@ -22,7 +22,8 @@ import { userNow } from "@/lib/user-day";
 import { getVillageState } from "@/lib/village";
 import { setContactDomain } from "@/lib/village-actions";
 import { deleteContact, deleteInteraction } from "../actions";
-import { AddAskForm, LogInteractionForm } from "./forms";
+import { AddAskForm, EditAsk, LogInteractionForm } from "./forms";
+import { Deadline } from "@/components/deadline";
 
 export const metadata: Metadata = { title: "Contact · Connect" };
 
@@ -54,6 +55,7 @@ type Ask = {
   status: AskStatus;
   follow_ups: number;
   next_action_on: string | null;
+  deadline: string | null;
   closed_at: string | null;
 };
 
@@ -87,7 +89,7 @@ async function ContactDetail({ params, searchParams }: PageProps<"/contacts/[id]
       .returns<Interaction[]>(),
     supabase
       .from("asks")
-      .select("id, kind, title, status, follow_ups, next_action_on, closed_at")
+      .select("id, kind, title, status, follow_ups, next_action_on, deadline, closed_at")
       .eq("contact_id", id)
       .order("created_at", { ascending: false })
       .returns<Ask[]>(),
@@ -155,6 +157,7 @@ async function ContactDetail({ params, searchParams }: PageProps<"/contacts/[id]
           options={draftOptions}
           initial={draft}
           usesLeft={ai.usesLeft}
+          reach={{ linkedin: contact.linkedin_url, email: contact.email }}
           sends="Their name, role, company, how you met and tags, your notes, their last 12 timeline entries, the ask you picked and your About you (Settings), to Claude, Anthropic's AI. Only when you press Write draft."
         />
       )}
@@ -229,7 +232,13 @@ async function ContactDetail({ params, searchParams }: PageProps<"/contacts/[id]
                         )}
                       </div>
                       <p className="mt-1 text-sm text-muted">Next: {nextStepLabel(a)}</p>
+                      {a.deadline && (
+                        <p className="mt-1">
+                          <Deadline deadline={a.deadline} today={today} />
+                        </p>
+                      )}
                       <AskActions id={a.id} status={a.status} emphasis={false} />
+                      <EditAsk ask={a} />
                     </li>
                   </RowMotion>
                 ))}

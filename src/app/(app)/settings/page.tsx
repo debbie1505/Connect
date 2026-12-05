@@ -5,8 +5,12 @@ import { PageHeader, Section, SkeletonRows } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { RowForm } from "@/components/row-form";
 import { VillageStatus } from "@/components/village";
-import { fillAboutFromProfile, saveAboutYou } from "@/lib/ai/actions";
+import { AboutFill } from "@/components/about-fill";
+import { AboutFromExport } from "@/components/about-from-export";
+import { saveAboutYou } from "@/lib/ai/actions";
 import { aiConfigured } from "@/lib/ai/claude";
+import { digestConfigured } from "@/lib/digest-send";
+import { saveDigestSettings } from "@/lib/email-settings";
 import { createClient } from "@/lib/supabase/server";
 import { getVillageState } from "@/lib/village";
 import { DailyGoalForm } from "../today/sections";
@@ -22,6 +26,13 @@ export default function SettingsPage({ searchParams }: PageProps<"/settings">) {
           <DailyGoalForm />
         </Suspense>
       </Section>
+      {digestConfigured() && (
+        <Section id="email" title="Morning email" hint="One short email with the asks and check-ins due that day. Only on days something is due.">
+          <Suspense fallback={<SkeletonRows rows={1} />}>
+            <DigestForm />
+          </Suspense>
+        </Section>
+      )}
       {aiConfigured() && (
         <Section
           title="About you"
@@ -70,46 +81,9 @@ async function AboutYouForm() {
     getVillageState(),
   ]);
   const canFill = village.kind === "ready";
-  const filled = profile?.about_autofill_status === "filled";
   return (
     <div className="flex max-w-xl flex-col gap-5">
-      {canFill ? (
-        <RowForm action={fillAboutFromProfile} motion={false} className="flex flex-col gap-2 rounded-lg bg-subtle px-4 py-4">
-          <label htmlFor="own-linkedin" className="label">
-            Fill this in from your LinkedIn profile
-          </label>
-          <div className="flex gap-2 *:min-w-0">
-            <input
-              id="own-linkedin"
-              name="linkedin_url"
-              inputMode="url"
-              required
-              autoComplete="url"
-              placeholder="linkedin.com/in/your-name"
-              aria-describedby="own-linkedin-hint"
-              className="field flex-1 bg-card"
-            />
-            <SubmitButton pendingLabel="Filling in…" className="btn shrink-0">
-              Fill in
-            </SubmitButton>
-          </div>
-          <p id="own-linkedin-hint" className="text-sm text-muted">
-            {filled
-              ? "Filled in from your profile. Edit anything below, or paste your link again to redo it. "
-              : profile?.about_autofill_status === "not_found"
-                ? "Village couldn't find that profile last time. Check the link, or write a few lines below. "
-                : "Village looks up your profile, and Claude writes the two fields below from it. "}
-            Uses 1 AI use. Sends your profile&apos;s headline, jobs and schools and your goals to Claude, Anthropic&apos;s AI, and replaces what&apos;s below.
-          </p>
-        </RowForm>
-      ) : (
-        !profile?.headline &&
-        !profile?.blurb && (
-          <p className="rounded-lg bg-subtle px-4 py-3 text-sm">
-            Connect Village below to fill this in from your LinkedIn profile. Or write a few lines yourself.
-          </p>
-        )
-      )}
+      {canFill ? <AboutFill status={profile?.about_autofill_status ?? null} /> : <AboutFromExport />}
       {/* key: after "Fill in", the fields show the new text (they're uncontrolled). */}
       <RowForm key={`${profile?.headline}|${profile?.blurb}`} action={saveAboutYou} motion={false} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
@@ -150,5 +124,52 @@ async function AboutYouForm() {
         </div>
       </RowForm>
     </div>
+  );
+}
+
+const HOURS = Array.from({ length: 24 }, (_, h) => ({
+  value: h,
+  label: h === 0 ? "Midnight" : h === 12 ? "Noon" : h < 12 ? `${h}am` : `${h - 12}pm`,
+}));
+
+async function DigestForm() {
+  const supabase = await createClient();
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("digest_enabled, digest_hour, time_zone")
+    .maybeSingle<{ digest_enabled: boolean; digest_hour: number; time_zone: string | null }>();
+  const enabled = profile?.digest_enabled ?? true;
+  return (
+    <RowForm action={saveDigestSettings} motion={false} className="flex flex-col gap-4" key={`${enabled}-${profile?.digest_hour}`}>
+      <label className="flex items-start gap-3">
+        <input type="checkbox" name="digest_enabled" defaultChecked={enabled} className="mt-0.5 size-[1.125rem] shrink-0 accent-accent" />
+        <span>
+          <span className="label">Email me what&apos;s due each morning</span>
+          <span className="block text-sm text-muted">Sent to the address you sign in with.</span>
+        </span>
+      </label>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="digest_hour" className="label">
+            Arrives around
+          </label>
+          <select id="digest_hour" name="digest_hour" defaultValue={profile?.digest_hour ?? 7} aria-describedby="digest-tz" className="field w-36">
+            {HOURS.map((h) => (
+              <option key={h.value} value={h.value}>
+                {h.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <SubmitButton pendingLabel="Saving…" className="btn btn-lg">
+          Save
+        </SubmitButton>
+      </div>
+      <p id="digest-tz" className="text-sm text-muted">
+        {profile?.time_zone
+          ? `Your time zone: ${profile.time_zone.replaceAll("_", " ")}. It follows the device you last used.`
+          : "Your time zone is saved the next time Connect is open in your browser."}
+      </p>
+    </RowForm>
   );
 }

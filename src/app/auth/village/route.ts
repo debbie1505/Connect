@@ -29,6 +29,11 @@ export async function GET(request: NextRequest) {
   }
 
   const response = NextResponse.redirect(url);
+  // ?return=welcome: started from first-run setup, so come back there. Only this one value: never
+  // an arbitrary URL (that would be an open redirect).
+  if (request.nextUrl.searchParams.get("return") === "welcome") {
+    response.cookies.set("village_return", "welcome", { path: "/auth/village", httpOnly: true, sameSite: "lax", maxAge: 600 });
+  }
   response.cookies.set("village_oauth", `${codeVerifier}.${state}`, {
     path: "/auth/village",
     httpOnly: true,

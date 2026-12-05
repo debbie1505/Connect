@@ -8,8 +8,10 @@ import { saveVillageLink, VILLAGE_REDIRECT_URI, villageEnabled, villageOAuth } f
 // the only thing we keep. We never keep Village's access or refresh tokens.
 export async function GET(request: NextRequest) {
   const done = (result: "linked" | "cancelled" | "error") => {
-    const response = NextResponse.redirect(new URL(`/settings?village=${result}`, request.url));
+    const back = request.cookies.get("village_return")?.value === "welcome" ? "/welcome?step=profile&village=" : "/settings?village=";
+    const response = NextResponse.redirect(new URL(`${back}${result}`, request.url));
     response.cookies.set("village_oauth", "", { path: "/auth/village", maxAge: 0 });
+    response.cookies.set("village_return", "", { path: "/auth/village", maxAge: 0 });
     return response;
   };
 
