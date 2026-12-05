@@ -26,8 +26,7 @@ const FEATURES: { icon: LucideIcon; title: string; body: string; later?: boolean
   {
     icon: MessagesSquare,
     title: "A network that keeps growing",
-    body: "A queue of people to meet, and warm paths through the people you already know.",
-    later: true,
+    body: "Keep a queue of people you want to meet, and see who you already know at their company to ask for a warm intro.",
   },
   {
     icon: Sparkles,

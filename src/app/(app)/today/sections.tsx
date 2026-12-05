@@ -1,70 +1,14 @@
 import { ArrowRight, MessageSquarePlus, Minus, Plus, Upload, UserPlus } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { AskActions, primaryBtn, smallBtn } from "@/components/ask-actions";
 import { SubmitButton } from "@/components/submit-button";
 import { ASK_KIND_LABEL, waitStatus, nextStepLabel, type AskKind, type AskStatus } from "@/lib/asks";
 import { addDays, describeAgo, describeDue, formatDay, greeting, streak } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { userNow } from "@/lib/user-day";
+import { Avatar, Empty } from "@/components/ui";
+import { loadTargets, loadWarmPaths, TargetList } from "../grow/queue";
 import { bumpOutreach, setDailyGoal, touchContact } from "./actions";
-
-// ─── Shared bits ──────────────────────────────────────────────────────────────
-
-export function Section({
-  title,
-  hint,
-  children,
-  flush = false,
-}: {
-  title: string;
-  hint?: string;
-  children: ReactNode;
-  /** Lists run edge to edge; everything else gets padding. */
-  flush?: boolean;
-}) {
-  return (
-    <section aria-labelledby={slug(title)} className="card overflow-hidden">
-      <header className="border-b border-line px-5 py-4">
-        <h2 id={slug(title)} className="section-title">
-          {title}
-        </h2>
-        {hint && <p className="mt-0.5 text-sm text-muted">{hint}</p>}
-      </header>
-      <div className={flush ? "" : "p-5"}>{children}</div>
-    </section>
-  );
-}
-
-export function SkeletonRows({ rows = 2 }: { rows?: number }) {
-  return (
-    <div aria-hidden className="space-y-3 p-5">
-      {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="h-12 animate-pulse rounded-lg bg-subtle" />
-      ))}
-    </div>
-  );
-}
-
-function Empty({ children }: { children: ReactNode }) {
-  return <p className="px-5 py-8 text-center text-sm text-muted">{children}</p>;
-}
-
-export function Avatar({ name }: { name: string }) {
-  const initials = name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join("");
-  return (
-    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-[13px] font-semibold text-accent-ink">
-      {initials || "?"}
-    </span>
-  );
-}
-
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-");
 
 type ContactRef = { id: string; full_name: string; company: string | null } | null;
 
@@ -453,4 +397,30 @@ export function RecentList({ rows: data, today, timeZone }: { rows: RecentRow[];
       ))}
     </ul>
   );
+}
+
+// ─── People to reach (from the growth queue) ──────────────────────────────────
+
+export async function PeopleToReach() {
+  const [targets, paths] = await Promise.all([loadTargets("queued", 3), loadWarmPaths()]);
+  if (!targets.length) {
+    return (
+      <Empty>
+        No one queued.{" "}
+        <Link href="/grow" className="link">
+          Add people you&apos;d like to meet
+        </Link>
+      </Empty>
+    );
+  }
+  return (
+    <>
+      <TargetList targets={targets} paths={paths} compact />
+      <p className="border-t border-line bg-bg px-5 py-3 text-sm">
+        <Link href="/grow" className="link inline-flex items-center gap-1">
+          Open your queue <ArrowRight aria-hidden className="size-3.5" />
+        </Link>
+      </p>
+    </>
+  )
 }

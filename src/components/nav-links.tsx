@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAV, navItemClass } from "./nav-config";
+import { NAV, navLinkClass } from "./nav-config";
 
 export function NavLinks() {
   const pathname = usePathname();
@@ -13,7 +13,7 @@ export function NavLinks() {
         key={href}
         href={href}
         aria-current={active ? "page" : undefined}
-        className={`${navItemClass} ${active ? "bg-card text-ink shadow-[var(--shadow-card)] ring-1 ring-line" : "text-muted hover:bg-subtle hover:text-ink"}`}
+        className={`${navLinkClass} ${active ? "bg-card text-ink shadow-[var(--shadow-card)] ring-1 ring-line" : "text-muted hover:bg-subtle hover:text-ink"}`}
       >
         <Icon aria-hidden className={`size-4 ${active ? "text-accent" : ""}`} strokeWidth={2} />
         {label}
