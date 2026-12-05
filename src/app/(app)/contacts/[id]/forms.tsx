@@ -24,7 +24,7 @@ export function LogInteractionForm({ contactId, today }: { contactId: string; to
       {state.status === "error" && <Alert tone="error">{state.message}</Alert>}
       <div className="flex flex-wrap gap-3">
         <div className="flex flex-1 flex-col gap-1">
-          <label htmlFor="kind" className="font-medium">
+          <label htmlFor="kind" className="label">
             What happened
           </label>
           <select id="kind" name="kind" defaultValue={v("kind", "message")} key={v("kind", "message")} className={inputClass}>
@@ -36,14 +36,14 @@ export function LogInteractionForm({ contactId, today }: { contactId: string; to
           </select>
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor="occurred_on" className="font-medium">
+          <label htmlFor="occurred_on" className="label">
             When
           </label>
           <input id="occurred_on" name="occurred_on" type="date" max={today} required defaultValue={v("occurred_on", today)} className={inputClass} />
         </div>
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="summary" className="font-medium">
+        <label htmlFor="summary" className="label">
           Notes <span className="font-normal text-muted">(optional)</span>
         </label>
         <textarea
@@ -74,7 +74,7 @@ export function AddAskForm({ contactId, today, company }: { contactId: string; t
       {state.status !== "idle" && <Alert tone={state.status === "error" ? "error" : "success"}>{state.message}</Alert>}
       <div className="flex flex-wrap gap-3">
         <div className="flex flex-col gap-1">
-          <label htmlFor="ask-kind" className="font-medium">
+          <label htmlFor="ask-kind" className="label">
             Type
           </label>
           <select id="ask-kind" name="kind" defaultValue={v("kind", "referral")} key={v("kind", "referral")} className={inputClass}>
@@ -86,7 +86,7 @@ export function AddAskForm({ contactId, today, company }: { contactId: string; t
           </select>
         </div>
         <div className="flex min-w-48 flex-1 flex-col gap-1">
-          <label htmlFor="ask-title" className="font-medium">
+          <label htmlFor="ask-title" className="label">
             What you&apos;re asking for
           </label>
           <input
@@ -100,7 +100,7 @@ export function AddAskForm({ contactId, today, company }: { contactId: string; t
           />
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor="ask-date" className="font-medium">
+          <label htmlFor="ask-date" className="label">
             Send it on
           </label>
           <input id="ask-date" name="next_action_on" type="date" min={today} required defaultValue={v("next_action_on", today)} className={inputClass} />

@@ -25,7 +25,7 @@ export function PasswordField({ id, label, autoComplete, withRules, ctx = {}, on
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="label">
         {label}
       </label>
       <div className="relative">

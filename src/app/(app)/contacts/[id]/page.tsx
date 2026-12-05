@@ -4,9 +4,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { z } from "zod";
-import { AskActions, smallBtn } from "@/components/ask-actions";
+import { AskActions } from "@/components/ask-actions";
 import { inputClass } from "@/components/form";
 import { SubmitButton } from "@/components/submit-button";
+import { RowForm } from "@/components/row-form";
+import { DueBadge, Section, Tabs } from "@/components/ui";
 import { VillageCompanyCheck } from "@/components/village";
 import { ASK_KIND_LABEL, nextStepLabel, type AskKind, type AskStatus } from "@/lib/asks";
 import { describeAgo, describeDue, formatDay, type Day } from "@/lib/dates";
@@ -24,7 +26,6 @@ type Contact = {
   id: string;
   full_name: string;
   company: string | null;
-  company_domain: string | null;
   role: string | null;
   email: string | null;
   linkedin_url: string | null;
@@ -36,6 +37,7 @@ type Contact = {
   last_touch_at: string | null;
   source: string;
   connected_on: string | null;
+  company_domain: string | null;
   created_at: string;
 };
 type Interaction = { id: string; kind: InteractionKind; summary: string | null; occurred_at: string };
@@ -49,21 +51,22 @@ type Ask = {
   closed_at: string | null;
 };
 
-export default function ContactPage({ params }: PageProps<"/contacts/[id]">) {
+export default function ContactPage({ params, searchParams }: PageProps<"/contacts/[id]">) {
   return (
     <div className="space-y-6">
       <Link href="/contacts" className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-ink">
         <ArrowLeft /> Contacts
       </Link>
       <Suspense fallback={<div aria-hidden className="h-96 animate-pulse rounded-lg bg-subtle" />}>
-        <ContactDetail params={params} />
+        <ContactDetail params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function ContactDetail({ params }: Pick<PageProps<"/contacts/[id]">, "params">) {
-  const { id } = await params;
+async function ContactDetail({ params, searchParams }: PageProps<"/contacts/[id]">) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
+  const tab = sp.tab === "asks" ? "asks" : sp.tab === "about" ? "about" : "timeline";
   if (!z.uuid().safeParse(id).success) notFound();
 
   const [supabase, { today, timeZone }] = await Promise.all([createClient(), userNow()]);
@@ -91,12 +94,12 @@ async function ContactDetail({ params }: Pick<PageProps<"/contacts/[id]">, "para
   const closedAsks = (asks ?? []).filter((a) => a.closed_at);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{contact.full_name}</h1>
+          <h1 className="page-title">{contact.full_name}</h1>
           {(contact.role || contact.company) && (
-            <p className="mt-1 text-muted">{[contact.role, contact.company].filter(Boolean).join(" at ")}</p>
+            <p className="mt-2 text-base text-muted">{[contact.role, contact.company].filter(Boolean).join(" at ")}</p>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
             {contact.linkedin_url && (
@@ -114,37 +117,86 @@ async function ContactDetail({ params }: Pick<PageProps<"/contacts/[id]">, "para
               <Link
                 key={t}
                 href={`/contacts?q=${encodeURIComponent(t)}`}
-                className="rounded-lg bg-subtle px-1.5 py-0.5 text-xs hover:bg-subtle"
+                className="tag hover:bg-line"
               >
                 {t}
               </Link>
             ))}
           </div>
         </div>
-        <Link href={`/contacts/${contact.id}/edit`} className={smallBtn}>
+        <Link href={`/contacts/${contact.id}/edit`} className="btn btn-lg">
           Edit
         </Link>
       </header>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <Tabs
+        label={`${contact.full_name}`}
+        items={[
+          { href: `/contacts/${contact.id}`, label: "Timeline", count: interactions?.length ?? 0, current: tab === "timeline" },
+          { href: `/contacts/${contact.id}?tab=asks`, label: "Asks", count: openAsks.length, current: tab === "asks" },
+          { href: `/contacts/${contact.id}?tab=about`, label: "About", current: tab === "about" },
+        ]}
+      />
+
+      {tab === "timeline" && (
         <div className="space-y-6">
-          <Card title="Asks" hint="Referrals, intros or advice you want from them.">
+          <Section title="Timeline" hint="Every conversation, in one place.">
+            <LogInteractionForm contactId={contact.id} today={today} />
+            {interactions?.length ? (
+              <ol className="mt-6 space-y-4 border-l border-line pl-4">
+                {interactions.map((i) => (
+                  <li key={i.id} id={`entry-${i.id}`} data-row tabIndex={-1} className="relative">
+                    <span aria-hidden className="absolute -left-[1.3rem] top-1.5 h-2 w-2 rounded-full bg-accent ring-4 ring-card" />
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="text-sm font-medium">{INTERACTION_LABEL[i.kind] ?? i.kind}</p>
+                      <div className="flex items-center gap-3">
+                        <time dateTime={i.occurred_at} className="text-sm text-muted" title={formatDay(dayOf(i.occurred_at))}>
+                          {describeAgo(dayOf(i.occurred_at), today)}
+                        </time>
+                        <RowForm action={deleteInteraction}>
+                          <input type="hidden" name="id" value={i.id} />
+                          <SubmitButton
+                            aria-label={`Delete this ${INTERACTION_LABEL[i.kind] ?? "entry"}`}
+                            className="rounded px-1 text-sm text-muted transition hover:text-danger-ink"
+                          >
+                            Delete
+                          </SubmitButton>
+                        </RowForm>
+                      </div>
+                    </div>
+                    {i.summary && <p className="mt-0.5 whitespace-pre-wrap text-sm text-ink">{i.summary}</p>}
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="mt-4 text-sm text-muted">Nothing logged yet. Add your first conversation above.</p>
+            )}
+          </Section>
+        </div>
+      )}
+
+      {tab === "asks" && (
+        <div className="space-y-6">
+          <Section title="Asks" hint="Referrals, intros or advice you want from them.">
             {openAsks.length > 0 && (
               <ul className="mb-5 divide-y divide-line">
                 {openAsks.map((a) => (
-                  <li key={a.id} className="py-3 first:pt-0">
+                  <li key={a.id} id={`ask-${a.id}`} data-row tabIndex={-1} className="py-4 first:pt-0">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <p className="text-sm">
-                        <Badge>{ASK_KIND_LABEL[a.kind]}</Badge> {a.title}
+                        <span className="tag mr-1.5">{ASK_KIND_LABEL[a.kind]}</span>
+                        {a.title}
                       </p>
                       {a.next_action_on && (
-                        <p className={`text-xs ${a.next_action_on < today ? "font-medium text-danger-ink" : "text-muted"}`}>
-                          {describeDue(a.next_action_on, today)}
-                        </p>
+                        <DueBadge
+                          overdue={a.next_action_on < today}
+                          planned={a.status === "planned"}
+                          label={describeDue(a.next_action_on, today)}
+                        />
                       )}
                     </div>
                     <p className="mt-1 text-sm text-muted">Next: {nextStepLabel(a)}</p>
-                    <AskActions id={a.id} status={a.status} />
+                    <AskActions id={a.id} status={a.status} emphasis={false} />
                   </li>
                 ))}
               </ul>
@@ -159,44 +211,14 @@ async function ContactDetail({ params }: Pick<PageProps<"/contacts/[id]">, "para
                 ))}
               </ul>
             )}
-          </Card>
+          </Section>
 
-          <Card title="Timeline" hint="Every conversation, in one place.">
-            <LogInteractionForm contactId={contact.id} today={today} />
-            {interactions?.length ? (
-              <ol className="mt-6 space-y-4 border-l border-line pl-4">
-                {interactions.map((i) => (
-                  <li key={i.id} className="group relative">
-                    <span aria-hidden className="absolute -left-[1.3rem] top-1.5 h-2 w-2 rounded-full bg-accent ring-4 ring-card" />
-                    <div className="flex items-baseline justify-between gap-3">
-                      <p className="text-sm font-medium">{INTERACTION_LABEL[i.kind] ?? i.kind}</p>
-                      <div className="flex items-center gap-3">
-                        <time dateTime={i.occurred_at} className="text-xs text-muted" title={formatDay(dayOf(i.occurred_at))}>
-                          {describeAgo(dayOf(i.occurred_at), today)}
-                        </time>
-                        <form action={deleteInteraction}>
-                          <input type="hidden" name="id" value={i.id} />
-                          <SubmitButton
-                            aria-label={`Delete this ${INTERACTION_LABEL[i.kind] ?? "entry"}`}
-                            className="text-xs text-muted transition hover:text-danger-ink sm:opacity-0 sm:focus-visible:opacity-100 sm:group-hover:opacity-100"
-                          >
-                            Delete
-                          </SubmitButton>
-                        </form>
-                      </div>
-                    </div>
-                    {i.summary && <p className="mt-0.5 whitespace-pre-wrap text-sm text-ink">{i.summary}</p>}
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="mt-4 text-sm text-muted">Nothing logged yet. Add your first conversation above.</p>
-            )}
-          </Card>
         </div>
+      )}
 
-        <aside className="space-y-6">
-          <Card title="Details">
+      {tab === "about" && (
+        <div className="space-y-6">
+          <Section title="Details">
             <dl className="space-y-3 text-sm">
               <Fact label="Keep in touch">
                 {cadenceLabel(contact.cadence_days)}
@@ -213,14 +235,16 @@ async function ContactDetail({ params }: Pick<PageProps<"/contacts/[id]">, "para
               {contact.connected_on && <Fact label="Connected on LinkedIn">{formatDay(contact.connected_on)}</Fact>}
               <Fact label="Added">{formatDay(dayOf(contact.created_at))}</Fact>
             </dl>
-          </Card>
-          <Suspense fallback={null}>
-            <ContactVillage contact={contact} />
-          </Suspense>
+          </Section>
+          {contact.company && (
+            <Suspense>
+              <ContactVillage contact={contact} />
+            </Suspense>
+          )}
           {contact.notes && (
-            <Card title="Notes">
+            <Section title="Notes">
               <p className="whitespace-pre-wrap text-sm">{contact.notes}</p>
-            </Card>
+            </Section>
           )}
           <details className="rounded-lg border border-danger/25 bg-card p-4 text-sm">
             <summary className="cursor-pointer font-medium text-danger-ink">Delete contact</summary>
@@ -232,8 +256,8 @@ async function ContactDetail({ params }: Pick<PageProps<"/contacts/[id]">, "para
               </SubmitButton>
             </form>
           </details>
-        </aside>
-      </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -246,24 +270,24 @@ async function ContactVillage({ contact }: { contact: Contact }) {
   const title = `Your network at ${company}`;
   if (state.kind === "unlinked" || state.kind === "revoked") {
     return (
-      <Card title={title}>
+      <Section title={title}>
         <p className="text-sm text-muted">Connect Village to see who else you know at {company}.</p>
         <a href="/auth/village" className="btn mt-3 w-full">
           Connect Village
         </a>
-      </Card>
+      </Section>
     );
   }
   if (state.kind !== "ready") return null;
   if (contact.company_domain) {
     return (
-      <Card title={title} hint={`From Village · ${contact.company_domain}`}>
+      <Section title={title} hint={`From Village · ${contact.company_domain}`}>
         <VillageCompanyCheck domain={contact.company_domain} company={company} />
-      </Card>
+      </Section>
     );
   }
   return (
-    <Card title={title} hint="Village looks companies up by website.">
+    <Section title={title} hint="Village looks companies up by website.">
       <form action={setContactDomain} className="flex gap-2 *:min-w-0">
         <input type="hidden" name="id" value={contact.id} />
         <input type="hidden" name="from" value="website" />
@@ -284,31 +308,17 @@ async function ContactVillage({ contact }: { contact: Contact }) {
           </SubmitButton>
         </form>
       )}
-    </Card>
+    </Section>
   );
 }
 
-function Card({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
-  return (
-    <section className="card overflow-hidden">
-      <div className="border-b border-line px-5 py-4">
-        <h2 className="section-title">{title}</h2>
-        {hint && <p className="mt-0.5 text-sm text-muted">{hint}</p>}
-      </div>
-      <div className="p-5">{children}</div>
-    </section>
-  );
-}
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-xs font-medium text-muted">{label}</dt>
+      <dt className="text-sm font-medium text-muted">{label}</dt>
       <dd className="mt-0.5">{children}</dd>
     </div>
   );
 }
 
-function Badge({ children }: { children: ReactNode }) {
-  return <span className="rounded-lg bg-subtle px-1.5 py-0.5 text-xs">{children}</span>;
-}

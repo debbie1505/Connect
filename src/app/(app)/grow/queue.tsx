@@ -3,14 +3,15 @@ import { cache } from "react";
 import { primaryBtn, smallBtn } from "@/components/ask-actions";
 import { SubmitButton } from "@/components/submit-button";
 import { Avatar, Empty } from "@/components/ui";
-import { ProblemNote, VillageCompanyCheck, VillagePaths } from "@/components/village";
+import { RowForm } from "@/components/row-form";
+import { ProblemNote, VillageCompanyCheck } from "@/components/village";
 import { describeAgo } from "@/lib/dates";
 import { companyKey, warmPathsByCompany, warmPathsFor, type PathContact, type TargetStatus } from "@/lib/grow";
 import { createClient } from "@/lib/supabase/server";
 import { userNow } from "@/lib/user-day";
-import { normalizeDomain, type SavedPaths } from "@/lib/village-data";
-import { updateTarget } from "./actions";
+import { normalizeDomain, type SavedPaths, type VillagePath } from "@/lib/village-data";
 import { withVillagePaths } from "./village-paths";
+import { askForIntro, updateTarget } from "./actions";
 
 export type TargetRow = {
   id: string;
@@ -57,18 +58,26 @@ export async function loadTargets(status: TargetStatus, limit = 100) {
   return data ?? [];
 }
 
-// ─── Queue sections ───────────────────────────────────────────────────────────
+// ─── The lists ────────────────────────────────────────────────────────────────
 
 export async function QueuedTargets() {
   const [queued, paths] = await Promise.all([loadTargets("queued"), loadWarmPaths()]);
   if (!queued.length) {
-    return <Empty>Your queue is empty. Add someone you&apos;d like to meet, with the reason why.</Empty>;
+    return (
+      <Empty>
+        No one here yet.{" "}
+        <Link href="/grow/add" className="link">
+          Add someone you&apos;d like to meet
+        </Link>
+        , with the reason why.
+      </Empty>
+    );
   }
   const { targets, problem } = await withVillagePaths(queued);
   return (
     <>
       {problem && (
-        <div className="border-b border-line px-5 py-3">
+        <div className="border-b border-line px-6 py-4">
           <ProblemNote problem={problem} />
         </div>
       )}
@@ -80,36 +89,49 @@ export async function QueuedTargets() {
 export async function RequestedTargets() {
   const [requested, paths, { today }] = await Promise.all([loadTargets("requested"), loadWarmPaths(), userNow()]);
   if (!requested.length) {
-    return <Empty>No requests waiting. When you send someone a request, mark it here and it moves to this list.</Empty>;
+    return <Empty>No requests waiting. When you mark a request as sent on To reach, it moves here.</Empty>;
   }
   const { targets } = await withVillagePaths(requested);
   return <TargetList targets={targets} paths={paths} today={today} />;
 }
 
+const CONNECTED_SHOWN = 50;
+
 export async function ConnectedTargets() {
-  const targets = await loadTargets("connected", 5);
+  const targets = await loadTargets("connected", CONNECTED_SHOWN);
   if (!targets.length) return <Empty>People who accept your requests are saved as contacts and listed here.</Empty>;
   return (
-    <ul className="divide-y divide-line">
-      {targets.map((t) => (
-        <li key={t.id} className="flex items-center gap-3 px-5 py-3">
-          <Avatar name={t.full_name} />
-          <div className="min-w-0 flex-1">
-            <p className="font-medium">
-              {t.contact_id ? (
-                <Link href={`/contacts/${t.contact_id}`} className="hover:underline">
-                  {t.full_name}
-                </Link>
-              ) : (
-                t.full_name
-              )}
-            </p>
-            <p className="text-sm text-muted">{[t.role, t.company].filter(Boolean).join(" at ") || "Saved as a contact"}</p>
-          </div>
-          <span className="badge bg-success-soft text-success-ink ring-1 ring-inset ring-success/25">Connected</span>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="divide-y divide-line">
+        {targets.map((t) => (
+          <li key={t.id} className="flex items-center gap-4 px-6 py-4">
+            <Avatar name={t.full_name} />
+            <div className="min-w-0 flex-1">
+              <p className="font-medium">
+                {t.contact_id ? (
+                  <Link href={`/contacts/${t.contact_id}`} className="hover:underline">
+                    {t.full_name}
+                  </Link>
+                ) : (
+                  t.full_name
+                )}
+              </p>
+              <p className="text-sm text-muted">{[t.role, t.company].filter(Boolean).join(" at ") || "Saved as a contact"}</p>
+            </div>
+            <span className="badge bg-success-soft text-success-ink ring-1 ring-inset ring-success/25">Connected</span>
+          </li>
+        ))}
+      </ul>
+      {targets.length === CONNECTED_SHOWN && (
+        <p className="border-t border-line bg-bg px-6 py-4 text-sm text-muted">
+          Showing your {CONNECTED_SHOWN} most recent connections. Everyone is in{" "}
+          <Link href="/contacts?sort=added" className="link">
+            Contacts
+          </Link>
+          .
+        </p>
+      )}
+    </>
   );
 }
 
@@ -122,88 +144,179 @@ export function TargetList({
   targets: TargetRow[];
   paths: Map<string, PathContact[]>;
   today?: string;
-  /** Today's card: fewer details, only the main action. */
+  /** Today's outreach card: fewer details, only the main action. */
   compact?: boolean;
 }) {
   return (
     <ul className="divide-y divide-line">
-      {targets.map((t) => (
-        <li key={t.id} className="flex gap-3.5 px-5 py-4">
-          <Avatar name={t.full_name} />
-          <div className="min-w-0 flex-1">
-            <p className="font-medium">
-              {t.linkedin_url ? (
-                <a href={t.linkedin_url} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                  {t.full_name}
-                  <span className="sr-only"> (LinkedIn profile, opens in a new tab)</span>
-                </a>
-              ) : (
-                t.full_name
+      {targets.map((t) => {
+        const known = compact ? [] : warmPathsFor(t, paths);
+        const village = compact ? [] : (t.village_paths?.paths ?? []).filter((p) => p.degree > 1);
+        const warm = known.length + village.length > 0;
+        return (
+          <li key={t.id} id={`target-${t.id}`} data-row tabIndex={-1} className={`flex gap-4 px-6 ${compact ? "py-4" : "py-5"}`}>
+            <Avatar name={t.full_name} />
+            <div className="min-w-0 flex-1">
+              <p className="font-medium">
+                {t.linkedin_url ? (
+                  <a href={t.linkedin_url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                    {t.full_name}
+                    <span className="sr-only"> (LinkedIn profile, opens in a new tab)</span>
+                  </a>
+                ) : (
+                  t.full_name
+                )}
+              </p>
+              {(t.role || t.company) && <p className="text-sm text-muted">{[t.role, t.company].filter(Boolean).join(" at ")}</p>}
+              {t.why && !compact && <p className="mt-1.5 text-[0.9375rem]">{t.why}</p>}
+              {t.status === "requested" && t.requested_on && today && (
+                <p className="mt-1.5 text-sm text-muted">Request sent {describeAgo(t.requested_on, today)}</p>
               )}
-            </p>
-            {(t.role || t.company) && <p className="text-sm text-muted">{[t.role, t.company].filter(Boolean).join(" at ")}</p>}
-            {t.why && !compact && <p className="mt-1 text-sm">{t.why}</p>}
-            {t.status === "requested" && t.requested_on && today && (
-              <p className="mt-1 text-xs text-muted">Request sent {describeAgo(t.requested_on, today)}</p>
-            )}
-            {!compact && <WarmPaths people={warmPathsFor(t, paths)} company={t.company} />}
-            {!compact && t.village_paths && <VillagePaths saved={t.village_paths} />}
-            <TargetActions id={t.id} status={t.status} compact={compact} />
-          </div>
-        </li>
-      ))}
+              {t.village_paths?.paths.some((p) => p.degree === 1) && !compact && (
+                <p className="mt-1.5 text-sm text-muted">Village says you&apos;re already connected to them.</p>
+              )}
+              {warm && <Introducers target={t} known={known} village={village} total={t.village_paths?.count ?? 0} />}
+              <TargetActions id={t.id} status={t.status} compact={compact} warm={warm} />
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
-/** "You know 2 people at Stripe: Maya Chen, Ben Ortiz" with links, or nothing. */
-function WarmPaths({ people, company }: { people: PathContact[]; company: string | null }) {
-  if (!people.length || !company) return null;
-  const shown = people.slice(0, 3);
+/** Plain words for Village's strength labels. */
+const STRENGTH: Record<string, string> = {
+  Excellent: "Very strong",
+  "Very Good": "Strong",
+  Good: "Good",
+  Okay: "Some",
+  Maybe: "Weak",
+};
+
+/**
+ * Who can introduce you: your own contacts at their company, then Village's paths, in one panel.
+ * Each person has an "Ask for an intro" button that adds the intro ask to Today.
+ */
+function Introducers({
+  target,
+  known,
+  village,
+  total,
+}: {
+  target: TargetRow;
+  known: PathContact[];
+  village: VillagePath[];
+  total: number;
+}) {
+  const shownKnown = known.slice(0, 3);
   return (
-    <div className="mt-2 rounded-lg bg-accent-soft px-3 py-2 text-sm text-accent-ink">
-      <span className="font-medium">
-        You know {people.length} {people.length === 1 ? "person" : "people"} at {company}:
-      </span>{" "}
-      {shown.map((p, i) => (
-        <span key={p.id}>
-          {i > 0 && ", "}
-          <Link href={`/contacts/${p.id}`} className="underline underline-offset-2 hover:no-underline">
-            {p.full_name}
-          </Link>
-        </span>
-      ))}
-      {people.length > shown.length && (
-        <>
-          {" "}
-          and{" "}
-          <Link href={`/grow?company=${encodeURIComponent(company)}`} className="underline underline-offset-2 hover:no-underline">
-            {people.length - shown.length} more
-          </Link>
-        </>
+    <div className="mt-4 rounded-lg bg-subtle/70 px-4 py-3">
+      <p className="text-sm font-medium">Who can introduce you</p>
+      <ul className="mt-2 space-y-2.5">
+        {shownKnown.map((p, i) => (
+          <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+            <div className="min-w-0 text-[0.9375rem]">
+              <Link href={`/contacts/${p.id}`} className="font-medium hover:underline">
+                {p.full_name}
+              </Link>
+              <span className="block text-sm text-muted">
+                Your contact{p.role ? ` · ${p.role}` : ""}
+                {target.company ? ` at ${target.company}` : ""}
+              </span>
+            </div>
+            <IntroButton target={target.id} field="contact" value={p.id} name={p.full_name} primary={i === 0} />
+          </li>
+        ))}
+        {village.map((p, i) => (
+          <li key={`v${i}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+            <div className="min-w-0 text-[0.9375rem]">
+              {p.linkedin_url?.startsWith("https://") ? (
+                <a href={p.linkedin_url} target="_blank" rel="noopener noreferrer" className="font-medium hover:underline">
+                  {p.name}
+                  <span className="sr-only"> (LinkedIn, opens in a new tab)</span>
+                </a>
+              ) : (
+                <span className="font-medium">{p.name}</span>
+              )}
+              <span className="block text-sm text-muted">
+                Through Village{p.strength ? ` · ${STRENGTH[p.strength] ?? p.strength} connection` : ""}
+                {p.via ? ` · via ${p.via}` : ""}
+                {p.reason ? ` · ${p.reason}` : ""}
+              </span>
+            </div>
+            <IntroButton
+              target={target.id}
+              field="path"
+              value={String(target.village_paths!.paths.indexOf(p))}
+              name={p.name}
+              primary={!shownKnown.length && i === 0}
+            />
+          </li>
+        ))}
+      </ul>
+      {(known.length > shownKnown.length || total > village.length) && (
+        <p className="mt-3 text-sm text-muted">
+          {known.length > shownKnown.length && target.company && (
+            <>
+              <Link href={`/grow/find?company=${encodeURIComponent(target.company)}`} className="link">
+                {known.length - shownKnown.length} more of your contacts at {target.company}
+              </Link>
+              {total > village.length ? " · " : ""}
+            </>
+          )}
+          {total > village.length && `Village found ${total} paths in all; these are the strongest.`}
+        </p>
       )}
-      . Ask for an intro.
     </div>
   );
 }
 
-function TargetActions({ id, status, compact }: { id: string; status: TargetStatus; compact: boolean }) {
+/** The best introducer gets the filled button: a warm intro beats a cold request. */
+function IntroButton({
+  target,
+  field,
+  value,
+  name,
+  primary,
+}: {
+  target: string;
+  field: "contact" | "path";
+  value: string;
+  name: string;
+  primary: boolean;
+}) {
+  const first = name.split(/\s+/)[0] || name;
   return (
-    <form action={updateTarget} className="mt-3 flex flex-wrap gap-2">
+    <RowForm action={askForIntro}>
+      <input type="hidden" name="target" value={target} />
+      <input type="hidden" name={field} value={value} />
+      <SubmitButton pendingLabel="Adding…" className={primary ? primaryBtn : "btn bg-card"}>
+        Ask {first} for an intro
+      </SubmitButton>
+    </RowForm>
+  );
+}
+
+function TargetActions({ id, status, compact, warm }: { id: string; status: TargetStatus; compact: boolean; warm: boolean }) {
+  // With someone who can introduce you, the intro is the main action; a cold request is the fallback.
+  const sendClass = warm ? smallBtn : primaryBtn;
+  return (
+    <RowForm action={updateTarget} className="mt-4 flex flex-wrap gap-2">
       <input type="hidden" name="id" value={id} />
       {status === "queued" && (
-        <SubmitButton name="op" value="requested" pendingLabel="Saving…" className={primaryBtn}>
-          I sent a request
+        <SubmitButton name="op" value="requested" pendingLabel="Saving…" className={compact ? smallBtn : sendClass}>
+          {warm ? "I sent a request myself" : "I sent a request"}
         </SubmitButton>
       )}
-      {(status === "queued" || status === "requested") && (
-        <SubmitButton name="op" value="connected" pendingLabel="Saving…" className={status === "requested" ? primaryBtn : smallBtn}>
+      {!compact && (status === "queued" || status === "requested") && (
+        <SubmitButton name="op" value="connected" pendingLabel="Saving…" className={status === "requested" && !warm ? primaryBtn : smallBtn}>
           They accepted
         </SubmitButton>
       )}
       {!compact && status === "requested" && (
         <SubmitButton name="op" value="requeue" pendingLabel="Saving…" className={smallBtn}>
-          Move back to queue
+          Move back to To reach
         </SubmitButton>
       )}
       {!compact && (
@@ -211,7 +324,7 @@ function TargetActions({ id, status, compact }: { id: string; status: TargetStat
           Remove
         </SubmitButton>
       )}
-    </form>
+    </RowForm>
   );
 }
 

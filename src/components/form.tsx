@@ -20,7 +20,7 @@ export function Alert({ tone, children }: { tone: "error" | "success"; children:
   const styles =
     tone === "error"
       ? "border-danger/25 bg-danger-soft text-danger-ink"
-      : "border-success bg-success-soft text-success";
+      : "border-success/25 bg-success-soft text-success-ink";
   return (
     <div role={tone === "error" ? "alert" : "status"} className={`rounded-lg border p-3 text-sm font-medium ${styles}`}>
       {children}
