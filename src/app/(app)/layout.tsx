@@ -2,7 +2,7 @@ import { LogOut } from "lucide-react";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Wordmark } from "@/components/brand";
-import { NAV, navItemClass } from "@/components/nav-config";
+import { NAV, navItemClass, navLinkClass } from "@/components/nav-config";
 import { NavLinks } from "@/components/nav-links";
 import { TimezoneSync } from "@/components/timezone-sync";
 import { createClient } from "@/lib/supabase/server";
@@ -54,7 +54,7 @@ async function RequireUser({ children }: { children: React.ReactNode }) {
 
 function PlainLinks() {
   return NAV.map(({ href, label, icon: Icon }) => (
-    <a key={href} href={href} className={`${navItemClass} text-muted`}>
+    <a key={href} href={href} className={`${navLinkClass} text-muted`}>
       <Icon aria-hidden className="size-4" />
       {label}
     </a>

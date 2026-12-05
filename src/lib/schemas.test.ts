@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contactSchema, quickAddSchema, sanitizeSearch } from "./schemas";
+import { contactSchema, quickAddSchema, sanitizeSearch, targetSchema } from "./schemas";
 
 /** Build FormData the way a browser would from the Quick add form. */
 function form(fields: Record<string, string>) {
@@ -75,5 +75,25 @@ describe("sanitizeSearch", () => {
     expect(sanitizeSearch("acme),full_name.eq.(x")).toBe("acme full name.eq. x");
     expect(sanitizeSearch("100%_off")).toBe("100 off");
     expect(sanitizeSearch(undefined)).toBe("");
+  });
+});
+
+describe("targetSchema", () => {
+  it("accepts a name with optional fields missing", () => {
+    expect(targetSchema.parse({ full_name: " Ana Silva " })).toEqual({
+      full_name: "Ana Silva",
+      company: null,
+      role: null,
+      linkedin_url: null,
+      why: null,
+    });
+  });
+  it("canonicalizes the LinkedIn link", () => {
+    expect(targetSchema.parse({ full_name: "Ana", linkedin_url: "linkedin.com/in/Ana-Silva/" }).linkedin_url).toBe(
+      "https://www.linkedin.com/in/ana-silva",
+    );
+  });
+  it("rejects a non-profile link", () => {
+    expect(targetSchema.safeParse({ full_name: "Ana", linkedin_url: "https://example.com" }).success).toBe(false);
   });
 });

@@ -100,3 +100,15 @@ export const askSchema = z.object({
 export function sanitizeSearch(q: string | undefined | null): string {
   return (q ?? "").replace(/[,()"'\\%_*:]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
 }
+
+// ─── Growth queue ─────────────────────────────────────────────────────────────
+
+export const targetSchema = z.object({
+  full_name: z.string({ error: "Enter a name." }).trim().min(1, "Enter a name.").max(200),
+  company: optionalText(200),
+  role: optionalText(200),
+  linkedin_url: optionalText(500)
+    .refine((v) => v === null || normalizeLinkedInUrl(v) !== null, "Use a LinkedIn profile link, like linkedin.com/in/name.")
+    .transform((v) => normalizeLinkedInUrl(v)),
+  why: optionalText(500),
+});

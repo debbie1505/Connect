@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { QuickAdd } from "./quick-add";
-import { DueAsks, GettingStarted, Greeting, Outreach, Recent, Reconnect, Section, SkeletonRows } from "./sections";
+import { Section, SkeletonRows } from "@/components/ui";
+import { DueAsks, GettingStarted, Greeting, Outreach, PeopleToReach, Recent, Reconnect } from "./sections";
 
 export const metadata: Metadata = { title: "Today · Connect" };
 
@@ -46,6 +47,11 @@ export default function TodayPage() {
           <Section title="Today's outreach" hint="Requests and messages you sent.">
             <Suspense fallback={<SkeletonRows rows={3} />}>
               <Outreach />
+            </Suspense>
+          </Section>
+          <Section title="People to reach" hint="Next up in your growth queue." flush>
+            <Suspense fallback={<SkeletonRows />}>
+              <PeopleToReach />
             </Suspense>
           </Section>
           <Section title="Reconnect" hint="People you planned to keep in touch with." flush>
