@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { TimezoneSync } from "@/components/timezone-sync";
 import { createClient } from "@/lib/supabase/server";
 
 const NAV = [
@@ -12,6 +13,7 @@ const NAV = [
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex flex-1 flex-col">
+      <TimezoneSync />
       <header className="border-b border-black/10 dark:border-white/10">
         <nav aria-label="Main" className="mx-auto flex max-w-5xl items-center gap-6 px-6 py-3">
           <Link href="/today" className="font-semibold">
