@@ -8,8 +8,8 @@ import { VILLAGE_REDIRECT_URI, VILLAGE_SCOPE, villageEnabled, villageOAuth } fro
 export async function GET(request: NextRequest) {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  if (!data?.claims) return NextResponse.redirect(new URL("/login?next=/grow", request.url));
-  if (!villageEnabled) return NextResponse.redirect(new URL("/grow", request.url));
+  if (!data?.claims) return NextResponse.redirect(new URL("/login?next=/settings", request.url));
+  if (!villageEnabled) return NextResponse.redirect(new URL("/settings", request.url));
 
   const codeVerifier = oauth.randomPKCECodeVerifier();
   const state = oauth.randomState();
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error("Village sign-in: discovery failed", error);
-    return NextResponse.redirect(new URL("/grow?village=error", request.url));
+    return NextResponse.redirect(new URL("/settings?village=error", request.url));
   }
 
   const response = NextResponse.redirect(url);

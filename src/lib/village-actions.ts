@@ -23,7 +23,7 @@ export async function fillFromLinkedIn(rawUrl: string): Promise<LinkedInFill> {
   const url = normalizeLinkedInUrl(typeof rawUrl === "string" ? rawUrl : "");
   if (!url) return { ok: false, message: "Paste a LinkedIn profile link first, like linkedin.com/in/name." };
   const village = await getVillage();
-  if (!village) return { ok: false, message: "Connect Village on Grow first.", url: "/grow" };
+  if (!village) return { ok: false, message: "Connect Village in Settings first.", url: "/settings" };
   try {
     const p = await village.people.enrich(url, { timeoutMs: 20_000 });
     return { ok: true, full_name: p.full_name.slice(0, 200), ...currentJob(p) };

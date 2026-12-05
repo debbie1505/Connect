@@ -8,7 +8,7 @@ import { saveVillageLink, VILLAGE_REDIRECT_URI, villageEnabled, villageOAuth } f
 // the only thing we keep. We never keep Village's access or refresh tokens.
 export async function GET(request: NextRequest) {
   const done = (result: "linked" | "cancelled" | "error") => {
-    const response = NextResponse.redirect(new URL(`/grow?village=${result}`, request.url));
+    const response = NextResponse.redirect(new URL(`/settings?village=${result}`, request.url));
     response.cookies.set("village_oauth", "", { path: "/auth/village", maxAge: 0 });
     return response;
   };
@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims.sub;
-  if (!userId) return NextResponse.redirect(new URL("/login?next=/grow", request.url));
+  if (!userId) return NextResponse.redirect(new URL("/login?next=/settings", request.url));
   if (!villageEnabled) return done("error");
 
   // Behind a proxy request.url isn't the public address: rebuild it from the registered redirect URI.

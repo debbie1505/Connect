@@ -1,69 +1,61 @@
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
-import { QuickAdd } from "./quick-add";
 import { Section, SkeletonRows } from "@/components/ui";
-import { DueAsks, GettingStarted, Greeting, Outreach, PeopleToReach, Recent, Reconnect } from "./sections";
+import { AllDone, DueAsks, GettingStarted, Greeting, Outreach, OutreachSummary, Reconnect } from "./sections";
 
 export const metadata: Metadata = { title: "Today · Connect" };
 
-// Pattern for every page in the app: the layout of the page (headings, forms) is static and renders
-// instantly; each piece that reads the user's data streams into its own <Suspense> boundary.
-// The layout's boundary isn't enough: on client navigation only the page re-renders, below it.
+// Today answers one question: what do I do now? Deadlines first (asks that are due, then people to
+// check in with), then today's outreach. Everything else lives on its own tab.
+//
+// Pattern for every page in the app: the layout of the page is static and renders instantly; each
+// piece that reads the user's data streams into its own <Suspense> boundary.
 export default function TodayPage() {
   return (
-    <div className="space-y-6">
-      <header>
-        <Suspense
-          fallback={
-            <>
-              <h1 className="text-2xl font-semibold tracking-tight">Today</h1>
-              <p className="mt-1 text-muted">&nbsp;</p>
-            </>
-          }
-        >
-          <Greeting />
-        </Suspense>
+    <div className="space-y-10">
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div className="min-w-0">
+          <Suspense fallback={<h1 className="page-title">Today</h1>}>
+            <Greeting />
+          </Suspense>
+          <p className="mt-2 text-base text-muted">
+            <Suspense fallback={<>&nbsp;</>}>
+              <OutreachSummary />
+            </Suspense>
+          </p>
+        </div>
+        <Link href="/today/add" className="btn btn-lg">
+          <Plus aria-hidden className="size-4" />
+          Quick add
+        </Link>
       </header>
 
       <Suspense fallback={null}>
         <GettingStarted />
       </Suspense>
+      <Suspense fallback={null}>
+        <AllDone />
+      </Suspense>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="space-y-6">
-          <Section title="Due today" hint="Asks to send and follow-ups that are due." flush>
-            <Suspense fallback={<SkeletonRows rows={3} />}>
-              <DueAsks />
-            </Suspense>
-          </Section>
-          <Section title="Recent activity" flush>
-            <Suspense fallback={<SkeletonRows rows={3} />}>
-              <Recent />
-            </Suspense>
-          </Section>
-        </div>
+      <Section title="Due today" hint="Asks to send and follow-ups that are due." flush>
+        <Suspense fallback={<SkeletonRows rows={3} />}>
+          <DueAsks />
+        </Suspense>
+      </Section>
 
-        <aside className="space-y-6" aria-label="Outreach, reconnect and quick add">
-          <Section title="Today's outreach" hint="Requests and messages you sent.">
-            <Suspense fallback={<SkeletonRows rows={3} />}>
-              <Outreach />
-            </Suspense>
-          </Section>
-          <Section title="People to reach" hint="Next up in your growth queue." flush>
-            <Suspense fallback={<SkeletonRows />}>
-              <PeopleToReach />
-            </Suspense>
-          </Section>
-          <Section title="Reconnect" hint="People you planned to keep in touch with." flush>
-            <Suspense fallback={<SkeletonRows />}>
-              <Reconnect />
-            </Suspense>
-          </Section>
-          <Section title="Quick add" hint="Met someone? Save them now.">
-            <QuickAdd />
-          </Section>
-        </aside>
-      </div>
+      <Section title="Reconnect" hint="People you planned to keep in touch with." flush>
+        <Suspense fallback={<SkeletonRows />}>
+          <Reconnect />
+        </Suspense>
+      </Section>
+
+      <Section title="Today's outreach" hint="Connection requests and messages you send count toward your daily goal." flush>
+        <Suspense fallback={<SkeletonRows rows={2} />}>
+          <Outreach />
+        </Suspense>
+      </Section>
     </div>
   );
 }

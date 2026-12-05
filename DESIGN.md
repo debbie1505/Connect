@@ -32,40 +32,40 @@ typography:
     letterSpacing: "-0.025em"
   headline:
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.5rem"
+    fontSize: "1.875rem"
     fontWeight: 600
-    lineHeight: 1.333
-    letterSpacing: "-0.025em"
+    lineHeight: 1.2
+    letterSpacing: "-0.022em"
   title:
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.9375rem"
+    fontSize: "1.0625rem"
     fontWeight: 600
     lineHeight: 1.5
-    letterSpacing: "-0.005em"
+    letterSpacing: "-0.01em"
   body:
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "15px"
+    fontSize: "16px"
     fontWeight: 400
-    lineHeight: 1.5
+    lineHeight: 1.55
     fontFeature: "\"cv11\", \"ss01\""
   body-sm:
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.875rem"
+    fontSize: "0.9375rem"
     fontWeight: 400
-    lineHeight: 1.43
+    lineHeight: 1.49
   label:
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.875rem"
+    fontSize: "0.9375rem"
     fontWeight: 500
     lineHeight: 1.43
   caption:
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.75rem"
+    fontSize: "0.8125rem"
     fontWeight: 500
     lineHeight: 1.33
   figure:
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.875rem"
+    fontSize: "1.5rem"
     fontWeight: 600
     lineHeight: 1.2
     letterSpacing: "-0.025em"
@@ -89,16 +89,16 @@ components:
     textColor: "{colors.card}"
     typography: "{typography.label}"
     rounded: "{rounded.md}"
-    padding: "6px 14px"
-    height: "34px"
+    padding: "7px 16px"
+    height: "38px"
   button-primary-hover:
     backgroundColor: "{colors.accent-strong}"
   button-secondary:
     backgroundColor: "{colors.card}"
     textColor: "{colors.ink}"
     rounded: "{rounded.md}"
-    padding: "6px 14px"
-    height: "34px"
+    padding: "7px 16px"
+    height: "38px"
   button-secondary-hover:
     backgroundColor: "{colors.subtle}"
   button-ghost:
@@ -117,11 +117,11 @@ components:
   button-danger-hover:
     backgroundColor: "{colors.danger-ink}"
   button-lg:
-    padding: "8px 18px"
-    height: "40px"
+    padding: "9px 20px"
+    height: "44px"
   button-icon:
     rounded: "{rounded.md}"
-    size: "32px"
+    size: "38px"
   field:
     backgroundColor: "{colors.card}"
     textColor: "{colors.ink}"
@@ -130,7 +130,7 @@ components:
   card:
     backgroundColor: "{colors.card}"
     rounded: "{rounded.lg}"
-    padding: "20px"
+    padding: "24px"
   tag:
     backgroundColor: "{colors.subtle}"
     textColor: "#3f3f46"
@@ -184,7 +184,7 @@ components:
 
 Connect looks like an established, trustworthy product in its category: the familiar SaaS grammar of Linear, Attio or Notion, used plainly. Neutral zinc surfaces carry almost everything. A near-white page ground holds white cards with hairline borders and a barely-there shadow; ink text sits on them, muted grey carries the secondary line. One indigo accent marks what you can act on and where you are. Red, amber and green appear only when a row has a state that needs them.
 
-Density is that of a working tool, not a showcase. The signed-in app is a left sidebar and a two-column page of titled cards whose lists run edge to edge, ruled by one-pixel dividers. Type is Inter throughout, at a small set of sizes, with tabular figures wherever numbers line up. There is no themed concept, no novelty metaphor and no decorative flourish: the product earns trust by being familiar and calm.
+The app feels open rather than packed: each page does one job, in a single centred column with generous space between cards, and a page that grows a second job splits it into tabs. Cards are titled, and their lists run edge to edge, ruled by one-pixel dividers. Type is Inter throughout, at a small set of sizes, with tabular figures wherever numbers line up. There is no themed concept, no novelty metaphor and no decorative flourish: the product earns trust by being familiar and calm.
 
 The system is light only. `color-scheme: light` is declared on the root and there are no dark variants.
 
@@ -192,7 +192,7 @@ The system is light only. `color-scheme: light` is declared on the root and ther
 - Neutral zinc ground (bg, card, subtle, line) with a single indigo accent.
 - Semantic colour only where it carries meaning: red overdue/destructive, amber due, green done.
 - White cards, 1px hairline border, 12px radius, soft two-layer shadow.
-- Inter at 15px base; semibold headings with tight tracking; tabular numerals.
+- Inter at 16px base; semibold headings with tight tracking; tabular numerals.
 - lucide-react icons at 16px, 2px stroke.
 - Standard patterns: sidebar nav, titled cards, list rows with avatar and badge, pill status badges.
 
@@ -204,7 +204,9 @@ A neutral zinc palette with one indigo voice and a small semantic set that only 
 - **Indigo** (accent): primary buttons, links, the active nav icon, focus rings, caret, progress fills, the logo tile and "send today" state. 6.3:1 on white.
 - **Deep Indigo** (accent-strong): hover state of primary buttons.
 - **Indigo Wash** (accent-soft): avatar fill, feature-icon tiles, the "send today" badge ground.
-- **Indigo Ink** (accent-ink): text on Indigo Wash (avatar initials, badge text).
+- **Indigo Ink** (accent-ink): text on Indigo Wash (avatar initials, badge text, the intro panel's title).
+- **Indigo Muted** (accent-muted, #55558a): secondary text on Indigo Wash, 6.2:1. Use it instead of Muted Zinc on an indigo ground.
+- **Where indigo owns a region:** the "Who can introduce you" panel on Grow (Indigo Wash with a 15% indigo ring), because the warm intro is that row's main action. Nowhere else gets an indigo ground.
 
 ### Neutral
 - **Page Ground** (bg): the app and auth page background; also the footer strip under a list ("1 more ask coming up this week").
@@ -218,11 +220,13 @@ A neutral zinc palette with one indigo voice and a small semantic set that only 
 
 ### Semantic
 - **Danger Red** (danger) with **Red Wash** (danger-soft) and **Red Ink** (danger-ink, 5.9:1 on its wash): overdue badges, invalid fields, destructive buttons.
-- **Amber** (warn) with **Amber Wash** (warn-soft) and **Amber Ink** (warn-ink, 7:1 on its wash): "due today" badges.
-- **Green** (success) with **Green Wash** (success-soft) and **Green Ink** (success-ink, 4.8:1 on its wash): a met outreach goal ("Goal met for today") and done states.
+- **Amber** (warn) with **Amber Wash** (warn-soft) and **Amber Ink** (warn-ink, 7:1 on its wash): "due today" badges; Reconnect badges on Today and Contacts (a check-in that is due or late stays amber: it is never as urgent as an overdue ask); a connection request with no reply after 14 days ("Request sent 20 days ago · no reply yet", Amber Ink text on white, 7:1).
+- **Green** (success) with **Green Wash** (success-soft) and **Green Ink** (success-ink, 4.8:1 on its wash): a met outreach goal ("Goal met for today") and done states. Days that met the goal in the 7-day chart use Green Ink, not Green: Green has the same lightness as Quiet Bar, so the two would only differ by hue.
 
 ### Named Rules
 **The One Accent Rule.** Indigo is the only brand colour. It marks actions, links, selection, focus and progress; it is never a decorative fill, gradient or second-voice tint.
+
+**The One Filled Button Rule.** In a list, only the top row gets the filled indigo button; every other row's main action is outlined. The accent says "do this next", once.
 
 **The Meaning-Only Colour Rule.** Red, amber and green appear only when the element carries that state: red = overdue or destructive, amber = due, green = done. A row with no state gets no colour.
 
@@ -238,13 +242,13 @@ A neutral zinc palette with one indigo voice and a small semantic set that only 
 
 ### Hierarchy
 - **Display** (600, 2.25rem rising to 3.75rem at sm, tight tracking, balanced): the landing hero headline only. Landing section heads step down to 1.875rem and 1.5rem.
-- **Headline** (600, 1.5rem, tight tracking): the page heading in the app (the greeting, "Good evening"); auth headings use 1.25rem.
-- **Title** (600, 0.9375rem, -0.005em): card section titles ("Due today", "Today's outreach").
-- **Body** (400, 15px, 1.5): default text. Row names are body at 500.
-- **Body small** (400, 0.875rem): hints, row metadata, feature copy, nav items.
-- **Label** (500, 0.875rem): form labels, buttons at 0.8125rem, nav items.
-- **Caption** (500, 0.75rem): tags, badges, chart axis letters, "Last 7 days".
-- **Figure** (600, 1.875rem, tabular): the one big number on a card ("4 of 5 sent today").
+- **Headline** (600, 1.875rem, -0.022em, `.page-title`): every app page heading (the greeting, "Contacts", a contact's name), with a 16px muted line under it; auth headings use 1.25rem.
+- **Title** (600, 1.0625rem, -0.01em): card section titles ("Due today", "Today's outreach").
+- **Body** (400, 16px, 1.55): default text. Row names are body at 500.
+- **Body small** (400, 0.9375rem): hints, row metadata, feature copy, nav items, tabs. Tailwind's `text-sm` is remapped to this size in `@theme`.
+- **Label** (500, 0.9375rem): form labels; buttons at 0.875rem (0.9375rem large).
+- **Caption** (500, 0.8125rem): tags, badges, chart axis letters, "Last 7 days" (`text-xs`, remapped).
+- **Figure** (600, 2.25rem, tabular): the one big number on a card ("4 of 5 sent today").
 
 ### Named Rules
 **The Tabular Figures Rule.** Any number that changes or aligns (counts, days waited, dates, times) uses tabular numerals.
@@ -253,9 +257,11 @@ A neutral zinc palette with one indigo voice and a small semantic set that only 
 
 ## Layout
 
-The app shell is a fixed 240px left sidebar on desktop (lg and up) that becomes a single top bar on phones; content sits in a centred container capped at 72rem with 16px side padding on phones and 32px from sm. The Today page is a two-column grid of cards: the wider left column holds the due list and recent activity, the narrower right column holds outreach, reconnect and quick add. Cards stack with 24px gaps.
+The app shell is a fixed 256px left sidebar on desktop (lg and up): the wordmark, the main tabs (Today, Contacts, Grow, Activity), and Settings and Sign out pinned to the bottom. On phones it becomes one top bar of text tabs with a Settings icon. Content is a single centred column capped at 56rem, with 20px side padding on phones, 40px from sm, and 48-64px of space above the page heading.
 
-Inside cards, a header band (16px vertical, 20px horizontal) is separated from the body by a hairline. Lists run edge to edge with 16px by 20px rows divided by hairlines; non-list bodies get 20px padding. Auth pages centre one card (max 26rem, 24px padding rising to 32px) under the wordmark. The landing page uses the same 72rem container with generous vertical rhythm (64-96px hero, 80px feature section) and a three-column feature grid at lg.
+**The One Job Rule.** Each page does one thing. Today holds three cards in deadline order (due today, reconnect, today's outreach); recent activity is its own Activity tab; Quick add, Add someone and "Who do I know at…" are their own pages behind buttons in the page header; settings (daily goal, Village) live in Settings. When a page needs several views, they become underline tabs under the page header (`Tabs` in components/ui.tsx: Grow's To reach / Request sent / Connected, a contact's Timeline / Asks / About, the contact filters). Tabs are links, so every view has its own URL. Cards stack with 40px gaps on Today and 32px elsewhere.
+
+Inside cards, a header band (20px vertical, 24px horizontal) is separated from the body by a hairline. Lists run edge to edge with 20px by 24px rows divided by hairlines; non-list bodies get 24px padding. Form pages (Quick add, Add someone) centre one card capped at 36rem with 24-32px padding. Auth pages centre one card (max 26rem, 24px padding rising to 32px) under the wordmark. The landing page uses the same 72rem container with generous vertical rhythm (64-96px hero, 80px feature section) and a three-column feature grid at lg.
 
 ## Elevation & Depth
 
@@ -273,29 +279,47 @@ Depth is nearly flat: hairline borders do most of the separating, and a soft two
 
 Gently rounded and consistent. Tags use 6px corners; buttons, inputs, nav items, inner tiles and skeleton rows use 8px; cards use 12px. Badges, avatars, meters and progress bars are fully round; chart bars use 2px corners. The logo is an indigo 24px tile with 6px corners holding two linked rings in white.
 
+## Motion
+
+Motion explains one thing: a list changed because you acted on it. Nothing animates on page load, navigation or streaming.
+
+- **Row leaves** (I sent it, I reached out, Remove, Delete): the row fades and drifts 12px right in 120ms. After 70ms, the rows below and the card around them close the gap in 300ms, `cubic-bezier(0.16, 1, 0.3, 1)`. Cards further down move with it.
+- **Row returns** (Undo): neighbours open the gap the same way. At 200ms the row fades in from 4px above (220ms).
+- **Feedback message:** rises 8px and fades in (220ms). **Menus** (Snooze) drop 4px on open (120ms).
+- **In-place changes** (outreach counters, settings) don't move anything: the number just changes.
+- **Reduced motion:** no sliding. The list closes up at once, the leaving or returning row only fades (120–150ms), and the feedback message fades instead of rising.
+- **Built with** React `<ViewTransition>` (`components/motion.tsx`), gated to the `row-action` transition type that `RowForm` and Undo add. The page itself never cross-fades.
+
 ## Components
 
 ### Buttons
 Standard, compact and quiet; the primary is the only filled colour in a row of actions.
-- **Shape:** gently rounded (8px), 34px minimum height, 13px medium text, 6px icon gap.
-- **Primary:** indigo fill, white text; hover darkens to Deep Indigo. One per row or form.
+- **Shape:** gently rounded (8px), 38px minimum height (44px on touch screens), 14px medium text, 6px icon gap.
+- **Primary:** indigo fill, white text; hover darkens to Deep Indigo. One per form, and in a list only on the most urgent row, so one thing reads as "do this next".
 - **Secondary (default):** white with a Strong Hairline border and control shadow; hover fills Subtle Zinc.
 - **Ghost:** transparent and muted; hover fills Subtle Zinc and turns ink. Used for "Sign in" in the landing header.
 - **Danger:** red fill for destructive confirmation; hover goes to Red Ink.
-- **Large:** 40px tall, 14px text, for landing calls to action.
-- **Icon:** 32px square, for steppers (minus / plus).
+- **Large:** 44px tall, 15px text, for page-header actions and landing calls to action.
+- **Icon:** 38px square (44px on touch screens), for steppers (minus / plus).
 - **States:** disabled at 50% opacity; busy shows a progress cursor and a pending label ("Saving…"). Transitions are 120ms ease-out on colour only.
 
 ### Chips
 - **Tag:** Subtle Zinc ground, #3f3f46 caption text, 6px corners. Names an ask's kind (Referral, Intro, Advice) inline before its title.
+- **Tag links** (a contact's tags) darken to Hairline on hover.
 - **Badge:** fully round pill with a 1px inset ring of its own hue at 20-30% opacity. Overdue = red wash / red ink; due = amber wash / amber ink; send today = indigo wash / indigo ink; Coming later = Subtle Zinc / muted with a hairline ring.
+
+### Feedback message
+- One message at a time, pinned to the bottom centre: Card White, Hairline border, Card shadow, 12px corners, a green check (or a red wash for errors).
+- Every row action (I sent it, I reached out, Remove, Delete…) reports in it, in a full sentence naming the person. Actions that can be taken back carry **Undo**.
+- After a row leaves its list, keyboard focus moves to the next row (or the section title when it was the last).
+- Stays 8 seconds (12 for errors), held while hovered or focused; announced through a polite live region.
 
 ### Cards / Containers
 - **Corner Style:** 12px.
 - **Background:** Card White on the Page Ground.
 - **Shadow Strategy:** the Card shadow.
 - **Border:** 1px Hairline.
-- **Internal Padding:** 20px; section cards have a titled header band (title plus optional muted hint) above a hairline.
+- **Internal Padding:** 24px; section cards have a titled header band (title plus optional muted hint) above a hairline.
 
 ### Inputs / Fields
 - **Style:** white, 1px Strong Hairline, 8px corners, 8px by 12px padding, control shadow; placeholder #71717a; indigo caret.

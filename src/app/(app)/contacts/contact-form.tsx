@@ -48,7 +48,7 @@ export function ContactForm({ action, defaults = {}, submitLabel, cancelHref }: 
       </Row>
       <Row>
         <div className="flex flex-1 flex-col gap-1.5">
-          <label htmlFor="cadence_days" className="text-sm font-medium">
+          <label htmlFor="cadence_days" className="label">
             Keep in touch
           </label>
           <select id="cadence_days" name="cadence_days" defaultValue={v("cadence_days")} key={v("cadence_days")} className={inputClass}>
@@ -62,7 +62,7 @@ export function ContactForm({ action, defaults = {}, submitLabel, cancelHref }: 
         <Text name="tags" label="Tags" placeholder="mentor, alumni, fintech" maxLength={1000} defaultValue={v("tags")} hint="Separate with commas." />
       </Row>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="notes" className="text-sm font-medium">
+        <label htmlFor="notes" className="label">
           Notes
         </label>
         <textarea
@@ -100,7 +100,7 @@ function Text({
 }: React.ComponentProps<"input"> & { name: string; label: string; hint?: string }) {
   return (
     <div className="flex flex-1 flex-col gap-1.5">
-      <label htmlFor={name} className="text-sm font-medium">
+      <label htmlFor={name} className="label">
         {label}
       </label>
       <input id={name} name={name} className={inputClass} {...props} />
