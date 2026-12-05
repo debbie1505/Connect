@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { done, failed, type ActionResult } from "@/lib/action-result";
+import { ASK_KINDS, fitDeadline } from "@/lib/asks";
 import { parseLinkedInConnections } from "@/lib/linkedin";
 import { askSchema, contactSchema, interactionSchema } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
@@ -121,7 +122,9 @@ export async function addAsk(_prev: FormState, formData: FormData): Promise<Form
   if (!parsed.success) return { status: "error", message: firstIssue(parsed.error), values };
 
   const supabase = await createClient();
-  const { error } = await supabase.from("asks").insert(parsed.data);
+  const { today } = await userNow();
+  const next_action_on = fitDeadline(parsed.data.next_action_on, parsed.data.deadline, "planned", today);
+  const { error } = await supabase.from("asks").insert({ ...parsed.data, next_action_on });
   if (error) return { status: "error", message: "Couldn't add that ask. Try again.", values };
 
   refresh();
@@ -176,4 +179,47 @@ export async function importLinkedIn(_prev: ImportState, formData: FormData): Pr
   }
 
   return { status: "success", added, alreadyHad: withUrl.length + withoutUrl.length - added, skipped: parsed.skipped };
+}
+
+// ─── Edit or delete an ask ────────────────────────────────────────────────────
+
+const editAskSchema = z.object({
+  id: z.uuid(),
+  kind: z.enum(ASK_KINDS),
+  title: z.string().trim().min(1, "Say what you're asking for.").max(300),
+  deadline: z
+    .union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.literal("")])
+    .optional()
+    .transform((v) => v || null),
+});
+
+export async function editAsk(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  const parsed = editAskSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return failed(parsed.error.issues[0]?.message);
+  const { id, ...fields } = parsed.data;
+  const supabase = await createClient();
+  const { data: ask } = await supabase.from("asks").select("status, next_action_on").eq("id", id).maybeSingle();
+  if (!ask) return failed("That ask was deleted. Refresh to see the latest.");
+  const { today } = await userNow();
+  const next_action_on = fitDeadline(ask.next_action_on, fields.deadline, ask.status, today);
+  const { error } = await supabase.from("asks").update({ ...fields, next_action_on }).eq("id", id);
+  if (error) return failed();
+  refresh();
+  return done(next_action_on !== ask.next_action_on ? "Saved. The next step moved up to fit the deadline." : "Saved.");
+}
+
+export async function deleteAsk(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  const id = z.uuid().safeParse(formData.get("id"));
+  if (!id.success) return failed();
+  const supabase = await createClient();
+  const { data: ask } = await supabase
+    .from("asks")
+    .select("id, contact_id, kind, title, status, next_action_on, deadline, follow_ups, closed_at, created_at")
+    .eq("id", id.data)
+    .maybeSingle();
+  if (!ask) return failed("That ask was already deleted.");
+  const { error } = await supabase.from("asks").delete().eq("id", id.data);
+  if (error) return failed();
+  refresh();
+  return done(`Deleted "${ask.title}".`, { kind: "restore_ask", ask });
 }

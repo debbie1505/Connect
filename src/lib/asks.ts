@@ -1,4 +1,4 @@
-import { addDays, daysBetween, type Day } from "./dates";
+import { addDays, daysBetween, formatDay, type Day } from "./dates";
 
 export const ASK_KINDS = ["referral", "intro", "advice", "partnership", "hire", "other"] as const;
 export type AskKind = (typeof ASK_KINDS)[number];
@@ -21,6 +21,30 @@ export const FIRST_WAIT_DAYS = 5;
 export const FOLLOW_UP_WAIT_DAYS = 7;
 export const MAX_FOLLOW_UPS = 2;
 export const SNOOZE_DAYS = 3;
+
+/** With a deadline: send the ask at least a week before it, and follow up at least 3 days before. */
+export const ASK_LEAD_DAYS = 7;
+export const FOLLOW_UP_LEAD_DAYS = 3;
+
+/**
+ * Moves an ask's next step earlier when its deadline needs it, never later and never before
+ * today. An overdue step stays overdue (it's already as early as it gets). Closed asks unchanged.
+ */
+export function fitDeadline(next: Day | null, deadline: Day | null, status: AskStatus, today: Day): Day | null {
+  if (!next || !deadline || status === "won" || status === "declined") return next;
+  const latest = addDays(deadline, -(status === "planned" ? ASK_LEAD_DAYS : FOLLOW_UP_LEAD_DAYS));
+  const notBeforeToday = latest < today ? today : latest;
+  return notBeforeToday < next ? notBeforeToday : next;
+}
+
+/** "Deadline Tuesday, December 15", or "Deadline passed" once it's gone. */
+export function deadlineLabel(deadline: Day, today: Day): string {
+  const days = daysBetween(today, deadline);
+  if (days < 0) return "Deadline passed";
+  if (days === 0) return "Deadline today";
+  if (days === 1) return "Deadline tomorrow";
+  return days <= 14 ? `Deadline in ${days} days` : `Deadline ${formatDay(deadline)}`;
+}
 
 export type AskOp = "sent" | "followed_up" | "snooze" | "won" | "declined";
 

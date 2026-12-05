@@ -23,6 +23,7 @@ describe("quickAddSchema", () => {
       cadence_days: 60,
       ask_kind: null,
       ask_detail: null,
+      ask_deadline: null,
     });
   });
 

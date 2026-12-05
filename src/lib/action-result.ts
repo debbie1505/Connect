@@ -3,17 +3,35 @@
 
 export type Undo =
   /** Put an ask back the way it was, and remove the timeline entry the action logged. */
-  | { kind: "ask"; id: string; status: string; follow_ups: number; next_action_on: string | null; interaction_id: string | null }
+  | { kind: "ask"; id: string; status: string; follow_ups: number; next_action_on: string | null; interaction_id: string | null; unbump_messages?: number }
   /** Remove a timeline entry an action added (e.g. "I reached out"). */
-  | { kind: "remove_interaction"; id: string }
+  | { kind: "remove_interaction"; id: string; unbump_messages?: number }
   /** Put back a timeline entry that was deleted. */
   | { kind: "restore_interaction"; contact_id: string; entry_kind: string; summary: string | null; occurred_at: string }
+  /** Put a contact back in "Sort your network", as it was. */
+  | { kind: "contact_sort"; id: string; cadence_days: number | null; next_touch_on: string | null }
   /** Put a contact's next keep-in-touch date back. */
   | { kind: "contact_touch"; id: string; next_touch_on: string | null }
   /** Put a growth-queue target back in its earlier state (and take back a counted request). */
   | { kind: "target"; id: string; status: string; requested_on: string | null; unbump_request: boolean }
+  /** Put back an ask that was deleted, exactly as it was. */
+  | {
+      kind: "restore_ask";
+      ask: {
+        id: string;
+        contact_id: string;
+        kind: string;
+        title: string;
+        status: string;
+        next_action_on: string | null;
+        deadline: string | null;
+        follow_ups: number;
+        closed_at: string | null;
+        created_at: string;
+      };
+    }
   /** Several ask changes made at once ("I sent all"). */
-  | { kind: "batch"; items: Extract<Undo, { kind: "ask" }>[] };
+  | { kind: "batch"; items: Extract<Undo, { kind: "ask" }>[]; unbump_messages?: number };
 
 export type ActionResult = {
   ok: boolean;

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { z } from "zod";
+import { BriefCard, DraftMessage, type DraftOption } from "@/components/ai";
 import { AskActions } from "@/components/ask-actions";
 import { inputClass } from "@/components/form";
 import { SubmitButton } from "@/components/submit-button";
@@ -12,6 +13,8 @@ import { RowForm } from "@/components/row-form";
 import { DueBadge, Section, Tabs } from "@/components/ui";
 import { VillageCompanyCheck } from "@/components/village";
 import { ASK_KIND_LABEL, nextStepLabel, type AskKind, type AskStatus } from "@/lib/asks";
+import { aiConfigured } from "@/lib/ai/claude";
+import { aiUsesLeft } from "@/lib/ai/data";
 import { describeAgo, describeDue, formatDay, type Day } from "@/lib/dates";
 import { cadenceLabel, INTERACTION_LABEL, type InteractionKind } from "@/lib/labels";
 import { createClient } from "@/lib/supabase/server";
@@ -19,7 +22,8 @@ import { userNow } from "@/lib/user-day";
 import { getVillageState } from "@/lib/village";
 import { setContactDomain } from "@/lib/village-actions";
 import { deleteContact, deleteInteraction } from "../actions";
-import { AddAskForm, LogInteractionForm } from "./forms";
+import { AddAskForm, EditAsk, LogInteractionForm } from "./forms";
+import { Deadline } from "@/components/deadline";
 
 export const metadata: Metadata = { title: "Contact · Connect" };
 
@@ -39,6 +43,8 @@ type Contact = {
   source: string;
   connected_on: string | null;
   company_domain: string | null;
+  brief: string | null;
+  brief_at: string | null;
   created_at: string;
 };
 type Interaction = { id: string; kind: InteractionKind; summary: string | null; occurred_at: string };
@@ -49,6 +55,7 @@ type Ask = {
   status: AskStatus;
   follow_ups: number;
   next_action_on: string | null;
+  deadline: string | null;
   closed_at: string | null;
 };
 
@@ -82,7 +89,7 @@ async function ContactDetail({ params, searchParams }: PageProps<"/contacts/[id]
       .returns<Interaction[]>(),
     supabase
       .from("asks")
-      .select("id, kind, title, status, follow_ups, next_action_on, closed_at")
+      .select("id, kind, title, status, follow_ups, next_action_on, deadline, closed_at")
       .eq("contact_id", id)
       .order("created_at", { ascending: false })
       .returns<Ask[]>(),
@@ -93,6 +100,18 @@ async function ContactDetail({ params, searchParams }: PageProps<"/contacts/[id]
   const dayOf = (iso: string): Day => new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date(iso));
   const openAsks = (asks ?? []).filter((a) => !a.closed_at);
   const closedAsks = (asks ?? []).filter((a) => a.closed_at);
+
+  // AI: only when the server has a key. Drafts for a check-in, each open ask, and thanks for a yes.
+  const ai = aiConfigured() ? { usesLeft: await aiUsesLeft(supabase, today) } : null;
+  const draftOptions: DraftOption[] = [
+    ...openAsks.map((a) => ({
+      value: `ask:${a.id}`,
+      label: `${a.status === "planned" ? "Send the ask" : a.follow_ups >= 2 ? "Close the loop" : "Follow up"}: ${a.title}`,
+    })),
+    { value: "check_in", label: "Check in, no ask" },
+    ...closedAsks.filter((a) => a.status === "won").map((a) => ({ value: `thanks:${a.id}`, label: `Say thank you: ${a.title}` })),
+  ];
+  const draft = typeof sp.draft === "string" ? sp.draft : undefined;
 
   return (
     <div className="space-y-8">
@@ -129,6 +148,19 @@ async function ContactDetail({ params, searchParams }: PageProps<"/contacts/[id]
           Edit
         </Link>
       </header>
+
+      {ai && (
+        <DraftMessage
+          key={draft}
+          subject="contact"
+          id={contact.id}
+          options={draftOptions}
+          initial={draft}
+          usesLeft={ai.usesLeft}
+          reach={{ linkedin: contact.linkedin_url, email: contact.email }}
+          sends="Their name, role, company, how you met and tags, your notes, their last 12 timeline entries, the ask you picked and your About you (Settings), to Claude, Anthropic's AI. Only when you press Write draft."
+        />
+      )}
 
       <Tabs
         label={`${contact.full_name}`}
@@ -200,7 +232,13 @@ async function ContactDetail({ params, searchParams }: PageProps<"/contacts/[id]
                         )}
                       </div>
                       <p className="mt-1 text-sm text-muted">Next: {nextStepLabel(a)}</p>
+                      {a.deadline && (
+                        <p className="mt-1">
+                          <Deadline deadline={a.deadline} today={today} />
+                        </p>
+                      )}
                       <AskActions id={a.id} status={a.status} emphasis={false} />
+                      <EditAsk ask={a} />
                     </li>
                   </RowMotion>
                 ))}
@@ -223,6 +261,16 @@ async function ContactDetail({ params, searchParams }: PageProps<"/contacts/[id]
 
       {tab === "about" && (
         <div className="space-y-6">
+          {ai && (
+            <Section title="Brief before you talk" hint="Who they are to you, what you've discussed, what's still open.">
+              <BriefCard
+                id={contact.id}
+                brief={contact.brief}
+                writtenAgo={contact.brief_at ? describeAgo(dayOf(contact.brief_at), today).toLowerCase() : null}
+                usesLeft={ai.usesLeft}
+              />
+            </Section>
+          )}
           <Section title="Details">
             <dl className="space-y-3 text-sm">
               <Fact label="Keep in touch">

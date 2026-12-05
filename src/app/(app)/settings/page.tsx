@@ -2,7 +2,16 @@ import { LogOut } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageHeader, Section, SkeletonRows } from "@/components/ui";
+import { SubmitButton } from "@/components/submit-button";
+import { RowForm } from "@/components/row-form";
 import { VillageStatus } from "@/components/village";
+import { AboutFill } from "@/components/about-fill";
+import { AboutFromExport } from "@/components/about-from-export";
+import { saveAboutYou } from "@/lib/ai/actions";
+import { aiConfigured } from "@/lib/ai/claude";
+import { digestConfigured } from "@/lib/digest-send";
+import { saveDigestSettings } from "@/lib/email-settings";
+import { createClient } from "@/lib/supabase/server";
 import { getVillageState } from "@/lib/village";
 import { DailyGoalForm } from "../today/sections";
 
@@ -17,6 +26,23 @@ export default function SettingsPage({ searchParams }: PageProps<"/settings">) {
           <DailyGoalForm />
         </Suspense>
       </Section>
+      {digestConfigured() && (
+        <Section id="email" title="Morning email" hint="One short email with the asks and check-ins due that day. Only on days something is due.">
+          <Suspense fallback={<SkeletonRows rows={1} />}>
+            <DigestForm />
+          </Suspense>
+        </Section>
+      )}
+      {aiConfigured() && (
+        <Section
+          title="About you"
+          hint="AI drafts use this to say who you are. It's sent to Claude, Anthropic's AI, only when you ask for a draft."
+        >
+          <Suspense fallback={<SkeletonRows rows={2} />}>
+            <AboutYouForm />
+          </Suspense>
+        </Section>
+      )}
       <Suspense fallback={<SkeletonRows rows={2} />}>
         <VillageSection searchParams={searchParams} />
       </Suspense>
@@ -42,5 +68,108 @@ async function VillageSection({ searchParams }: Pick<PageProps<"/settings">, "se
         <VillageStatus result={result} />
       </div>
     </Section>
+  );
+}
+
+async function AboutYouForm() {
+  const supabase = await createClient();
+  const [{ data: profile }, village] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("headline, blurb, about_autofill_status")
+      .maybeSingle<{ headline: string | null; blurb: string | null; about_autofill_status: "filled" | "not_found" | null }>(),
+    getVillageState(),
+  ]);
+  const canFill = village.kind === "ready";
+  return (
+    <div className="flex max-w-xl flex-col gap-5">
+      {canFill ? <AboutFill status={profile?.about_autofill_status ?? null} /> : <AboutFromExport />}
+      {/* key: after "Fill in", the fields show the new text (they're uncontrolled). */}
+      <RowForm key={`${profile?.headline}|${profile?.blurb}`} action={saveAboutYou} motion={false} className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="headline" className="label">
+            Headline
+          </label>
+          <input
+            id="headline"
+            name="headline"
+            maxLength={120}
+            defaultValue={profile?.headline ?? ""}
+            placeholder="e.g. Product designer at a fintech startup"
+            className="field"
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="blurb" className="label">
+            A few lines about you
+          </label>
+          <textarea
+            id="blurb"
+            name="blurb"
+            rows={4}
+            maxLength={600}
+            defaultValue={profile?.blurb ?? ""}
+            aria-describedby="blurb-hint"
+            placeholder="e.g. I design onboarding flows for B2B products. Looking for a senior role at a climate company."
+            className="field"
+          />
+          <p id="blurb-hint" className="text-sm text-muted">
+            What you do, what you&apos;re looking for, and anything a draft should know. Up to 600 characters.
+          </p>
+        </div>
+        <div>
+          <SubmitButton pendingLabel="Saving…" className="btn btn-lg">
+            Save
+          </SubmitButton>
+        </div>
+      </RowForm>
+    </div>
+  );
+}
+
+const HOURS = Array.from({ length: 24 }, (_, h) => ({
+  value: h,
+  label: h === 0 ? "Midnight" : h === 12 ? "Noon" : h < 12 ? `${h}am` : `${h - 12}pm`,
+}));
+
+async function DigestForm() {
+  const supabase = await createClient();
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("digest_enabled, digest_hour, time_zone")
+    .maybeSingle<{ digest_enabled: boolean; digest_hour: number; time_zone: string | null }>();
+  const enabled = profile?.digest_enabled ?? true;
+  return (
+    <RowForm action={saveDigestSettings} motion={false} className="flex flex-col gap-4" key={`${enabled}-${profile?.digest_hour}`}>
+      <label className="flex items-start gap-3">
+        <input type="checkbox" name="digest_enabled" defaultChecked={enabled} className="mt-0.5 size-[1.125rem] shrink-0 accent-accent" />
+        <span>
+          <span className="label">Email me what&apos;s due each morning</span>
+          <span className="block text-sm text-muted">Sent to the address you sign in with.</span>
+        </span>
+      </label>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="digest_hour" className="label">
+            Arrives around
+          </label>
+          <select id="digest_hour" name="digest_hour" defaultValue={profile?.digest_hour ?? 7} aria-describedby="digest-tz" className="field w-36">
+            {HOURS.map((h) => (
+              <option key={h.value} value={h.value}>
+                {h.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <SubmitButton pendingLabel="Saving…" className="btn btn-lg">
+          Save
+        </SubmitButton>
+      </div>
+      <p id="digest-tz" className="text-sm text-muted">
+        {profile?.time_zone
+          ? `Your time zone: ${profile.time_zone.replaceAll("_", " ")}. It follows the device you last used.`
+          : "Your time zone is saved the next time Connect is open in your browser."}
+      </p>
+    </RowForm>
   );
 }
