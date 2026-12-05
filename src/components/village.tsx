@@ -2,7 +2,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { Avatar } from "@/components/ui";
 import { getVillage, getVillageState } from "@/lib/village";
 import { disconnectVillage } from "@/lib/village-actions";
-import { villageProblem, type SavedPaths, type VillageProblem } from "@/lib/village-data";
+import { villageProblem, type VillageProblem } from "@/lib/village-data";
 
 // Village (village.ai) pieces shared by Grow, Today and contact pages. Server components: every
 // Village call happens on the server with the user's own Village link (see lib/village.ts).
@@ -89,7 +89,7 @@ export async function VillageStatus({ result }: { result?: string }) {
       </p>
       <p className="mt-2 text-muted">
         Intro paths show under each person on Grow who has a LinkedIn link, and on contact pages. To look up a
-        company, enter its website in &ldquo;Who do I know at…&rdquo; on Grow.
+        company, use &ldquo;Who do I know at…&rdquo; on Grow with its website.
       </p>
       {state.needsAttention && (
         <p className="mt-2 text-warn-ink">
@@ -100,33 +100,6 @@ export async function VillageStatus({ result }: { result?: string }) {
         </p>
       )}
       {disconnect}
-    </div>
-  );
-}
-
-/** Village's intro paths to one person, as saved on the target. */
-export function VillagePaths({ saved }: { saved: SavedPaths }) {
-  if (saved.paths.some((p) => p.degree === 1)) {
-    return <p className="mt-2 text-xs text-muted">Village says you&apos;re already connected to them.</p>;
-  }
-  if (!saved.paths.length) return null;
-  return (
-    <div className="mt-2 rounded-lg border border-line px-3 py-2 text-sm">
-      <p className="font-medium">
-        {saved.count} intro {saved.count === 1 ? "path" : "paths"} through Village
-      </p>
-      <ul className="mt-1 space-y-1">
-        {saved.paths.map((p, i) => (
-          <li key={p.linkedin_url ?? i}>
-            <PersonName name={p.name} url={p.linkedin_url} />
-            <span className="text-muted">
-              {p.strength ? ` · ${p.strength}` : ""}
-              {p.via ? ` · via ${p.via}` : ""}
-              {p.reason ? ` · ${p.reason}` : ""}
-            </span>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

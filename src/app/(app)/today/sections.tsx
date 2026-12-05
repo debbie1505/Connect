@@ -1,4 +1,5 @@
-import { ArrowRight, MessageSquarePlus, Minus, Plus, Upload, UserPlus } from "lucide-react";
+import { ArrowRight, ChevronDown, CircleCheck, MessageSquarePlus, Minus, Plus, Upload, UserPlus } from "lucide-react";
+import { loadTargets, TargetList, type TargetRow } from "../grow/queue";
 import Link from "next/link";
 import { AskActions, primaryBtn, smallBtn } from "@/components/ask-actions";
 import { SubmitButton } from "@/components/submit-button";
@@ -6,9 +7,9 @@ import { ASK_KIND_LABEL, waitStatus, nextStepLabel, type AskKind, type AskStatus
 import { addDays, describeAgo, describeDue, formatDay, greeting, streak } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { userNow } from "@/lib/user-day";
-import { Avatar, Empty } from "@/components/ui";
-import { loadTargets, loadWarmPaths, TargetList } from "../grow/queue";
-import { bumpOutreach, setDailyGoal, touchContact } from "./actions";
+import { RowForm } from "@/components/row-form";
+import { Avatar, DueBadge, Empty } from "@/components/ui";
+import { bumpOutreach, markAllSent, setDailyGoal, touchContact } from "./actions";
 
 type ContactRef = { id: string; full_name: string; company: string | null } | null;
 
@@ -19,22 +20,19 @@ export async function Greeting() {
   const { data: profile } = await supabase.from("profiles").select("full_name").maybeSingle();
   const first = profile?.full_name?.trim().split(/\s+/)[0];
   return (
-    <>
-      <h1 className="text-2xl font-semibold tracking-tight text-balance">
-        {greeting(now.hour)}
-        {first ? `, ${first}` : ""}
-      </h1>
-      <p className="mt-1 text-muted">{formatDay(now.today)}</p>
-    </>
+    <h1 className="page-title">
+      {greeting(now.hour)}
+      {first ? `, ${first}` : ""}
+    </h1>
   );
 }
 
 // ─── Getting started (new users only) ─────────────────────────────────────────
 
-const STEPS = [
-  { icon: UserPlus, title: "Add a person", body: "Save someone you talked to recently with Quick add and set how often to keep in touch." },
-  { icon: MessageSquarePlus, title: "Add an ask", body: "A referral, an intro or some advice. Connect schedules your follow-ups." },
-  { icon: Upload, title: "Import LinkedIn", body: "Bring in your existing connections in one step.", href: "/contacts/import" },
+const STEPS: { icon: typeof UserPlus; title: string; body: string; href?: string; cta?: string }[] = [
+  { icon: UserPlus, title: "Add a person", body: "Save someone you talked to recently with Quick add and set how often to keep in touch.", href: "/today/add", cta: "Quick add" },
+  { icon: MessageSquarePlus, title: "Add an ask", body: "A referral, an intro or some advice. Connect schedules your follow-ups.", href: "/today/add", cta: "Add an ask" },
+  { icon: Upload, title: "Import LinkedIn", body: "Bring in your existing connections in one step.", href: "/contacts/import", cta: "Import connections" },
 ];
 
 export async function GettingStarted() {
@@ -48,14 +46,14 @@ export async function GettingStarted() {
       </h2>
       <p className="mt-1 text-sm text-muted">Today fills up as you add people. Start with any of these:</p>
       <ul className="mt-5 grid gap-3 sm:grid-cols-3">
-        {STEPS.map(({ icon: Icon, title, body, href }) => (
+        {STEPS.map(({ icon: Icon, title, body, href, cta }) => (
           <li key={title} className="rounded-lg border border-line p-4">
             <Icon aria-hidden className="size-5 text-accent" />
             <p className="mt-3 text-sm font-semibold">{title}</p>
             <p className="mt-1 text-sm text-muted">{body}</p>
             {href && (
               <Link href={href} className="link mt-2 inline-flex items-center gap-1 text-sm">
-                Import connections <ArrowRight aria-hidden className="size-3.5" />
+                {cta} <ArrowRight aria-hidden className="size-3.5" />
               </Link>
             )}
           </li>
@@ -96,24 +94,39 @@ export function DueList({ due, upcoming, today }: { due: AskRow[]; upcoming: num
   if (!due.length) {
     return (
       <Empty>
-        Nothing due{upcoming ? `. ${upcoming} coming up this week` : ""}. Add an ask with Quick add and its follow-ups
-        will appear here on the right day.
+        Nothing due{upcoming ? `. ${upcoming} coming up this week` : ""}.{" "}
+        <Link href="/today/add" className="link">
+          Add an ask
+        </Link>{" "}
+        and its follow-ups will appear here on the right day.
       </Empty>
     );
   }
 
+  const planned = due.filter((a) => a.status === "planned");
   return (
     <>
+      {planned.length >= 2 && (
+        <RowForm action={markAllSent} className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-bg px-6 py-3">
+          {planned.map((a) => (
+            <input key={a.id} type="hidden" name="id" value={a.id} />
+          ))}
+          <p className="text-sm text-muted">{planned.length} asks are ready to send.</p>
+          <SubmitButton pendingLabel="Saving…" className={smallBtn}>
+            I sent all {planned.length}
+          </SubmitButton>
+        </RowForm>
+      )}
       <ul className="divide-y divide-line">
-        {due.map((ask) => {
+        {due.map((ask, i) => {
           const overdue = ask.next_action_on < today;
           const split = waitStatus(ask, today);
           const name = ask.contact?.full_name ?? "Unknown contact";
           return (
-            <li key={ask.id} className="flex gap-3.5 px-5 py-4">
+            <li key={ask.id} id={`ask-${ask.id}`} data-row tabIndex={-1} className="flex gap-4 px-6 py-5">
               <Avatar name={name} />
               <div className="min-w-0 flex-1">
-                <div className="flex flex-col items-start gap-1 sm:flex-row sm:justify-between sm:gap-4">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <p className="font-medium">
                     {ask.contact ? (
                       <Link href={`/contacts/${ask.contact.id}`} className="hover:underline">
@@ -126,22 +139,22 @@ export function DueList({ due, upcoming, today }: { due: AskRow[]; upcoming: num
                   </p>
                   <DueBadge overdue={overdue} planned={ask.status === "planned"} label={describeDue(ask.next_action_on, today)} />
                 </div>
-                <p className="mt-0.5 text-sm">
+                <p className="mt-1 text-sm">
                   <span className="tag mr-1.5">{ASK_KIND_LABEL[ask.kind]}</span>
                   {ask.title}
                 </p>
                 <p className="mt-1.5 text-sm text-muted">
                   Next: {nextStepLabel(ask)}
-                  {split.mark > 0 && <span className="block text-xs sm:inline sm:text-sm"><span className="hidden sm:inline"> · </span>{waitText(ask, split.waited, split.mark)}</span>}
+                  {split.mark > 0 && <span className="block sm:inline"><span className="hidden sm:inline"> · </span>{waitText(ask, split.waited, split.mark)}</span>}
                 </p>
-                <AskActions id={ask.id} status={ask.status} />
+                <AskActions id={ask.id} status={ask.status} emphasis={i === 0} />
               </div>
             </li>
           );
         })}
       </ul>
       {upcoming > 0 && (
-        <p className="border-t border-line bg-bg px-5 py-3 text-sm text-muted">
+        <p className="border-t border-line bg-bg px-6 py-4 text-sm text-muted">
           {upcoming} more {upcoming === 1 ? "ask" : "asks"} coming up this week.
         </p>
       )}
@@ -149,14 +162,6 @@ export function DueList({ due, upcoming, today }: { due: AskRow[]; upcoming: num
   );
 }
 
-function DueBadge({ overdue, planned, label }: { overdue: boolean; planned: boolean; label: string }) {
-  const tone = overdue
-    ? "bg-danger-soft text-danger-ink ring-danger/20"
-    : planned
-      ? "bg-accent-soft text-accent-ink ring-accent/20"
-      : "bg-warn-soft text-warn-ink ring-warn/30";
-  return <span className={`badge ring-1 ring-inset ${tone}`}>{label}</span>;
-}
 
 /** Plain timing: how long ago the ask (or last follow-up) went out, and when a follow-up is due. */
 function waitText(ask: AskRow, waited: number, mark: number) {
@@ -177,22 +182,71 @@ export type ReconnectRow = {
 
 export async function Reconnect() {
   const [supabase, { today, timeZone }] = await Promise.all([createClient(), userNow()]);
-  const { data } = await supabase
-    .from("contacts")
-    .select("id, full_name, company, role, last_touch_at, next_touch_on")
-    .lte("next_touch_on", today)
-    .order("next_touch_on")
-    .limit(8)
-    .returns<ReconnectRow[]>();
-  return <ReconnectList rows={data ?? []} today={today} timeZone={timeZone} />;
+  const [{ data }, { count: dueCount }] = await Promise.all([
+    supabase
+      .from("contacts")
+      .select("id, full_name, company, role, last_touch_at, next_touch_on")
+      .lte("next_touch_on", today)
+      .order("next_touch_on")
+      .limit(8)
+      .returns<ReconnectRow[]>(),
+    supabase.from("asks").select("id", { count: "exact", head: true }).is("closed_at", null).lte("next_action_on", today),
+  ]);
+  return <ReconnectList rows={data ?? []} today={today} timeZone={timeZone} emphasisTaken={(dueCount ?? 0) > 0} />;
 }
 
-export function ReconnectList({ rows: data, today, timeZone }: { rows: ReconnectRow[]; today: string; timeZone: string }) {
+// ─── Done for today ───────────────────────────────────────────────────────────
+
+/** Shown when nothing is due, no one needs a check-in, and the outreach goal is met: a finish line. */
+export async function AllDone() {
+  const [supabase, { today }] = await Promise.all([createClient(), userNow()]);
+  const [{ count: due }, { count: reconnect }, { data: profile }, { data: log }, { count: week }] = await Promise.all([
+    supabase.from("asks").select("id", { count: "exact", head: true }).is("closed_at", null).lte("next_action_on", today),
+    supabase.from("contacts").select("id", { count: "exact", head: true }).lte("next_touch_on", today),
+    supabase.from("profiles").select("daily_goal").maybeSingle(),
+    supabase.from("daily_logs").select("requests, messages").eq("day", today).maybeSingle(),
+    supabase
+      .from("asks")
+      .select("id", { count: "exact", head: true })
+      .is("closed_at", null)
+      .gt("next_action_on", today)
+      .lte("next_action_on", addDays(today, 7)),
+  ]);
+  const sent = (log?.requests ?? 0) + (log?.messages ?? 0);
+  if (due || reconnect || sent < (profile?.daily_goal ?? 5)) return null;
+  return (
+    <section aria-labelledby="all-done" className="card flex items-start gap-4 p-6">
+      <CircleCheck aria-hidden className="mt-0.5 size-6 shrink-0 text-success" />
+      <div>
+        <h2 id="all-done" className="section-title">
+          You&apos;re done for today
+        </h2>
+        <p className="mt-1 text-[0.9375rem] text-muted">
+          Nothing due, everyone&apos;s been checked in on, and you hit your outreach goal.
+          {week ? ` ${week} ${week === 1 ? "ask comes" : "asks come"} up later this week.` : ""}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+export function ReconnectList({
+  rows: data,
+  today,
+  timeZone,
+  emphasisTaken = false,
+}: {
+  rows: ReconnectRow[];
+  today: string;
+  timeZone: string;
+  /** True when Due today already has the screen's one filled button. */
+  emphasisTaken?: boolean;
+}) {
   if (!data.length) {
     return (
       <Empty>
-        No one to reconnect with today. Give a contact a keep-in-touch cadence and they&apos;ll show up here when it&apos;s
-        time.
+        No one to reconnect with today. Give a contact a keep-in-touch cadence on their page and they&apos;ll show up here
+        when it&apos;s time.
       </Empty>
     );
   }
@@ -201,26 +255,26 @@ export function ReconnectList({ rows: data, today, timeZone }: { rows: Reconnect
 
   return (
     <ul className="divide-y divide-line">
-      {data.map((c) => (
-        <li key={c.id} className="flex gap-3 px-5 py-4">
+      {data.map((c, i) => (
+        <li key={c.id} id={`reconnect-${c.id}`} data-row tabIndex={-1} className="flex gap-4 px-6 py-5">
           <Avatar name={c.full_name} />
           <div className="min-w-0 flex-1">
             <Link href={`/contacts/${c.id}`} className="font-medium hover:underline">
               {c.full_name}
             </Link>
             <p className="text-sm text-muted">{[c.role, c.company].filter(Boolean).join(" at ") || "No role yet"}</p>
-            <p className="text-xs text-muted">
-              {c.last_touch_at ? `Last in touch ${describeAgo(dayOf(c.last_touch_at), today)}` : "No contact logged yet"}
+            <p className="mt-1 text-sm text-ink">
+              {c.last_touch_at ? `Last in touch ${describeAgo(dayOf(c.last_touch_at), today)}` : "No conversation logged yet"}
             </p>
-            <form action={touchContact} className="mt-2.5 flex gap-2">
+            <RowForm action={touchContact} className="mt-4 flex flex-wrap gap-2">
               <input type="hidden" name="id" value={c.id} />
-              <SubmitButton name="op" value="touched" pendingLabel="Saving…" className={primaryBtn}>
+              <SubmitButton name="op" value="touched" pendingLabel="Saving…" className={i === 0 && !emphasisTaken ? primaryBtn : smallBtn}>
                 I reached out
               </SubmitButton>
-              <SubmitButton name="op" value="snooze" pendingLabel="Saving…" className={smallBtn}>
-                Next week
+              <SubmitButton name="op" value="snooze" pendingLabel="Saving…" className={`${smallBtn} btn-ghost`}>
+                Remind me next week
               </SubmitButton>
-            </form>
+            </RowForm>
           </div>
         </li>
       ))}
@@ -238,114 +292,168 @@ const COUNTERS = [
 
 export type LogRow = { day: string; requests: number; messages: number; accepts: number };
 
-const WEEKDAY = new Intl.DateTimeFormat("en-US", { weekday: "narrow", timeZone: "UTC" });
+const WEEKDAY = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" });
 
 export async function Outreach() {
   const [supabase, { today }] = await Promise.all([createClient(), userNow()]);
-  const [{ data: profile }, { data: logs }] = await Promise.all([
+  const [{ data: profile }, { data: logs }, next] = await Promise.all([
     supabase.from("profiles").select("daily_goal").maybeSingle(),
     supabase
       .from("daily_logs")
       .select("day, requests, messages, accepts")
       .gte("day", addDays(today, -90))
       .returns<LogRow[]>(),
+    loadTargets("queued", 2),
   ]);
-  return <OutreachLog goal={profile?.daily_goal ?? 5} logs={logs ?? []} today={today} />;
+  return <OutreachLog goal={profile?.daily_goal ?? 5} logs={logs ?? []} today={today} next={next} />;
 }
 
-export function OutreachLog({ goal, logs, today }: { goal: number; logs: LogRow[]; today: string }) {
+/** "3 of 5 sent today · 2-day streak": the one-line summary under Today's greeting. */
+export async function OutreachSummary() {
+  const [supabase, { today }] = await Promise.all([createClient(), userNow()]);
+  const [{ data: profile }, { data: logs }] = await Promise.all([
+    supabase.from("profiles").select("daily_goal").maybeSingle(),
+    supabase.from("daily_logs").select("day, requests, messages, accepts").gte("day", addDays(today, -90)).returns<LogRow[]>(),
+  ]);
+  const goal = profile?.daily_goal ?? 5;
+  const totals = new Map((logs ?? []).map((l) => [l.day, l.requests + l.messages]));
+  const done = totals.get(today) ?? 0;
+  const days = streak(totals, goal, today);
+  return (
+    <>
+      {formatDay(today)} ·{" "}
+      <span className="tabular">
+        {done} of {goal} sent today
+      </span>
+      {days > 0 && <span className="tabular"> · {days}-day streak</span>}
+    </>
+  );
+}
+
+export function OutreachLog({ goal, logs, today, next = [] }: { goal: number; logs: LogRow[]; today: string; next?: TargetRow[] }) {
   // Outreach = what you sent. Accepts are tracked but don't count toward the goal: you can't control them.
   const totals = new Map(logs.map((l) => [l.day, l.requests + l.messages]));
   const todayLog = logs.find((l) => l.day === today) ?? { requests: 0, messages: 0, accepts: 0 };
   const done = todayLog.requests + todayLog.messages;
-  const days = streak(totals, goal, today);
+  const met = done >= goal;
   const pct = Math.min(100, Math.round((done / goal) * 100));
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
 
   return (
     <>
-      <div className="flex items-baseline justify-between gap-4">
-        <p>
-          <span className="tabular text-3xl font-semibold tracking-tight">{done}</span>
-          <span className="text-muted"> of {goal} sent today</span>
-        </p>
-        <p className="text-sm text-muted">{days > 0 ? `${days}-day streak` : "No streak yet"}</p>
-      </div>
-      <div
-        role="progressbar"
-        aria-label="Today's outreach goal"
-        aria-valuenow={done}
-        aria-valuemin={0}
-        aria-valuemax={goal}
-        className="mt-3 h-2 overflow-hidden rounded-full bg-subtle"
-      >
+      <div className="px-6 py-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <p>
+            <span className="tabular text-2xl font-semibold tracking-tight">{done}</span>
+            <span className="text-muted"> of {goal} sent today</span>
+          </p>
+          <p className={`text-sm ${met ? "font-medium text-success-ink" : "text-muted"}`}>
+            {met ? "Goal met for today." : `${goal - done} to go`}
+          </p>
+        </div>
         <div
-          className={`h-full rounded-full transition-[width] duration-500 ease-out ${done >= goal ? "bg-success" : "bg-accent"}`}
-          style={{ width: `${pct}%` }}
-        />
+          role="progressbar"
+          aria-label="Today's outreach goal"
+          aria-valuenow={done}
+          aria-valuemin={0}
+          aria-valuemax={goal}
+          aria-valuetext={`${done} of ${goal} sent today`}
+          className="mt-3 h-2 overflow-hidden rounded-full bg-subtle"
+        >
+          <div
+            className={`h-full rounded-full transition-[width] duration-500 ease-out ${met ? "bg-success" : "bg-accent"}`}
+            style={{ width: `${pct}%` }}
+          />
+        </div>
       </div>
-      {done >= goal && <p className="mt-2 text-sm font-medium text-success-ink">Goal met for today.</p>}
 
-      <figure className="mt-5">
-        <figcaption className="text-xs font-medium text-muted">Last 7 days</figcaption>
-        <ol className="mt-2 grid grid-cols-7 gap-1.5">
-          {week.map((day) => {
-            const total = totals.get(day) ?? 0;
-            const h = Math.max(3, Math.min(1, total / goal) * 40);
-            return (
-              <li key={day} className="flex flex-col items-center gap-1">
-                <span className="sr-only">{`${formatDay(day)}: ${total} sent`}</span>
-                <span className="flex h-10 w-full items-end">
-                  <span
-                    className={`w-full rounded-sm ${total >= goal ? "bg-accent" : "bg-bar-quiet"}`}
-                    style={{ height: `${h}px` }}
-                  />
-                </span>
-                <span className={`text-xs ${day === today ? "font-semibold text-ink" : "text-muted"}`} aria-hidden>
-                  {WEEKDAY.format(new Date(`${day}T00:00:00Z`))}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      </figure>
+      {next.length > 0 && !met && (
+        <div className="border-t border-line">
+          <p className="px-6 pt-4 text-sm font-medium text-muted">Next people to reach</p>
+          <TargetList targets={next} paths={new Map()} compact />
+        </div>
+      )}
 
-      <ul className="mt-5 divide-y divide-line border-y border-line">
+      <details className="group border-t border-line">
+        <summary className="flex cursor-pointer list-none items-center justify-between px-6 py-4 text-[0.9375rem] font-medium hover:bg-subtle [&::-webkit-details-marker]:hidden">
+          Log outreach by hand
+          <ChevronDown aria-hidden className="size-4 text-muted transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="space-y-6 px-6 pb-6">
+          <p className="text-sm text-muted">
+            Requests you mark on Grow are counted for you. Use these for messages and anything you sent elsewhere.
+          </p>
+          <ul className="grid gap-3 sm:grid-cols-3">
         {COUNTERS.map(({ field, label }) => (
-          <li key={field} className="flex items-center justify-between gap-2 py-2">
-            <span className="text-sm">{label}</span>
-            <form action={bumpOutreach} className="flex items-center gap-1">
+          <li key={field} className="flex items-center justify-between gap-2 rounded-lg border border-line px-4 py-3 sm:flex-col sm:items-start sm:gap-3">
+            <span className="text-sm text-muted">{label}</span>
+            <RowForm action={bumpOutreach} className="flex items-center gap-1">
               <input type="hidden" name="field" value={field} />
               <SubmitButton
                 name="delta"
                 value="-1"
                 aria-label={`One fewer: ${label}`}
-                className="btn btn-icon"
+                className="btn btn-icon size-11"
                 disabled={todayLog[field] === 0}
               >
                 <Minus aria-hidden className="size-4" />
               </SubmitButton>
-              <span className="tabular w-7 text-center text-sm font-semibold" aria-label={`${label} today`}>
+              <output className="tabular w-9 text-center text-lg font-semibold">
                 {todayLog[field]}
-              </span>
-              <SubmitButton name="delta" value="1" aria-label={`One more: ${label}`} className="btn btn-icon">
+                <span className="sr-only"> {label.toLowerCase()} today</span>
+              </output>
+              <SubmitButton name="delta" value="1" aria-label={`One more: ${label}`} className="btn btn-icon size-11">
                 <Plus aria-hidden className="size-4" />
               </SubmitButton>
-            </form>
+            </RowForm>
           </li>
         ))}
-      </ul>
-
-      <form action={setDailyGoal} className="mt-4 flex items-center gap-2 text-sm">
-        <label htmlFor="daily_goal" className="label">
-          Daily goal
-        </label>
-        <input id="daily_goal" name="daily_goal" type="number" min={1} max={100} defaultValue={goal} className="field w-20 py-1.5" />
-        <SubmitButton pendingLabel="Saving…" className={smallBtn}>
-          Save
-        </SubmitButton>
-      </form>
+          </ul>
+          <figure className="max-w-md">
+              <figcaption className="text-xs font-medium text-muted">Last 7 days</figcaption>
+              <ol className="mt-2 grid grid-cols-7 gap-1.5">
+                {week.map((day) => {
+                  const total = totals.get(day) ?? 0;
+                  const h = Math.max(3, Math.min(1, total / goal) * 40);
+                  return (
+                    <li key={day} className="flex flex-col items-center gap-1">
+                      <span className="sr-only">{`${formatDay(day)}: ${total} sent`}</span>
+                      <span className="flex h-10 w-full items-end">
+                        <span
+                          className={`w-full rounded-sm ${total >= goal ? "bg-accent" : "bg-bar-quiet"}`}
+                          style={{ height: `${h}px` }}
+                        />
+                      </span>
+                      <span className={`text-xs ${day === today ? "font-semibold text-ink" : "text-muted"}`} aria-hidden>
+                        {WEEKDAY.format(new Date(`${day}T00:00:00Z`))}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </figure>
+        </div>
+      </details>
     </>
+  );
+}
+
+/** The daily outreach goal. Lives in Settings: you set it once, not every day. */
+export async function DailyGoalForm() {
+  const supabase = await createClient();
+  const { data: profile } = await supabase.from("profiles").select("daily_goal").maybeSingle();
+  return (
+    <RowForm action={setDailyGoal} className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="daily_goal" className="label">
+          Requests and messages per day
+        </label>
+        <input id="daily_goal" name="daily_goal" type="number" min={1} max={100} defaultValue={profile?.daily_goal ?? 5} className="field w-28" />
+      </div>
+      <SubmitButton pendingLabel="Saving…" className="btn btn-lg">
+        Save
+      </SubmitButton>
+    </RowForm>
   );
 }
 
@@ -364,15 +472,39 @@ const KIND_LABEL: Record<string, string> = {
 
 export type RecentRow = { id: string; kind: string; summary: string | null; occurred_at: string; contact: ContactRef };
 
-export async function Recent() {
+export async function Recent({ limit = 6, page = 1 }: { limit?: number; page?: number }) {
   const [supabase, { today, timeZone }] = await Promise.all([createClient(), userNow()]);
+  const from = (page - 1) * limit;
+  // One extra row tells us whether there's an older page.
   const { data } = await supabase
     .from("interactions")
     .select("id, kind, summary, occurred_at, contact:contacts(id, full_name, company)")
     .order("occurred_at", { ascending: false })
-    .limit(6)
+    .range(from, from + limit)
     .returns<RecentRow[]>();
-  return <RecentList rows={data ?? []} today={today} timeZone={timeZone} />;
+  const rows = (data ?? []).slice(0, limit);
+  const more = (data ?? []).length > limit;
+  return (
+    <>
+      <RecentList rows={rows} today={today} timeZone={timeZone} />
+      {(more || page > 1) && (
+        <nav aria-label="Pages" className="flex items-center justify-between border-t border-line px-6 py-4 text-sm">
+          {page > 1 ? (
+            <Link href={page === 2 ? "/activity" : `/activity?page=${page - 1}`} className="link">
+              Newer
+            </Link>
+          ) : (
+            <span />
+          )}
+          {more && (
+            <Link href={`/activity?page=${page + 1}`} className="link">
+              Older
+            </Link>
+          )}
+        </nav>
+      )}
+    </>
+  );
 }
 
 export function RecentList({ rows: data, today, timeZone }: { rows: RecentRow[]; today: string; timeZone: string }) {
@@ -383,7 +515,7 @@ export function RecentList({ rows: data, today, timeZone }: { rows: RecentRow[];
   return (
     <ul className="divide-y divide-line text-sm">
       {data.map((i) => (
-        <li key={i.id} className="flex justify-between gap-3 px-5 py-3">
+        <li key={i.id} className="flex justify-between gap-4 px-6 py-4">
           <span className="min-w-0">
             {i.contact && (
               <Link href={`/contacts/${i.contact.id}`} className="font-medium hover:underline">
@@ -397,30 +529,4 @@ export function RecentList({ rows: data, today, timeZone }: { rows: RecentRow[];
       ))}
     </ul>
   );
-}
-
-// ─── People to reach (from the growth queue) ──────────────────────────────────
-
-export async function PeopleToReach() {
-  const [targets, paths] = await Promise.all([loadTargets("queued", 3), loadWarmPaths()]);
-  if (!targets.length) {
-    return (
-      <Empty>
-        No one queued.{" "}
-        <Link href="/grow" className="link">
-          Add people you&apos;d like to meet
-        </Link>
-      </Empty>
-    );
-  }
-  return (
-    <>
-      <TargetList targets={targets} paths={paths} compact />
-      <p className="border-t border-line bg-bg px-5 py-3 text-sm">
-        <Link href="/grow" className="link inline-flex items-center gap-1">
-          Open your queue <ArrowRight aria-hidden className="size-3.5" />
-        </Link>
-      </p>
-    </>
-  )
 }

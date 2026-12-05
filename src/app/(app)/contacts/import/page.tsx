@@ -12,7 +12,7 @@ export default function ImportPage() {
         <Link href="/contacts" className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-ink">
           <ArrowLeft /> Contacts
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Import your LinkedIn connections</h1>
+        <h1 className="page-title mt-3">Import your LinkedIn connections</h1>
         <p className="mt-1 text-muted">
           Bring your whole network in at once: names, companies, roles and when you connected.
         </p>

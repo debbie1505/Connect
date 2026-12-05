@@ -2,7 +2,10 @@ import { ArrowLeft, ArrowRight } from "@/components/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Plus, Search, Upload } from "lucide-react";
+import { AutoSubmitSelect } from "@/components/auto-submit-select";
 import { inputClass } from "@/components/form";
+import { Avatar, PageHeader, Tabs } from "@/components/ui";
 import { describeAgo, describeDue, type Day } from "@/lib/dates";
 import { sanitizeSearch } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
@@ -40,24 +43,26 @@ function readQuery(sp: Record<string, string | string[] | undefined>): Query {
 
 export default function ContactsPage({ searchParams }: PageProps<"/contacts">) {
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Contacts</h1>
-        <div className="flex gap-3">
-          <Link
-            href="/contacts/import"
-            className="btn"
-          >
-            Import from LinkedIn
-          </Link>
-          <Link href="/contacts/new" className="btn btn-primary">
-            Add contact
-          </Link>
-        </div>
-      </header>
+    <div className="space-y-8">
+      <PageHeader
+        title="Contacts"
+        description="Everyone in your network, and when you last talked."
+        actions={
+          <>
+            <Link href="/contacts/import" className="btn btn-ghost btn-lg">
+              <Upload aria-hidden className="size-4" />
+              Import
+            </Link>
+            <Link href="/contacts/new" className="btn btn-primary btn-lg">
+              <Plus aria-hidden className="size-4" />
+              Add contact
+            </Link>
+          </>
+        }
+      />
 
-      <Suspense fallback={<SearchBar query={{ q: "", filter: "all", sort: "name", page: 1 }} />}>
-        <SearchBarFromUrl searchParams={searchParams} />
+      <Suspense fallback={<FilterBar query={DEFAULT_QUERY} />}>
+        <FilterBarFromUrl searchParams={searchParams} />
       </Suspense>
 
       <Suspense fallback={<ListSkeleton />}>
@@ -67,43 +72,62 @@ export default function ContactsPage({ searchParams }: PageProps<"/contacts">) {
   );
 }
 
-// ─── Search bar (a plain GET form: the URL is the state, so results are linkable and Back works) ───
+const DEFAULT_QUERY: Query = { q: "", filter: "all", sort: "name", page: 1 };
 
-async function SearchBarFromUrl({ searchParams }: Pick<PageProps<"/contacts">, "searchParams">) {
-  return <SearchBar query={readQuery(await searchParams)} />;
+/** The list URL for a query, leaving out defaults so links stay short. */
+function listHref(query: Query, page = 1) {
+  const p = new URLSearchParams();
+  if (query.q) p.set("q", query.q);
+  if (query.filter !== "all") p.set("filter", query.filter);
+  if (query.sort !== "name") p.set("sort", query.sort);
+  if (page > 1) p.set("page", String(page));
+  const s = p.toString();
+  return s ? `/contacts?${s}` : "/contacts";
 }
 
-function SearchBar({ query }: { query: Query }) {
-  return (
-    <form role="search" className="flex flex-wrap items-end gap-3" key={`${query.q}|${query.filter}|${query.sort}`}>
-      <div className="flex min-w-56 flex-1 flex-col gap-1">
-        <label htmlFor="q" className="text-sm font-medium">
-          Search
-        </label>
-        <input id="q" name="q" type="search" defaultValue={query.q} placeholder="Name, company or role" className={inputClass} />
-      </div>
-      <Select name="filter" label="Show" value={query.filter} options={FILTERS} />
-      <Select name="sort" label="Sort by" value={query.sort} options={SORTS} />
-      <button className="btn">
-        Apply
-      </button>
-    </form>
-  );
+// ─── Filters and search (plain links and a GET form: the URL is the state, so results are linkable and Back works) ───
+
+async function FilterBarFromUrl({ searchParams }: Pick<PageProps<"/contacts">, "searchParams">) {
+  const sp = await searchParams;
+  return <FilterBar query={readQuery(sp)} focusSearch={sp.focus === "search"} />;
 }
 
-function Select({ name, label, value, options }: { name: string; label: string; value: string; options: Record<string, string> }) {
+function FilterBar({ query, focusSearch = false }: { query: Query; focusSearch?: boolean }) {
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={name} className="text-sm font-medium">
-        {label}
-      </label>
-      <select id={name} name={name} defaultValue={value} className={inputClass}>
-        {Object.entries(options).map(([k, l]) => (
-          <option key={k} value={k}>
-            {l}
-          </option>
-        ))}
-      </select>
+    <div className="space-y-6">
+      <Tabs
+        label="Show"
+        items={(Object.keys(FILTERS) as Filter[]).map((f) => ({
+          href: listHref({ ...query, filter: f }),
+          label: FILTERS[f],
+          current: query.filter === f,
+        }))}
+      />
+      <form role="search" className="flex flex-wrap items-end gap-3" key={`${query.q}|${query.filter}|${query.sort}`}>
+        {query.filter !== "all" && <input type="hidden" name="filter" value={query.filter} />}
+        <div className="flex min-w-60 flex-1 flex-col gap-1.5">
+          <label htmlFor="q" className="label">
+            Search
+          </label>
+          <div className="relative">
+            <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
+            <input id="q" name="q" type="search" autoFocus={focusSearch} defaultValue={query.q} placeholder="Name, company or role" className={`${inputClass} pl-10`} />
+          </div>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="sort" className="label">
+            Sort by
+          </label>
+          <AutoSubmitSelect id="sort" name="sort" defaultValue={query.sort} className={inputClass}>
+            {Object.entries(SORTS).map(([k, l]) => (
+              <option key={k} value={k}>
+                {l}
+              </option>
+            ))}
+          </AutoSubmitSelect>
+        </div>
+        <button className="btn btn-lg">Search</button>
+      </form>
     </div>
   );
 }
@@ -157,19 +181,11 @@ async function ContactList({ searchParams }: Pick<PageProps<"/contacts">, "searc
   if (!data?.length) return <EmptyState query={query} />;
 
   const dayOf = (iso: string): Day => new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date(iso));
-  const pageHref = (page: number) => {
-    const p = new URLSearchParams();
-    if (query.q) p.set("q", query.q);
-    if (query.filter !== "all") p.set("filter", query.filter);
-    if (query.sort !== "name") p.set("sort", query.sort);
-    if (page > 1) p.set("page", String(page));
-    const s = p.toString();
-    return s ? `/contacts?${s}` : "/contacts";
-  };
+  const pageHref = (page: number) => listHref(query, page);
 
   return (
     <div>
-      <p className="mb-3 text-sm text-muted" aria-live="polite">
+      <p className="mb-4 text-sm text-muted" aria-live="polite">
         {total === 1 ? "1 contact" : `${total.toLocaleString()} contacts`}
         {total > PAGE_SIZE && ` · showing ${from + 1}–${from + data.length}`}
       </p>
@@ -184,12 +200,13 @@ async function ContactList({ searchParams }: Pick<PageProps<"/contacts">, "searc
               : "Not in touch yet";
           return (
             <li key={c.id}>
-              <Link href={`/contacts/${c.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-subtle">
+              <Link href={`/contacts/${c.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-4 hover:bg-subtle">
+                <Avatar name={c.full_name} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{c.full_name}</p>
                   <p className="truncate text-sm text-muted">{[c.role, c.company].filter(Boolean).join(" at ") || " "}</p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2 text-sm max-sm:basis-full max-sm:pl-14">
                   {c.tags.slice(0, 3).map((t) => (
                     <span key={t} className="tag">
                       {t}
@@ -205,7 +222,7 @@ async function ContactList({ searchParams }: Pick<PageProps<"/contacts">, "searc
                       Reconnect {describeDue(c.next_touch_on!, today).toLowerCase()}
                     </span>
                   )}
-                  <span className="tabular text-muted sm:w-36 sm:text-right">{touch}</span>
+                  <span className="tabular text-muted sm:w-40 sm:text-right">{touch}</span>
                 </div>
               </Link>
             </li>
@@ -214,7 +231,7 @@ async function ContactList({ searchParams }: Pick<PageProps<"/contacts">, "searc
       </ul>
 
       {total > PAGE_SIZE && (
-        <nav aria-label="Pages" className="mt-4 flex items-center justify-between text-sm">
+        <nav aria-label="Pages" className="mt-6 flex items-center justify-between text-sm">
           {query.page > 1 ? (
             <Link href={pageHref(query.page - 1)} className="link">
               <ArrowLeft /> Previous
@@ -268,7 +285,7 @@ function ListSkeleton() {
   return (
     <div aria-hidden className="space-y-2">
       {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} className="h-14 animate-pulse rounded-lg bg-subtle" />
+        <div key={i} className="h-[4.5rem] animate-pulse rounded-lg bg-subtle" />
       ))}
     </div>
   );

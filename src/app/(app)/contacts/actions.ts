@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { done, failed, type ActionResult } from "@/lib/action-result";
 import { parseLinkedInConnections } from "@/lib/linkedin";
 import { askSchema, contactSchema, interactionSchema } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
@@ -89,12 +90,27 @@ export async function logInteraction(_prev: FormState, formData: FormData): Prom
   return { status: "success", message: "Logged." };
 }
 
-export async function deleteInteraction(formData: FormData): Promise<void> {
+/** Deletes a timeline entry, with Undo (the entry is read first so it can be put back). */
+export async function deleteInteraction(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
   const id = z.uuid().safeParse(formData.get("id"));
-  if (!id.success) return;
+  if (!id.success) return failed();
   const supabase = await createClient();
-  await supabase.from("interactions").delete().eq("id", id.data);
+  const { data: entry } = await supabase
+    .from("interactions")
+    .select("contact_id, kind, summary, occurred_at")
+    .eq("id", id.data)
+    .maybeSingle();
+  if (!entry) return failed("That entry was already deleted.");
+  const { error } = await supabase.from("interactions").delete().eq("id", id.data);
+  if (error) return failed("Couldn't delete that entry. Try again.");
   refresh();
+  return done("Entry deleted.", {
+    kind: "restore_interaction",
+    contact_id: entry.contact_id,
+    entry_kind: entry.kind,
+    summary: entry.summary,
+    occurred_at: entry.occurred_at,
+  });
 }
 
 // ─── Asks ─────────────────────────────────────────────────────────────────────

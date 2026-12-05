@@ -38,7 +38,7 @@ async function EditContact({ params }: Pick<PageProps<"/contacts/[id]/edit">, "p
         <Link href={`/contacts/${c.id}`} className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-ink">
           <ArrowLeft /> {c.full_name}
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Edit contact</h1>
+        <h1 className="page-title mt-3">Edit contact</h1>
       </div>
       <ContactForm
         // bind() fixes the id on the server: the browser can't swap in a different contact.
