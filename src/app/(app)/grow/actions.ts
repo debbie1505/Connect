@@ -39,7 +39,7 @@ export async function addTarget(_prev: AddTargetState, formData: FormData): Prom
     // Same LinkedIn link as an earlier target. If you removed them before, put them back in the queue.
     const { data: revived } = await supabase
       .from("targets")
-      .update({ ...target, status: "queued", requested_on: null })
+      .update({ ...target, status: "queued", requested_on: null, village_checked_at: null })
       .eq("linkedin_url", target.linkedin_url)
       .eq("status", "dropped")
       .select("id");
@@ -69,7 +69,7 @@ export async function updateTarget(formData: FormData): Promise<void> {
   const supabase = await createClient();
   const { data: target } = await supabase
     .from("targets")
-    .select("full_name, company, role, linkedin_url, why, status")
+    .select("full_name, company, role, linkedin_url, why, status, company_domain")
     .eq("id", id)
     .maybeSingle();
   if (!target) return;
@@ -110,7 +110,14 @@ export async function updateTarget(formData: FormData): Promise<void> {
 }
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
-type TargetFields = { full_name: string; company: string | null; role: string | null; linkedin_url: string | null; why: string | null };
+type TargetFields = {
+  full_name: string;
+  company: string | null;
+  role: string | null;
+  linkedin_url: string | null;
+  why: string | null;
+  company_domain: string | null;
+};
 
 /**
  * They accepted: save them as a contact (or reuse the one with the same LinkedIn link) and log the
@@ -122,6 +129,7 @@ async function saveAsContact(supabase: Supabase, t: TargetFields): Promise<strin
     .insert({
       full_name: t.full_name,
       company: t.company,
+      company_domain: t.company_domain,
       role: t.role,
       linkedin_url: t.linkedin_url,
       how_met: t.why ? `Reached out: ${t.why}`.slice(0, 500) : "Reached out from my growth queue",
