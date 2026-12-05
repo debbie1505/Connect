@@ -7,8 +7,9 @@ import { ASK_KIND_LABEL, waitStatus, nextStepLabel, type AskKind, type AskStatus
 import { addDays, describeAgo, describeDue, formatDay, greeting, streak } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { userNow } from "@/lib/user-day";
+import { RowMotion } from "@/components/motion";
 import { RowForm } from "@/components/row-form";
-import { Avatar, DueBadge, Empty } from "@/components/ui";
+import { Avatar, DueBadge, Empty, ReconnectBadge } from "@/components/ui";
 import { bumpOutreach, markAllSent, setDailyGoal, touchContact } from "./actions";
 
 type ContactRef = { id: string; full_name: string; company: string | null } | null;
@@ -123,33 +124,35 @@ export function DueList({ due, upcoming, today }: { due: AskRow[]; upcoming: num
           const split = waitStatus(ask, today);
           const name = ask.contact?.full_name ?? "Unknown contact";
           return (
-            <li key={ask.id} id={`ask-${ask.id}`} data-row tabIndex={-1} className="flex gap-4 px-6 py-5">
-              <Avatar name={name} />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <p className="font-medium">
-                    {ask.contact ? (
-                      <Link href={`/contacts/${ask.contact.id}`} className="hover:underline">
-                        {name}
-                      </Link>
-                    ) : (
-                      name
-                    )}
-                    {ask.contact?.company && <span className="font-normal text-muted"> · {ask.contact.company}</span>}
+            <RowMotion key={ask.id}>
+              <li id={`ask-${ask.id}`} data-row tabIndex={-1} className="flex gap-4 px-6 py-5">
+                <Avatar name={name} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <p className="font-medium">
+                      {ask.contact ? (
+                        <Link href={`/contacts/${ask.contact.id}`} className="hover:underline">
+                          {name}
+                        </Link>
+                      ) : (
+                        name
+                      )}
+                      {ask.contact?.company && <span className="font-normal text-muted"> · {ask.contact.company}</span>}
+                    </p>
+                    <DueBadge overdue={overdue} planned={ask.status === "planned"} label={describeDue(ask.next_action_on, today)} />
+                  </div>
+                  <p className="mt-1 text-sm">
+                    <span className="tag mr-1.5">{ASK_KIND_LABEL[ask.kind]}</span>
+                    {ask.title}
                   </p>
-                  <DueBadge overdue={overdue} planned={ask.status === "planned"} label={describeDue(ask.next_action_on, today)} />
+                  <p className="mt-1.5 text-sm text-muted">
+                    Next: {nextStepLabel(ask)}
+                    {split.mark > 0 && <span className="block sm:inline"><span className="hidden sm:inline"> · </span>{waitText(ask, split.waited, split.mark)}</span>}
+                  </p>
+                  <AskActions id={ask.id} status={ask.status} emphasis={i === 0} />
                 </div>
-                <p className="mt-1 text-sm">
-                  <span className="tag mr-1.5">{ASK_KIND_LABEL[ask.kind]}</span>
-                  {ask.title}
-                </p>
-                <p className="mt-1.5 text-sm text-muted">
-                  Next: {nextStepLabel(ask)}
-                  {split.mark > 0 && <span className="block sm:inline"><span className="hidden sm:inline"> · </span>{waitText(ask, split.waited, split.mark)}</span>}
-                </p>
-                <AskActions id={ask.id} status={ask.status} emphasis={i === 0} />
-              </div>
-            </li>
+              </li>
+            </RowMotion>
           );
         })}
       </ul>
@@ -256,27 +259,32 @@ export function ReconnectList({
   return (
     <ul className="divide-y divide-line">
       {data.map((c, i) => (
-        <li key={c.id} id={`reconnect-${c.id}`} data-row tabIndex={-1} className="flex gap-4 px-6 py-5">
-          <Avatar name={c.full_name} />
-          <div className="min-w-0 flex-1">
-            <Link href={`/contacts/${c.id}`} className="font-medium hover:underline">
-              {c.full_name}
-            </Link>
-            <p className="text-sm text-muted">{[c.role, c.company].filter(Boolean).join(" at ") || "No role yet"}</p>
-            <p className="mt-1 text-sm text-ink">
-              {c.last_touch_at ? `Last in touch ${describeAgo(dayOf(c.last_touch_at), today)}` : "No conversation logged yet"}
-            </p>
-            <RowForm action={touchContact} className="mt-4 flex flex-wrap gap-2">
-              <input type="hidden" name="id" value={c.id} />
-              <SubmitButton name="op" value="touched" pendingLabel="Saving…" className={i === 0 && !emphasisTaken ? primaryBtn : smallBtn}>
-                I reached out
-              </SubmitButton>
-              <SubmitButton name="op" value="snooze" pendingLabel="Saving…" className={`${smallBtn} btn-ghost`}>
-                Remind me next week
-              </SubmitButton>
-            </RowForm>
-          </div>
-        </li>
+        <RowMotion key={c.id}>
+          <li id={`reconnect-${c.id}`} data-row tabIndex={-1} className="flex gap-4 px-6 py-5">
+            <Avatar name={c.full_name} />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <Link href={`/contacts/${c.id}`} className="font-medium hover:underline">
+                  {c.full_name}
+                </Link>
+                <ReconnectBadge label={describeDue(c.next_touch_on, today)} />
+              </div>
+              <p className="text-sm text-muted">{[c.role, c.company].filter(Boolean).join(" at ") || "No role yet"}</p>
+              <p className="mt-1 text-sm text-ink">
+                {c.last_touch_at ? `Last in touch ${describeAgo(dayOf(c.last_touch_at), today)}` : "No conversation logged yet"}
+              </p>
+              <RowForm action={touchContact} className="mt-4 flex flex-wrap gap-2">
+                <input type="hidden" name="id" value={c.id} />
+                <SubmitButton name="op" value="touched" pendingLabel="Saving…" className={i === 0 && !emphasisTaken ? primaryBtn : smallBtn}>
+                  I reached out
+                </SubmitButton>
+                <SubmitButton name="op" value="snooze" pendingLabel="Saving…" className={`${smallBtn} btn-ghost`}>
+                  Remind me next week
+                </SubmitButton>
+              </RowForm>
+            </div>
+          </li>
+        </RowMotion>
       ))}
     </ul>
   );
@@ -387,7 +395,7 @@ export function OutreachLog({ goal, logs, today, next = [] }: { goal: number; lo
         {COUNTERS.map(({ field, label }) => (
           <li key={field} className="flex items-center justify-between gap-2 rounded-lg border border-line px-4 py-3 sm:flex-col sm:items-start sm:gap-3">
             <span className="text-sm text-muted">{label}</span>
-            <RowForm action={bumpOutreach} className="flex items-center gap-1">
+            <RowForm action={bumpOutreach} motion={false} className="flex items-center gap-1">
               <input type="hidden" name="field" value={field} />
               <SubmitButton
                 name="delta"
@@ -410,17 +418,17 @@ export function OutreachLog({ goal, logs, today, next = [] }: { goal: number; lo
         ))}
           </ul>
           <figure className="max-w-md">
-              <figcaption className="text-xs font-medium text-muted">Last 7 days</figcaption>
+              <figcaption className="text-xs font-medium text-muted">Last 7 days · full green bars met your goal</figcaption>
               <ol className="mt-2 grid grid-cols-7 gap-1.5">
                 {week.map((day) => {
                   const total = totals.get(day) ?? 0;
                   const h = Math.max(3, Math.min(1, total / goal) * 40);
                   return (
                     <li key={day} className="flex flex-col items-center gap-1">
-                      <span className="sr-only">{`${formatDay(day)}: ${total} sent`}</span>
+                      <span className="sr-only">{`${formatDay(day)}: ${total} sent${total >= goal ? ", goal met" : ""}`}</span>
                       <span className="flex h-10 w-full items-end">
                         <span
-                          className={`w-full rounded-sm ${total >= goal ? "bg-accent" : "bg-bar-quiet"}`}
+                          className={`w-full rounded-sm ${total >= goal ? "bg-success-ink" : "bg-bar-quiet"}`}
                           style={{ height: `${h}px` }}
                         />
                       </span>
@@ -443,7 +451,7 @@ export async function DailyGoalForm() {
   const supabase = await createClient();
   const { data: profile } = await supabase.from("profiles").select("daily_goal").maybeSingle();
   return (
-    <RowForm action={setDailyGoal} className="flex flex-wrap items-end gap-3">
+    <RowForm action={setDailyGoal} motion={false} className="flex flex-wrap items-end gap-3">
       <div className="flex flex-col gap-1.5">
         <label htmlFor="daily_goal" className="label">
           Requests and messages per day

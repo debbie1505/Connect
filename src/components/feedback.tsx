@@ -1,9 +1,10 @@
 "use client";
 
 import { CircleAlert, CircleCheck, X } from "lucide-react";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { addTransitionType, createContext, useCallback, useContext, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import type { ActionResult } from "@/lib/action-result";
 import { undoAction } from "@/lib/undo-action";
+import { finishRunningMotion, ROW_ACTION } from "./motion";
 
 // One feedback message for the whole app, pinned to the bottom of the screen. The live region is
 // always in the page, so screen readers announce each new message; Undo appears when the action
@@ -33,7 +34,11 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   function undo() {
     const u = msg?.undo;
     if (!u) return;
-    startUndo(async () => setMsg(await undoAction(u)));
+    finishRunningMotion();
+    startUndo(async () => {
+      addTransitionType(ROW_ACTION); // the restored row animates back in (components/motion.tsx)
+      setMsg(await undoAction(u));
+    });
   }
 
   return (
@@ -51,7 +56,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
             onMouseLeave={() => setHeld(false)}
             onFocus={() => setHeld(true)}
             onBlur={() => setHeld(false)}
-            className={`pointer-events-auto flex max-w-lg items-center gap-3 rounded-xl border px-4 py-3 text-[0.9375rem] shadow-[var(--shadow-card)] motion-safe:animate-[feedback-in_200ms_cubic-bezier(0.16,1,0.3,1)] ${
+            className={`pointer-events-auto flex max-w-lg items-center gap-3 rounded-xl border px-4 py-3 text-[0.9375rem] shadow-[var(--shadow-card)] motion-safe:animate-[feedback-in_220ms_cubic-bezier(0.16,1,0.3,1)] keep-fade motion-reduce:animate-[feedback-fade_150ms_ease-out] ${
               msg.ok ? "border-line bg-card text-ink" : "border-danger/25 bg-danger-soft text-danger-ink"
             }`}
           >

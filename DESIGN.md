@@ -204,7 +204,9 @@ A neutral zinc palette with one indigo voice and a small semantic set that only 
 - **Indigo** (accent): primary buttons, links, the active nav icon, focus rings, caret, progress fills, the logo tile and "send today" state. 6.3:1 on white.
 - **Deep Indigo** (accent-strong): hover state of primary buttons.
 - **Indigo Wash** (accent-soft): avatar fill, feature-icon tiles, the "send today" badge ground.
-- **Indigo Ink** (accent-ink): text on Indigo Wash (avatar initials, badge text).
+- **Indigo Ink** (accent-ink): text on Indigo Wash (avatar initials, badge text, the intro panel's title).
+- **Indigo Muted** (accent-muted, #55558a): secondary text on Indigo Wash, 6.2:1. Use it instead of Muted Zinc on an indigo ground.
+- **Where indigo owns a region:** the "Who can introduce you" panel on Grow (Indigo Wash with a 15% indigo ring), because the warm intro is that row's main action. Nowhere else gets an indigo ground.
 
 ### Neutral
 - **Page Ground** (bg): the app and auth page background; also the footer strip under a list ("1 more ask coming up this week").
@@ -218,11 +220,13 @@ A neutral zinc palette with one indigo voice and a small semantic set that only 
 
 ### Semantic
 - **Danger Red** (danger) with **Red Wash** (danger-soft) and **Red Ink** (danger-ink, 5.9:1 on its wash): overdue badges, invalid fields, destructive buttons.
-- **Amber** (warn) with **Amber Wash** (warn-soft) and **Amber Ink** (warn-ink, 7:1 on its wash): "due today" badges.
-- **Green** (success) with **Green Wash** (success-soft) and **Green Ink** (success-ink, 4.8:1 on its wash): a met outreach goal ("Goal met for today") and done states.
+- **Amber** (warn) with **Amber Wash** (warn-soft) and **Amber Ink** (warn-ink, 7:1 on its wash): "due today" badges; Reconnect badges on Today and Contacts (a check-in that is due or late stays amber: it is never as urgent as an overdue ask); a connection request with no reply after 14 days ("Request sent 20 days ago · no reply yet", Amber Ink text on white, 7:1).
+- **Green** (success) with **Green Wash** (success-soft) and **Green Ink** (success-ink, 4.8:1 on its wash): a met outreach goal ("Goal met for today") and done states. Days that met the goal in the 7-day chart use Green Ink, not Green: Green has the same lightness as Quiet Bar, so the two would only differ by hue.
 
 ### Named Rules
 **The One Accent Rule.** Indigo is the only brand colour. It marks actions, links, selection, focus and progress; it is never a decorative fill, gradient or second-voice tint.
+
+**The One Filled Button Rule.** In a list, only the top row gets the filled indigo button; every other row's main action is outlined. The accent says "do this next", once.
 
 **The Meaning-Only Colour Rule.** Red, amber and green appear only when the element carries that state: red = overdue or destructive, amber = due, green = done. A row with no state gets no colour.
 
@@ -255,7 +259,7 @@ A neutral zinc palette with one indigo voice and a small semantic set that only 
 
 The app shell is a fixed 256px left sidebar on desktop (lg and up): the wordmark, the main tabs (Today, Contacts, Grow, Activity), and Settings and Sign out pinned to the bottom. On phones it becomes one top bar of text tabs with a Settings icon. Content is a single centred column capped at 56rem, with 20px side padding on phones, 40px from sm, and 48-64px of space above the page heading.
 
-**The One Job Rule.** Each page does one thing. Today holds three cards (outreach, due today, reconnect); recent activity is its own Activity tab, Quick add and Add someone are their own pages behind a primary button in the page header, and settings (daily goal, Village) live in Settings. When a page needs several views, they become underline tabs under the page header (`Tabs` in components/ui.tsx: Grow's To reach / Request sent / Connected / Find warm paths, a contact's Timeline / Asks / About, the contact filters). Tabs are links, so every view has its own URL. Cards stack with 40px gaps on Today and 32px elsewhere.
+**The One Job Rule.** Each page does one thing. Today holds three cards in deadline order (due today, reconnect, today's outreach); recent activity is its own Activity tab; Quick add, Add someone and "Who do I know at…" are their own pages behind buttons in the page header; settings (daily goal, Village) live in Settings. When a page needs several views, they become underline tabs under the page header (`Tabs` in components/ui.tsx: Grow's To reach / Request sent / Connected, a contact's Timeline / Asks / About, the contact filters). Tabs are links, so every view has its own URL. Cards stack with 40px gaps on Today and 32px elsewhere.
 
 Inside cards, a header band (20px vertical, 24px horizontal) is separated from the body by a hairline. Lists run edge to edge with 20px by 24px rows divided by hairlines; non-list bodies get 24px padding. Form pages (Quick add, Add someone) centre one card capped at 36rem with 24-32px padding. Auth pages centre one card (max 26rem, 24px padding rising to 32px) under the wordmark. The landing page uses the same 72rem container with generous vertical rhythm (64-96px hero, 80px feature section) and a three-column feature grid at lg.
 
@@ -274,6 +278,17 @@ Depth is nearly flat: hairline borders do most of the separating, and a soft two
 ## Shapes
 
 Gently rounded and consistent. Tags use 6px corners; buttons, inputs, nav items, inner tiles and skeleton rows use 8px; cards use 12px. Badges, avatars, meters and progress bars are fully round; chart bars use 2px corners. The logo is an indigo 24px tile with 6px corners holding two linked rings in white.
+
+## Motion
+
+Motion explains one thing: a list changed because you acted on it. Nothing animates on page load, navigation or streaming.
+
+- **Row leaves** (I sent it, I reached out, Remove, Delete): the row fades and drifts 12px right in 120ms. After 70ms, the rows below and the card around them close the gap in 300ms, `cubic-bezier(0.16, 1, 0.3, 1)`. Cards further down move with it.
+- **Row returns** (Undo): neighbours open the gap the same way. At 200ms the row fades in from 4px above (220ms).
+- **Feedback message:** rises 8px and fades in (220ms). **Menus** (Snooze) drop 4px on open (120ms).
+- **In-place changes** (outreach counters, settings) don't move anything: the number just changes.
+- **Reduced motion:** no sliding. The list closes up at once, the leaving or returning row only fades (120–150ms), and the feedback message fades instead of rising.
+- **Built with** React `<ViewTransition>` (`components/motion.tsx`), gated to the `row-action` transition type that `RowForm` and Undo add. The page itself never cross-fades.
 
 ## Components
 

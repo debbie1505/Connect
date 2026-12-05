@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BlockMotion } from "./motion";
 
 // Shared building blocks for app pages: page headers, tabs, section cards, empty states, skeletons, avatars.
 // Layout rule: one job per page. When a page grows a second job, it becomes a tab, not another card.
@@ -66,19 +67,22 @@ export function Section({
   /** Lists run edge to edge; everything else gets padding. */
   flush?: boolean;
 }) {
+  // BlockMotion: when rows leave or return, the card's height and everything below it move with them.
   return (
-    <section aria-labelledby={slug(title)} className="card overflow-hidden">
-      <header className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
-        <div>
-          <h2 id={slug(title)} tabIndex={-1} className="section-title">
-            {title}
-          </h2>
-          {hint && <p className="mt-1 text-sm text-muted">{hint}</p>}
-        </div>
-        {action}
-      </header>
-      <div className={flush ? "" : "p-6"}>{children}</div>
-    </section>
+    <BlockMotion>
+      <section aria-labelledby={slug(title)} className="card overflow-hidden">
+        <header className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
+          <div>
+            <h2 id={slug(title)} tabIndex={-1} className="section-title">
+              {title}
+            </h2>
+            {hint && <p className="mt-1 text-sm text-muted">{hint}</p>}
+          </div>
+          {action}
+        </header>
+        <div className={flush ? "" : "p-6"}>{children}</div>
+      </section>
+    </BlockMotion>
   );
 }
 
@@ -111,6 +115,11 @@ export function Avatar({ name }: { name: string }) {
 }
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-");
+
+/** A keep-in-touch date that has come: amber, like every "due" state. Used on Today and Contacts. */
+export function ReconnectBadge({ label }: { label: string }) {
+  return <span className="badge bg-warn-soft text-warn-ink ring-1 ring-inset ring-warn/30">{label}</span>;
+}
 
 /** When an ask is due: red when overdue, indigo when it hasn't been sent yet, amber when a follow-up is due. */
 export function DueBadge({ overdue, planned, label }: { overdue: boolean; planned: boolean; label: string }) {

@@ -7,6 +7,7 @@ import { z } from "zod";
 import { AskActions } from "@/components/ask-actions";
 import { inputClass } from "@/components/form";
 import { SubmitButton } from "@/components/submit-button";
+import { RowMotion } from "@/components/motion";
 import { RowForm } from "@/components/row-form";
 import { DueBadge, Section, Tabs } from "@/components/ui";
 import { VillageCompanyCheck } from "@/components/village";
@@ -145,27 +146,29 @@ async function ContactDetail({ params, searchParams }: PageProps<"/contacts/[id]
             {interactions?.length ? (
               <ol className="mt-6 space-y-4 border-l border-line pl-4">
                 {interactions.map((i) => (
-                  <li key={i.id} id={`entry-${i.id}`} data-row tabIndex={-1} className="relative">
-                    <span aria-hidden className="absolute -left-[1.3rem] top-1.5 h-2 w-2 rounded-full bg-accent ring-4 ring-card" />
-                    <div className="flex items-baseline justify-between gap-3">
-                      <p className="text-sm font-medium">{INTERACTION_LABEL[i.kind] ?? i.kind}</p>
-                      <div className="flex items-center gap-3">
-                        <time dateTime={i.occurred_at} className="text-sm text-muted" title={formatDay(dayOf(i.occurred_at))}>
-                          {describeAgo(dayOf(i.occurred_at), today)}
-                        </time>
-                        <RowForm action={deleteInteraction}>
-                          <input type="hidden" name="id" value={i.id} />
-                          <SubmitButton
-                            aria-label={`Delete this ${INTERACTION_LABEL[i.kind] ?? "entry"}`}
-                            className="rounded px-1 text-sm text-muted transition hover:text-danger-ink"
-                          >
-                            Delete
-                          </SubmitButton>
-                        </RowForm>
+                  <RowMotion key={i.id}>
+                    <li id={`entry-${i.id}`} data-row tabIndex={-1} className="relative">
+                      <span aria-hidden className="absolute -left-[1.3rem] top-1.5 h-2 w-2 rounded-full bg-bar-quiet ring-4 ring-card" />
+                      <div className="flex items-baseline justify-between gap-3">
+                        <p className="text-sm font-medium">{INTERACTION_LABEL[i.kind] ?? i.kind}</p>
+                        <div className="flex items-center gap-3">
+                          <time dateTime={i.occurred_at} className="text-sm text-muted" title={formatDay(dayOf(i.occurred_at))}>
+                            {describeAgo(dayOf(i.occurred_at), today)}
+                          </time>
+                          <RowForm action={deleteInteraction}>
+                            <input type="hidden" name="id" value={i.id} />
+                            <SubmitButton
+                              aria-label={`Delete this ${INTERACTION_LABEL[i.kind] ?? "entry"}`}
+                              className="rounded px-1 text-sm text-muted transition hover:text-danger-ink"
+                            >
+                              Delete
+                            </SubmitButton>
+                          </RowForm>
+                        </div>
                       </div>
-                    </div>
-                    {i.summary && <p className="mt-0.5 whitespace-pre-wrap text-sm text-ink">{i.summary}</p>}
-                  </li>
+                      {i.summary && <p className="mt-0.5 whitespace-pre-wrap text-sm text-ink">{i.summary}</p>}
+                    </li>
+                  </RowMotion>
                 ))}
               </ol>
             ) : (
@@ -181,23 +184,25 @@ async function ContactDetail({ params, searchParams }: PageProps<"/contacts/[id]
             {openAsks.length > 0 && (
               <ul className="mb-5 divide-y divide-line">
                 {openAsks.map((a) => (
-                  <li key={a.id} id={`ask-${a.id}`} data-row tabIndex={-1} className="py-4 first:pt-0">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <p className="text-sm">
-                        <span className="tag mr-1.5">{ASK_KIND_LABEL[a.kind]}</span>
-                        {a.title}
-                      </p>
-                      {a.next_action_on && (
-                        <DueBadge
-                          overdue={a.next_action_on < today}
-                          planned={a.status === "planned"}
-                          label={describeDue(a.next_action_on, today)}
-                        />
-                      )}
-                    </div>
-                    <p className="mt-1 text-sm text-muted">Next: {nextStepLabel(a)}</p>
-                    <AskActions id={a.id} status={a.status} emphasis={false} />
-                  </li>
+                  <RowMotion key={a.id}>
+                    <li id={`ask-${a.id}`} data-row tabIndex={-1} className="py-4 first:pt-0">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <p className="text-sm">
+                          <span className="tag mr-1.5">{ASK_KIND_LABEL[a.kind]}</span>
+                          {a.title}
+                        </p>
+                        {a.next_action_on && (
+                          <DueBadge
+                            overdue={a.next_action_on < today}
+                            planned={a.status === "planned"}
+                            label={describeDue(a.next_action_on, today)}
+                          />
+                        )}
+                      </div>
+                      <p className="mt-1 text-sm text-muted">Next: {nextStepLabel(a)}</p>
+                      <AskActions id={a.id} status={a.status} emphasis={false} />
+                    </li>
+                  </RowMotion>
                 ))}
               </ul>
             )}

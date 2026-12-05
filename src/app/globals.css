@@ -18,6 +18,7 @@
   --color-accent-strong: #4338ca;
   --color-accent-soft: #eef2ff;
   --color-accent-ink: #3730a3;   /* text on accent-soft */
+  --color-accent-muted: #55558a; /* secondary text on accent-soft: 6.2:1 */
 
   --color-danger: #dc2626;
   --color-danger-soft: #fef2f2;
@@ -119,13 +120,84 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+  *:not(.keep-fade), *::before, *::after { animation-duration: 0.01ms !important; }
 }
 
 @keyframes feedback-in {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
+@keyframes feedback-fade { from { opacity: 0; } }
+
+/* ── View transitions: rows leaving and returning (components/motion.tsx) ──────────────────────
+   Only transitions tagged "row-action" animate. The page itself never cross-fades: the root
+   snapshot is held still so only the rows and the cards around them move. */
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-move: cubic-bezier(0.2, 0, 0, 1); /* decelerates without snapping, so the eye can follow a row */
+  --row-exit: 120ms;
+  --row-move: 300ms;
+  --row-move-delay: 70ms; /* the finished row is mostly gone before its neighbours pass over it */
+  --row-enter: 220ms;
+}
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; }
+
+/* A finished row: fades and drifts right, out of the list. Quick, so the list feels responsive. */
+::view-transition-old(.row-exit) { animation: row-out var(--row-exit) ease-out both; }
+/* Rows below it slide up to close the gap. */
+::view-transition-group(.row-move),
+::view-transition-group(.block-resize) {
+  animation-duration: var(--row-move);
+  animation-delay: var(--row-move-delay);
+  animation-timing-function: var(--ease-move);
+  animation-fill-mode: both;
+}
+/* A row that stays but changes (its button goes from filled to outlined) settles into its new look
+   quickly, instead of passing through a washed-out blend while it moves. */
+::view-transition-old(.row-move),
+::view-transition-new(.row-move) { animation-duration: 100ms; animation-delay: 0s; }
+/* The card around them shrinks or grows without stretching: its top (header, body) comes from the
+   old snapshot, clipped as the card shortens, and its bottom edge (border, corners, shadow) from the
+   new one, so the card always has a clean edge while its rows move. */
+::view-transition-group(.block-resize) {
+  overflow: clip;
+  border-radius: 0.75rem;
+  /* The card itself, drawn under the snapshots: a growing card never shows the page through it. */
+  background: var(--color-card);
+  /* The card's shadow stays on through the move. No border here: the group can land a subpixel
+     wider than the snapshots, and a second border would show as a doubled edge. */
+  box-shadow: var(--shadow-card);
+}
+::view-transition-old(.block-resize),
+::view-transition-new(.block-resize) { animation: none; mix-blend-mode: normal; width: 100%; height: 100%; object-fit: none; }
+/* Old card at its own height, minus its rounded bottom edge and shadow (the mask also clips ink overflow). */
+::view-transition-old(.block-resize) {
+  height: auto;
+  object-fit: fill;
+  mask-image: linear-gradient(#000 calc(100% - 0.875rem), transparent calc(100% - 0.875rem));
+  mask-clip: border-box;
+}
+::view-transition-new(.block-resize) { object-position: bottom; mask-image: linear-gradient(to top, #000 1.5rem, transparent 1.5rem); }
+/* A row put back by Undo: waits until its neighbours have opened the gap, then settles in. */
+::view-transition-new(.row-enter) { animation: row-in var(--row-enter) var(--ease-out-expo) 200ms both; }
+
+@keyframes row-out { 70% { opacity: 0; } to { opacity: 0; transform: translateX(12px); } }
+@keyframes row-in { from { opacity: 0; transform: translateY(-4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  /* No sliding: rows simply fade, and the list closes up at once. */
+  ::view-transition-group(*) { animation-duration: 0s !important; }
+  /* The list snaps at --row-move-delay: the leaving row is gone by then, the returning row starts after. */
+  ::view-transition-old(.row-exit) { animation: row-fade-out var(--row-move-delay) ease-out both !important; }
+  ::view-transition-new(.row-enter) { animation: feedback-fade 150ms ease-out var(--row-move-delay) both !important; }
+}
+@keyframes row-fade-out { to { opacity: 0; } }
+
+/* Snooze menu and other small <details> menus: a short drop on open. */
+.menu-pop { transition: opacity 120ms ease-out, transform 120ms var(--ease-out-expo); }
+@starting-style { details[open] > .menu-pop { opacity: 0; transform: translateY(-4px); } }
 
 /* List rows and section headings take focus after a row action moves them (see components/row-form.tsx). */
 [data-row]:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }

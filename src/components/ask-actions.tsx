@@ -48,7 +48,7 @@ function SnoozeMenu() {
         Snooze
         <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
       </summary>
-      <div className="absolute left-0 z-20 mt-1 flex w-44 flex-col rounded-lg border border-line bg-card p-1 shadow-[var(--shadow-card)]">
+      <div className="menu-pop absolute left-0 z-20 mt-1 flex w-44 flex-col rounded-lg border border-line bg-card p-1 shadow-[var(--shadow-card)]">
         {[
           { days: "1", label: "Until tomorrow" },
           { days: "3", label: "For 3 days" },

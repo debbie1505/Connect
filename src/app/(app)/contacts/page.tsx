@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { Plus, Search, Upload } from "lucide-react";
 import { AutoSubmitSelect } from "@/components/auto-submit-select";
 import { inputClass } from "@/components/form";
-import { Avatar, PageHeader, Tabs } from "@/components/ui";
+import { Avatar, PageHeader, ReconnectBadge, Tabs } from "@/components/ui";
 import { describeAgo, describeDue, type Day } from "@/lib/dates";
 import { sanitizeSearch } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
@@ -218,9 +218,7 @@ async function ContactList({ searchParams }: Pick<PageProps<"/contacts">, "searc
                     </span>
                   )}
                   {reconnectDue && (
-                    <span className="badge bg-warn-soft text-warn-ink ring-1 ring-inset ring-warn/30">
-                      Reconnect {describeDue(c.next_touch_on!, today).toLowerCase()}
-                    </span>
+                    <ReconnectBadge label={`Reconnect ${describeDue(c.next_touch_on!, today).toLowerCase()}`} />
                   )}
                   <span className="tabular text-muted sm:w-40 sm:text-right">{touch}</span>
                 </div>

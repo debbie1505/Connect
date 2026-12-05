@@ -3,15 +3,19 @@ import { cache } from "react";
 import { primaryBtn, smallBtn } from "@/components/ask-actions";
 import { SubmitButton } from "@/components/submit-button";
 import { Avatar, Empty } from "@/components/ui";
+import { RowMotion } from "@/components/motion";
 import { RowForm } from "@/components/row-form";
 import { ProblemNote, VillageCompanyCheck } from "@/components/village";
-import { describeAgo } from "@/lib/dates";
+import { addDays, describeAgo } from "@/lib/dates";
 import { companyKey, warmPathsByCompany, warmPathsFor, type PathContact, type TargetStatus } from "@/lib/grow";
 import { createClient } from "@/lib/supabase/server";
 import { userNow } from "@/lib/user-day";
 import { normalizeDomain, type SavedPaths, type VillagePath } from "@/lib/village-data";
 import { withVillagePaths } from "./village-paths";
 import { askForIntro, updateTarget } from "./actions";
+
+/** A connection request with no answer after this many days is due for a follow-up (or a move on). */
+const STALE_REQUEST_DAYS = 14;
 
 export type TargetRow = {
   id: string;
@@ -149,36 +153,44 @@ export function TargetList({
 }) {
   return (
     <ul className="divide-y divide-line">
-      {targets.map((t) => {
+      {targets.map((t, i) => {
+        // One filled button per list, on the top row: the accent marks "do this next", not every row.
+        const emphasis = i === 0;
         const known = compact ? [] : warmPathsFor(t, paths);
         const village = compact ? [] : (t.village_paths?.paths ?? []).filter((p) => p.degree > 1);
         const warm = known.length + village.length > 0;
         return (
-          <li key={t.id} id={`target-${t.id}`} data-row tabIndex={-1} className={`flex gap-4 px-6 ${compact ? "py-4" : "py-5"}`}>
-            <Avatar name={t.full_name} />
-            <div className="min-w-0 flex-1">
-              <p className="font-medium">
-                {t.linkedin_url ? (
-                  <a href={t.linkedin_url} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                    {t.full_name}
-                    <span className="sr-only"> (LinkedIn profile, opens in a new tab)</span>
-                  </a>
-                ) : (
-                  t.full_name
+          <RowMotion key={t.id}>
+            <li id={`target-${t.id}`} data-row tabIndex={-1} className={`flex gap-4 px-6 ${compact ? "py-4" : "py-5"}`}>
+              <Avatar name={t.full_name} />
+              <div className="min-w-0 flex-1">
+                <p className="font-medium">
+                  {t.linkedin_url ? (
+                    <a href={t.linkedin_url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                      {t.full_name}
+                      <span className="sr-only"> (LinkedIn profile, opens in a new tab)</span>
+                    </a>
+                  ) : (
+                    t.full_name
+                  )}
+                </p>
+                {(t.role || t.company) && <p className="text-sm text-muted">{[t.role, t.company].filter(Boolean).join(" at ")}</p>}
+                {t.why && !compact && <p className="mt-1.5 text-[0.9375rem]">{t.why}</p>}
+                {t.status === "requested" && t.requested_on && today && (
+                  // After two weeks with no answer it's time to act (follow up, or move on): amber, like any due state.
+                  <p className={`mt-1.5 text-sm ${t.requested_on <= addDays(today, -STALE_REQUEST_DAYS) ? "font-medium text-warn-ink" : "text-muted"}`}>
+                    Request sent {describeAgo(t.requested_on, today)}
+                    {t.requested_on <= addDays(today, -STALE_REQUEST_DAYS) && " · no reply yet"}
+                  </p>
                 )}
-              </p>
-              {(t.role || t.company) && <p className="text-sm text-muted">{[t.role, t.company].filter(Boolean).join(" at ")}</p>}
-              {t.why && !compact && <p className="mt-1.5 text-[0.9375rem]">{t.why}</p>}
-              {t.status === "requested" && t.requested_on && today && (
-                <p className="mt-1.5 text-sm text-muted">Request sent {describeAgo(t.requested_on, today)}</p>
-              )}
-              {t.village_paths?.paths.some((p) => p.degree === 1) && !compact && (
-                <p className="mt-1.5 text-sm text-muted">Village says you&apos;re already connected to them.</p>
-              )}
-              {warm && <Introducers target={t} known={known} village={village} total={t.village_paths?.count ?? 0} />}
-              <TargetActions id={t.id} status={t.status} compact={compact} warm={warm} />
-            </div>
-          </li>
+                {t.village_paths?.paths.some((p) => p.degree === 1) && !compact && (
+                  <p className="mt-1.5 text-sm text-muted">Village says you&apos;re already connected to them.</p>
+                )}
+                {warm && <Introducers target={t} known={known} village={village} total={t.village_paths?.count ?? 0} emphasis={emphasis} />}
+                <TargetActions id={t.id} status={t.status} compact={compact} warm={warm} emphasis={emphasis} />
+              </div>
+            </li>
+          </RowMotion>
         );
       })}
     </ul>
@@ -203,16 +215,20 @@ function Introducers({
   known,
   village,
   total,
+  emphasis,
 }: {
   target: TargetRow;
   known: PathContact[];
   village: VillagePath[];
   total: number;
+  emphasis: boolean;
 }) {
   const shownKnown = known.slice(0, 3);
   return (
-    <div className="mt-4 rounded-lg bg-subtle/70 px-4 py-3">
-      <p className="text-sm font-medium">Who can introduce you</p>
+    // The warm intro is the main action on this row, so the panel carries the accent (indigo wash,
+    // indigo-tinted secondary text) while the rest of the row stays neutral.
+    <div className="mt-4 rounded-lg bg-accent-soft px-4 py-3 ring-1 ring-inset ring-accent/15">
+      <p className="text-sm font-medium text-accent-ink">Who can introduce you</p>
       <ul className="mt-2 space-y-2.5">
         {shownKnown.map((p, i) => (
           <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
@@ -220,12 +236,12 @@ function Introducers({
               <Link href={`/contacts/${p.id}`} className="font-medium hover:underline">
                 {p.full_name}
               </Link>
-              <span className="block text-sm text-muted">
+              <span className="block text-sm text-accent-muted">
                 Your contact{p.role ? ` · ${p.role}` : ""}
                 {target.company ? ` at ${target.company}` : ""}
               </span>
             </div>
-            <IntroButton target={target.id} field="contact" value={p.id} name={p.full_name} primary={i === 0} />
+            <IntroButton target={target.id} field="contact" value={p.id} name={p.full_name} primary={emphasis && i === 0} />
           </li>
         ))}
         {village.map((p, i) => (
@@ -239,7 +255,7 @@ function Introducers({
               ) : (
                 <span className="font-medium">{p.name}</span>
               )}
-              <span className="block text-sm text-muted">
+              <span className="block text-sm text-accent-muted">
                 Through Village{p.strength ? ` · ${STRENGTH[p.strength] ?? p.strength} connection` : ""}
                 {p.via ? ` · via ${p.via}` : ""}
                 {p.reason ? ` · ${p.reason}` : ""}
@@ -250,13 +266,13 @@ function Introducers({
               field="path"
               value={String(target.village_paths!.paths.indexOf(p))}
               name={p.name}
-              primary={!shownKnown.length && i === 0}
+              primary={emphasis && !shownKnown.length && i === 0}
             />
           </li>
         ))}
       </ul>
       {(known.length > shownKnown.length || total > village.length) && (
-        <p className="mt-3 text-sm text-muted">
+        <p className="mt-3 text-sm text-accent-muted">
           {known.length > shownKnown.length && target.company && (
             <>
               <Link href={`/grow/find?company=${encodeURIComponent(target.company)}`} className="link">
@@ -298,9 +314,22 @@ function IntroButton({
   );
 }
 
-function TargetActions({ id, status, compact, warm }: { id: string; status: TargetStatus; compact: boolean; warm: boolean }) {
+function TargetActions({
+  id,
+  status,
+  compact,
+  warm,
+  emphasis,
+}: {
+  id: string;
+  status: TargetStatus;
+  compact: boolean;
+  warm: boolean;
+  emphasis: boolean;
+}) {
   // With someone who can introduce you, the intro is the main action; a cold request is the fallback.
-  const sendClass = warm ? smallBtn : primaryBtn;
+  const main = emphasis && !warm ? primaryBtn : smallBtn;
+  const sendClass = main;
   return (
     <RowForm action={updateTarget} className="mt-4 flex flex-wrap gap-2">
       <input type="hidden" name="id" value={id} />
@@ -310,7 +339,7 @@ function TargetActions({ id, status, compact, warm }: { id: string; status: Targ
         </SubmitButton>
       )}
       {!compact && (status === "queued" || status === "requested") && (
-        <SubmitButton name="op" value="connected" pendingLabel="Saving…" className={status === "requested" && !warm ? primaryBtn : smallBtn}>
+        <SubmitButton name="op" value="connected" pendingLabel="Saving…" className={status === "requested" ? main : smallBtn}>
           They accepted
         </SubmitButton>
       )}
