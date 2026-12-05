@@ -257,9 +257,9 @@ A neutral zinc palette with one indigo voice and a small semantic set that only 
 
 ## Layout
 
-The app shell is a fixed 256px left sidebar on desktop (lg and up): the wordmark, the main tabs (Today, Contacts, Grow, Activity), and Settings and Sign out pinned to the bottom. On phones it becomes one top bar of text tabs with a Settings icon. Content is a single centred column capped at 56rem, with 20px side padding on phones, 40px from sm, and 48-64px of space above the page heading.
+The app shell is a fixed 256px left sidebar on desktop (lg and up): the wordmark, the main tabs (Today, Contacts, Grow, Activity), and Settings and Sign out pinned to the bottom. On phones it becomes one top bar of text tabs with a Settings icon. The wordmark sits on the page grid: on phones and tablets the logo tile's left edge lines up with the page heading (20px, then 40px from sm); in the sidebar it gets a row as tall as a nav link, with the name starting where the link labels start and the tile centred on the icon column. Content is a single centred column capped at 56rem, with 20px side padding on phones, 40px from sm, and 48-64px of space above the page heading.
 
-**The One Job Rule.** Each page does one thing. Today holds three cards in deadline order (due today, reconnect, today's outreach); recent activity is its own Activity tab; Quick add, Add someone and "Who do I know at…" are their own pages behind buttons in the page header; settings (daily goal, Village) live in Settings. When a page needs several views, they become underline tabs under the page header (`Tabs` in components/ui.tsx: Grow's To reach / Request sent / Connected, a contact's Timeline / Asks / About, the contact filters). Tabs are links, so every view has its own URL. Cards stack with 40px gaps on Today and 32px elsewhere.
+**The One Job Rule.** Each page does one thing. Today holds three cards in deadline order (due today, reconnect, today's outreach), with "Where to start" above them when AI is set up: a one-line offer until the user asks, then Claude's three picks for the day; recent activity is its own Activity tab; Quick add, Add someone and "Who do I know at…" are their own pages behind buttons in the page header; settings (daily goal, Village) live in Settings. When a page needs several views, they become underline tabs under the page header (`Tabs` in components/ui.tsx: Grow's To reach / Request sent / Connected, a contact's Timeline / Asks / About, the contact filters). Tabs are links, so every view has its own URL. Cards stack with 40px gaps on Today and 32px elsewhere.
 
 Inside cards, a header band (20px vertical, 24px horizontal) is separated from the body by a hairline. Lists run edge to edge with 20px by 24px rows divided by hairlines; non-list bodies get 24px padding. Form pages (Quick add, Add someone) centre one card capped at 36rem with 24-32px padding. Auth pages centre one card (max 26rem, 24px padding rising to 32px) under the wordmark. The landing page uses the same 72rem container with generous vertical rhythm (64-96px hero, 80px feature section) and a three-column feature grid at lg.
 
@@ -333,12 +333,15 @@ Standard, compact and quiet; the primary is the only filled colour in a row of a
 - **Active:** white fill, hairline ring and Card shadow, ink text, indigo icon; marked `aria-current="page"`.
 - **Phone:** the same items in a horizontal top bar; sign out keeps its icon and hides its label below sm.
 
+### AI features
+Drafts, the brief before a call, and "Where to start" share one pattern (components/ai.tsx). Nothing goes to Claude until the user presses a button. Under every AI button: "N of 20 AI uses left today" and a "What's sent to Claude?" disclosure that lists the exact fields. Drafts land in an editable textarea with Copy; Connect never sends a message for the user. A connection note shows a live "n / 300" count that turns Red Ink past LinkedIn's limit. No sparkle icons or gradient "AI" styling: AI buttons are ordinary outlined buttons (the draft panel's Write draft is filled, because the user opened the panel to do exactly that). Today and Grow rows link into drafts with a text link ("Draft it", "Draft a check-in") or a ghost button, so rows don't gain another button.
+
 ### Due List Row
 The core row of Today: a 36px indigo-wash avatar with initials; name (medium, linked) with company in muted; a status badge at the right (under the name on phones); a kind tag and the ask title; a muted "Next:" line with plain timing ("Asked 7 days ago · follow up after 5 days"); then a row of buttons led by one primary.
 
 ### Outreach Progress
 - **Outreach progress:** an 8px round track filled indigo, green once the goal is met, with a 500ms ease-out width transition; exposed as `role="progressbar"`.
-- **7-day bars:** seven 40px-tall columns; days at goal solid indigo, days under goal Quiet Bar (3:1 non-text contrast); weekday initials below, today's set in semibold ink; each day has a screen-reader label.
+- **7-day bars:** seven 40px-tall columns; days at goal solid Green Ink, days under goal Quiet Bar (3:1 non-text contrast); weekday initials below, today's set in semibold ink; each day has a screen-reader label.
 
 ## Do's and Don'ts
 

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Section, SkeletonRows } from "@/components/ui";
+import { WhereToStart } from "./where-to-start";
 import { AllDone, DueAsks, GettingStarted, Greeting, Outreach, OutreachSummary, Reconnect } from "./sections";
 
 export const metadata: Metadata = { title: "Today · Connect" };
@@ -37,6 +38,9 @@ export default function TodayPage() {
       </Suspense>
       <Suspense fallback={null}>
         <AllDone />
+      </Suspense>
+      <Suspense fallback={null}>
+        <WhereToStart />
       </Suspense>
 
       <Section title="Due today" hint="Asks to send and follow-ups that are due." flush>

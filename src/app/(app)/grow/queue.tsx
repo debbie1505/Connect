@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { cache } from "react";
 import { primaryBtn, smallBtn } from "@/components/ask-actions";
+import { DraftMessage } from "@/components/ai";
 import { SubmitButton } from "@/components/submit-button";
 import { Avatar, Empty } from "@/components/ui";
 import { RowMotion } from "@/components/motion";
 import { RowForm } from "@/components/row-form";
 import { ProblemNote, VillageCompanyCheck } from "@/components/village";
+import { aiConfigured } from "@/lib/ai/claude";
+import { aiUsesLeft } from "@/lib/ai/data";
 import { addDays, describeAgo } from "@/lib/dates";
 import { companyKey, warmPathsByCompany, warmPathsFor, type PathContact, type TargetStatus } from "@/lib/grow";
 import { createClient } from "@/lib/supabase/server";
@@ -77,7 +80,7 @@ export async function QueuedTargets() {
       </Empty>
     );
   }
-  const { targets, problem } = await withVillagePaths(queued);
+  const [{ targets, problem }, ai] = await Promise.all([withVillagePaths(queued), loadAi()]);
   return (
     <>
       {problem && (
@@ -85,7 +88,7 @@ export async function QueuedTargets() {
           <ProblemNote problem={problem} />
         </div>
       )}
-      <TargetList targets={targets} paths={paths} />
+      <TargetList targets={targets} paths={paths} ai={ai} />
     </>
   );
 }
@@ -139,15 +142,25 @@ export async function ConnectedTargets() {
   );
 }
 
+/** AI drafting, when the server has it: how many uses the user has left today. */
+async function loadAi(): Promise<{ usesLeft: number } | null> {
+  if (!aiConfigured()) return null;
+  const [supabase, { today }] = await Promise.all([createClient(), userNow()]);
+  return { usesLeft: await aiUsesLeft(supabase, today) };
+}
+
 export function TargetList({
   targets,
   paths,
   today,
   compact = false,
+  ai = null,
 }: {
   targets: TargetRow[];
   paths: Map<string, PathContact[]>;
   today?: string;
+  /** AI drafting for connection notes (queued rows only). */
+  ai?: { usesLeft: number } | null;
   /** Today's outreach card: fewer details, only the main action. */
   compact?: boolean;
 }) {
@@ -188,6 +201,19 @@ export function TargetList({
                 )}
                 {warm && <Introducers target={t} known={known} village={village} total={t.village_paths?.count ?? 0} emphasis={emphasis} />}
                 <TargetActions id={t.id} status={t.status} compact={compact} warm={warm} emphasis={emphasis} />
+                {ai && t.status === "queued" && !compact && (
+                  <div className="mt-2">
+                    <DraftMessage
+                      subject="target"
+                      id={t.id}
+                      options={[{ value: "note", label: "Connection note" }]}
+                      usesLeft={ai.usesLeft}
+                      label="Draft a connection note"
+                      ghost
+                      sends="Their name, role and company, your reason for meeting them and your About you (Settings), to Claude, Anthropic's AI. Only when you press Write draft."
+                    />
+                  </div>
+                )}
               </div>
             </li>
           </RowMotion>

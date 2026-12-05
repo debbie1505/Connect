@@ -3,6 +3,7 @@ import { loadTargets, TargetList, type TargetRow } from "../grow/queue";
 import Link from "next/link";
 import { AskActions, primaryBtn, smallBtn } from "@/components/ask-actions";
 import { SubmitButton } from "@/components/submit-button";
+import { aiConfigured } from "@/lib/ai/claude";
 import { ASK_KIND_LABEL, waitStatus, nextStepLabel, type AskKind, type AskStatus } from "@/lib/asks";
 import { addDays, describeAgo, describeDue, formatDay, greeting, streak } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
@@ -88,10 +89,21 @@ export async function DueAsks() {
     .returns<AskRow[]>();
 
   const due = (data ?? []).filter((a) => a.next_action_on <= today);
-  return <DueList due={due} upcoming={(data ?? []).length - due.length} today={today} />;
+  return <DueList due={due} upcoming={(data ?? []).length - due.length} today={today} drafts={aiConfigured()} />;
 }
 
-export function DueList({ due, upcoming, today }: { due: AskRow[]; upcoming: number; today: string }) {
+export function DueList({
+  due,
+  upcoming,
+  today,
+  drafts = false,
+}: {
+  due: AskRow[];
+  upcoming: number;
+  today: string;
+  /** Link each row to an AI draft of the message (when AI is set up). */
+  drafts?: boolean;
+}) {
   if (!due.length) {
     return (
       <Empty>
@@ -147,6 +159,14 @@ export function DueList({ due, upcoming, today }: { due: AskRow[]; upcoming: num
                   </p>
                   <p className="mt-1.5 text-sm text-muted">
                     Next: {nextStepLabel(ask)}
+                    {drafts && ask.contact && (
+                      <>
+                        {" · "}
+                        <Link href={`/contacts/${ask.contact.id}?draft=ask:${ask.id}`} className="link">
+                          Draft it<span className="sr-only"> for {name}</span>
+                        </Link>
+                      </>
+                    )}
                     {split.mark > 0 && <span className="block sm:inline"><span className="hidden sm:inline"> · </span>{waitText(ask, split.waited, split.mark)}</span>}
                   </p>
                   <AskActions id={ask.id} status={ask.status} emphasis={i === 0} />
@@ -195,7 +215,7 @@ export async function Reconnect() {
       .returns<ReconnectRow[]>(),
     supabase.from("asks").select("id", { count: "exact", head: true }).is("closed_at", null).lte("next_action_on", today),
   ]);
-  return <ReconnectList rows={data ?? []} today={today} timeZone={timeZone} emphasisTaken={(dueCount ?? 0) > 0} />;
+  return <ReconnectList rows={data ?? []} today={today} timeZone={timeZone} emphasisTaken={(dueCount ?? 0) > 0} drafts={aiConfigured()} />;
 }
 
 // ─── Done for today ───────────────────────────────────────────────────────────
@@ -238,12 +258,15 @@ export function ReconnectList({
   today,
   timeZone,
   emphasisTaken = false,
+  drafts = false,
 }: {
   rows: ReconnectRow[];
   today: string;
   timeZone: string;
   /** True when Due today already has the screen's one filled button. */
   emphasisTaken?: boolean;
+  /** Link each row to an AI draft of a check-in (when AI is set up). */
+  drafts?: boolean;
 }) {
   if (!data.length) {
     return (
@@ -272,6 +295,14 @@ export function ReconnectList({
               <p className="text-sm text-muted">{[c.role, c.company].filter(Boolean).join(" at ") || "No role yet"}</p>
               <p className="mt-1 text-sm text-ink">
                 {c.last_touch_at ? `Last in touch ${describeAgo(dayOf(c.last_touch_at), today)}` : "No conversation logged yet"}
+                {drafts && (
+                  <>
+                    {" · "}
+                    <Link href={`/contacts/${c.id}?draft=check_in`} className="link">
+                      Draft a check-in<span className="sr-only"> for {c.full_name}</span>
+                    </Link>
+                  </>
+                )}
               </p>
               <RowForm action={touchContact} className="mt-4 flex flex-wrap gap-2">
                 <input type="hidden" name="id" value={c.id} />

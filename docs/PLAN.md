@@ -60,7 +60,7 @@ The product is goal-agnostic. At onboarding you pick goals (job search, finding 
 | DB + auth | **Supabase (Postgres)** | Relational data (people ↔ companies ↔ asks ↔ interactions) fits SQL; built-in auth; **row-level security** makes per-user isolation a database guarantee, not app logic. |
 | Validation | Zod | One schema checks form input, server actions and AI output. |
 | UI | Tailwind + shadcn/ui | Fast, accessible components (your WCAG work at Vanguard is a talking point). |
-| AI | Anthropic Claude API | Drafting and ranking; model picked per task in M4. |
+| AI | Anthropic Claude API | Drafting and ranking with Claude Haiku 5.5 (`claude-haiku-5-5`): short messages don't need a bigger model, and it costs about $0.0004 a draft. |
 | Email / cron | Resend + Vercel Cron | Daily digest ("3 follow-ups due today"). |
 | Hosting | Vercel | Preview deploy per PR. |
 | Tests | Vitest (logic) + Playwright (flows) | Stage logic and strength scoring are pure functions, so they're easy to unit test. |
@@ -95,7 +95,7 @@ Each milestone ends with something deployed, a walkthrough of the design choices
 | **M1** ✅ done | Contacts CRM: schema + RLS, contact list/search, contact page with timeline, log interaction, LinkedIn CSV import | Import your 306 connections |
 | **M2** | Asks pipeline: companies, jobs, asks board (drag between stages), auto follow-ups, **Today** view, **import your `crm/main` data from the artifact** | Retire the artifact and use Connect daily |
 | **M3** 🚧 part 1 done: target queue + warm paths (by company), Grow page, "People to reach" on Today; daily goals + streak shipped with Today. Left: daily-hour blocks, relationship strength, alumni paths | Growth engine: daily goals and streak, target queue, daily-hour blocks, relationship strength, warm paths | Your daily hour runs in the app |
-| **M4** | AI assist: message drafts, next best actions, contact summaries; per-user rate limits and cost caps | One-click drafts |
+| **M4** 🚧 built (PR pending): drafts (check-in, ask, follow-up, thank-you, 300-char connection note), brief before a call, "Where to start" picks on Today; "About you" filled in from the user's LinkedIn link (Village lookup + Claude); Claude Haiku 5.5; 20 AI uses per user per day | AI assist: message drafts, next best actions, contact summaries; per-user rate limits and cost caps | One-click drafts |
 | **M5** | Launch: onboarding with goals, data export/delete, privacy page, analytics, beta with 20 to 50 users (students and professionals) | Real users |
 | Later | Gmail/Calendar sync, Chrome extension, career-fair mode (scan a QR code to log a contact), PWA, shared networks for clubs | |
 
@@ -111,3 +111,4 @@ Each milestone ends with something deployed, a walkthrough of the design choices
 - ✅ Supabase project: `gjqinjagmfuppufydbdd`.
 - ⏳ Vercel: link the repo (M0).
 - ⏳ Anthropic API key with a spending limit (M4).
+- ❌ Juicebox (2026-12-05): no public API (only a per-user MCP server for recruiting work), and its terms bar use "for the benefit of a third party" and "resale or further distribution". Village covers profile lookup and warm paths.
