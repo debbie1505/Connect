@@ -2,11 +2,11 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Paths anyone can see. Everything else requires a signed-in user.
-const PUBLIC_PATHS = ["/", "/login", "/signup", "/forgot-password"];
+const PUBLIC_PATHS = ["/", "/login", "/signup", "/forgot-password", "/goodbye"];
 // Signed-in users who open these get sent to the app instead.
 const SIGNED_OUT_ONLY = ["/login", "/signup", "/forgot-password"];
-// /api/digest: the hourly digest job. Vercel's scheduler calls it with no session.
-const PUBLIC_PREFIXES = ["/auth/", "/api/digest"];
+// /api/digest: the hourly digest job (Vercel's scheduler). /api/inbound: Resend's webhook. Neither has a session.
+const PUBLIC_PREFIXES = ["/auth/", "/api/digest", "/api/inbound"];
 
 function isPublic(pathname: string) {
   return PUBLIC_PATHS.includes(pathname) || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));

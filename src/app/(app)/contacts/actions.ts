@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { detectJobChanges, type Known } from "@/lib/job-changes";
 import { done, failed, type ActionResult } from "@/lib/action-result";
 import { ASK_KINDS, fitDeadline } from "@/lib/asks";
 import { parseLinkedInConnections } from "@/lib/linkedin";
@@ -136,7 +137,7 @@ export async function addAsk(_prev: FormState, formData: FormData): Promise<Form
 export type ImportState =
   | { status: "idle" }
   | { status: "error"; message: string }
-  | { status: "success"; added: number; alreadyHad: number; skipped: number };
+  | { status: "success"; added: number; alreadyHad: number; skipped: number; changed: number };
 
 const MAX_FILE_BYTES = 4 * 1024 * 1024; // ~30,000 connections; LinkedIn caps networks at 30,000
 const BATCH = 500;
@@ -160,6 +161,21 @@ export async function importLinkedIn(_prev: ImportState, formData: FormData): Pr
   const withUrl = rows.filter((r) => r.linkedin_url);
   const withoutUrl = rows.filter((r) => !r.linkedin_url);
 
+  // Who changed jobs since the last import (people we already have, matched by LinkedIn URL).
+  const known: Known[] = [];
+  for (let from = 0; withUrl.length; from += 1000) {
+    const { data } = await supabase
+      .from("contacts")
+      .select("id, linkedin_url, company, role")
+      .not("linkedin_url", "is", null)
+      .order("id")
+      .range(from, from + 999)
+      .returns<Known[]>();
+    known.push(...(data ?? []));
+    if (!data || data.length < 1000) break;
+  }
+  const changes = detectJobChanges(known, withUrl);
+
   let added = 0;
   for (let i = 0; i < withUrl.length; i += BATCH) {
     // ON CONFLICT DO NOTHING on (user_id, linkedin_url): people you already have are left untouched,
@@ -178,7 +194,16 @@ export async function importLinkedIn(_prev: ImportState, formData: FormData): Pr
     if (!error) added += data?.length ?? 0;
   }
 
-  return { status: "success", added, alreadyHad: withUrl.length + withoutUrl.length - added, skipped: parsed.skipped };
+  // Keep their details current, and put the news on Today.
+  let changed = 0;
+  for (const c of changes) {
+    const { error } = await supabase.from("contacts").update({ company: c.new_company, role: c.new_role }).eq("id", c.contact_id);
+    if (!error) changed++;
+  }
+  if (changes.length) await supabase.from("job_changes").insert(changes);
+  if (changed) refresh();
+
+  return { status: "success", added, alreadyHad: withUrl.length + withoutUrl.length - added, skipped: parsed.skipped, changed };
 }
 
 // ─── Edit or delete an ask ────────────────────────────────────────────────────

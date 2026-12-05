@@ -9,6 +9,12 @@ export type Undo =
   /** Put back a timeline entry that was deleted. */
   | { kind: "restore_interaction"; contact_id: string; entry_kind: string; summary: string | null; occurred_at: string }
   /** Put a contact back in "Sort your network", as it was. */
+  /** Bring a dismissed email back to "Emails to sort". */
+  | { kind: "inbound_restore"; id: string }
+  /** Bring a dismissed job change back to "New jobs". */
+  | { kind: "job_change_restore"; id: string }
+  /** Take back an ask that was just added. */
+  | { kind: "remove_ask"; id: string }
   | { kind: "contact_sort"; id: string; cadence_days: number | null; next_touch_on: string | null }
   /** Put a contact's next keep-in-touch date back. */
   | { kind: "contact_touch"; id: string; next_touch_on: string | null }

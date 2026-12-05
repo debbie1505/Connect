@@ -47,6 +47,9 @@ const undoSchema = z.discriminatedUnion("kind", [
       created_at: z.iso.datetime({ offset: true }),
     }),
   }),
+  z.object({ kind: z.literal("inbound_restore"), id: z.uuid() }),
+  z.object({ kind: z.literal("job_change_restore"), id: z.uuid() }),
+  z.object({ kind: z.literal("remove_ask"), id: z.uuid() }),
   z.object({ kind: z.literal("contact_sort"), id: z.uuid(), cadence_days: z.number().int().min(1).max(365).nullable(), next_touch_on: day.nullable() }),
   z.object({ kind: z.literal("contact_touch"), id: z.uuid(), next_touch_on: day.nullable() }),
   z.object({
@@ -82,6 +85,15 @@ export async function undoAction(input: unknown): Promise<ActionResult> {
       break;
     case "restore_ask":
       ({ error } = await supabase.from("asks").insert(u.ask));
+      break;
+    case "remove_ask":
+      ({ error } = await supabase.from("asks").delete().eq("id", u.id));
+      break;
+    case "job_change_restore":
+      ({ error } = await supabase.from("job_changes").update({ status: "new" }).eq("id", u.id).eq("status", "dismissed"));
+      break;
+    case "inbound_restore":
+      ({ error } = await supabase.from("inbound_emails").update({ status: "unmatched" }).eq("id", u.id).eq("status", "dismissed"));
       break;
     case "contact_sort":
       // Cadence first (its trigger reschedules), then the exact date it had.

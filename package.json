@@ -11,7 +11,8 @@
     "test": "vitest run",
     "db:push:dev": "supabase db push --remote=qxyxgdbkjjnedwjgymsr",
     "db:push:prod": "supabase db push --remote=gjqinjagmfuppufydbdd",
-    "db:status": "supabase migration list --remote=qxyxgdbkjjnedwjgymsr && supabase migration list --remote=gjqinjagmfuppufydbdd"
+    "db:status": "supabase migration list --remote=qxyxgdbkjjnedwjgymsr && supabase migration list --remote=gjqinjagmfuppufydbdd",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
@@ -28,6 +29,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.4",
     "@types/react": "^19",

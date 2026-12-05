@@ -14,6 +14,7 @@ import { DueBadge, Section, Tabs } from "@/components/ui";
 import { VillageCompanyCheck } from "@/components/village";
 import { ASK_KIND_LABEL, nextStepLabel, type AskKind, type AskStatus } from "@/lib/asks";
 import { aiConfigured } from "@/lib/ai/claude";
+import { jobLine } from "@/lib/job-changes";
 import { aiUsesLeft } from "@/lib/ai/data";
 import { describeAgo, describeDue, formatDay, type Day } from "@/lib/dates";
 import { cadenceLabel, INTERACTION_LABEL, type InteractionKind } from "@/lib/labels";
@@ -57,6 +58,7 @@ type Ask = {
   next_action_on: string | null;
   deadline: string | null;
   closed_at: string | null;
+  job_url: string | null;
 };
 
 export default function ContactPage({ params, searchParams }: PageProps<"/contacts/[id]">) {
@@ -89,7 +91,7 @@ async function ContactDetail({ params, searchParams }: PageProps<"/contacts/[id]
       .returns<Interaction[]>(),
     supabase
       .from("asks")
-      .select("id, kind, title, status, follow_ups, next_action_on, deadline, closed_at")
+      .select("id, kind, title, status, follow_ups, next_action_on, deadline, job_url, closed_at")
       .eq("contact_id", id)
       .order("created_at", { ascending: false })
       .returns<Ask[]>(),
@@ -103,7 +105,15 @@ async function ContactDetail({ params, searchParams }: PageProps<"/contacts/[id]
 
   // AI: only when the server has a key. Drafts for a check-in, each open ask, and thanks for a yes.
   const ai = aiConfigured() ? { usesLeft: await aiUsesLeft(supabase, today) } : null;
+  const { data: newJobs } = await supabase
+    .from("job_changes")
+    .select("id, new_company, new_role")
+    .eq("contact_id", id)
+    .eq("status", "new")
+    .order("created_at", { ascending: false })
+    .limit(1);
   const draftOptions: DraftOption[] = [
+    ...(newJobs ?? []).map((j) => ({ value: `congrats:${j.id}`, label: `Congratulate: ${jobLine(j.new_role, j.new_company) || "new job"}` })),
     ...openAsks.map((a) => ({
       value: `ask:${a.id}`,
       label: `${a.status === "planned" ? "Send the ask" : a.follow_ups >= 2 ? "Close the loop" : "Follow up"}: ${a.title}`,
@@ -235,6 +245,13 @@ async function ContactDetail({ params, searchParams }: PageProps<"/contacts/[id]
                       {a.deadline && (
                         <p className="mt-1">
                           <Deadline deadline={a.deadline} today={today} />
+                        </p>
+                      )}
+                      {a.job_url && (
+                        <p className="mt-1 text-sm">
+                          <a href={a.job_url} target="_blank" rel="noopener noreferrer" className="font-medium text-accent-ink underline underline-offset-2">
+                            Job posting<span className="sr-only"> (opens in a new tab)</span>
+                          </a>
                         </p>
                       )}
                       <AskActions id={a.id} status={a.status} emphasis={false} />

@@ -27,7 +27,13 @@ export type TargetContext = { full_name: string; role: string | null; company: s
 export type AskContext = { kind: AskKind; title: string; status: AskStatus; follow_ups: number };
 
 /** What a draft is for. Encoded in the form as "check_in", "ask:<id>", "thanks:<id>" or "note". */
-export type Purpose = { kind: "check_in" } | { kind: "ask"; ask: AskContext } | { kind: "thanks"; ask: AskContext } | { kind: "note" };
+export type JobChangeContext = { old_company: string | null; old_role: string | null; new_company: string | null; new_role: string | null };
+export type Purpose =
+  | { kind: "check_in" }
+  | { kind: "ask"; ask: AskContext }
+  | { kind: "thanks"; ask: AskContext }
+  | { kind: "note" }
+  | { kind: "congrats"; change: JobChangeContext };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -116,6 +122,12 @@ function purposeInstruction(purpose: Purpose): string {
       return "Write a short check-in to keep in touch. If the history mentions something specific, ask about it or follow up on it. Don't ask for anything. 40 to 90 words.";
     case "thanks":
       return "Write a thank-you for their help with the ask (they said yes). Be specific about what they did, and offer to return the favour or keep them posted. 40 to 90 words.";
+    case "congrats": {
+      const { change } = purpose;
+      const now = [clip(change.new_role, 100), clip(change.new_company, 100)].filter(Boolean).join(" at ");
+      const before = [clip(change.old_role, 100), clip(change.old_company, 100)].filter(Boolean).join(" at ");
+      return `They just started a new job: ${now}${before ? ` (before: ${before})` : ""}. Write a short, genuine congratulations. If the history gives something specific, connect it. Don't ask for anything. 30 to 70 words.`;
+    }
     case "note":
       return `Write the note for a LinkedIn connection request. Say who the user is and why they'd like to connect, using the reason given if there is one. Hard limit: ${CONNECTION_NOTE_MAX} characters, spaces included. Aim for about 250.`;
     case "ask": {
