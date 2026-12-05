@@ -80,7 +80,7 @@ export function ContactForm({ action, defaults = {}, submitLabel, cancelHref }: 
         <button type="submit" disabled={pending} className={buttonClass}>
           {pending ? "Saving…" : submitLabel}
         </button>
-        <Link href={cancelHref} className="text-sm opacity-70 hover:opacity-100">
+        <Link href={cancelHref} className="text-sm text-muted hover:opacity-100">
           Cancel
         </Link>
       </div>
@@ -104,7 +104,7 @@ function Text({
         {label}
       </label>
       <input id={name} name={name} className={inputClass} {...props} />
-      {hint && <p className="text-xs opacity-60">{hint}</p>}
+      {hint && <p className="text-xs text-muted">{hint}</p>}
     </div>
   );
 }

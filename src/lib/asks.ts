@@ -1,4 +1,4 @@
-import { addDays, type Day } from "./dates";
+import { addDays, daysBetween, type Day } from "./dates";
 
 export const ASK_KINDS = ["referral", "intro", "advice", "partnership", "hire", "other"] as const;
 export type AskKind = (typeof ASK_KINDS)[number];
@@ -80,4 +80,28 @@ export function nextStepLabel(ask: AskState): string {
   if (ask.status === "planned") return "Send the ask";
   if (ask.follow_ups >= MAX_FOLLOW_UPS) return "No reply after 2 follow-ups. Close it or try once more";
   return ask.follow_ups === 0 ? "Follow up" : `Follow up again (${ask.follow_ups} sent)`;
+}
+
+export type LaneSplit = {
+  /** Days the ask has been waiting since it was sent (or 0 if it hasn't been sent yet). */
+  waited: number;
+  /** Days it should wait before the next follow-up: 5 after the ask, 7 after a follow-up, 0 if unsent. */
+  mark: number;
+  /** Days past the mark (0 when on time). */
+  over: number;
+};
+
+/**
+ * The heat-sheet split: how long an ask has been on the clock against its follow-up mark.
+ * Derived from next_action_on, which applyAskOp sets to "sent day + wait": waited = wait − days left.
+ * A snooze pushes next_action_on later, so waited can drop below zero; it's clamped.
+ */
+export function laneSplit(ask: { status: AskStatus; follow_ups: number; next_action_on: Day }, today: Day): LaneSplit {
+  const daysLeft = daysBetween(today, ask.next_action_on);
+  if (ask.status === "planned") {
+    return { waited: 0, mark: 0, over: Math.max(0, -daysLeft) };
+  }
+  const mark = ask.follow_ups === 0 ? FIRST_WAIT_DAYS : FOLLOW_UP_WAIT_DAYS;
+  const waited = Math.max(0, mark - daysLeft);
+  return { waited, mark, over: Math.max(0, waited - mark) };
 }

@@ -1,15 +1,13 @@
 import type { ComponentProps, ReactNode } from "react";
 
-export const inputClass =
-  "w-full rounded-md border border-black/15 bg-transparent px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-white/20";
+export const inputClass = "field";
 
-export const buttonClass =
-  "rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-500 disabled:opacity-60";
+export const buttonClass = "btn btn-primary btn-lg";
 
 export function Field({ label, id, hint, ...props }: ComponentProps<"input"> & { label: string; id: string; hint?: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="label">
         {label}
       </label>
       <input id={id} name={id} className={inputClass} {...props} />
@@ -21,10 +19,10 @@ export function Field({ label, id, hint, ...props }: ComponentProps<"input"> & {
 export function Alert({ tone, children }: { tone: "error" | "success"; children: ReactNode }) {
   const styles =
     tone === "error"
-      ? "bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-100"
-      : "border border-emerald-600/30 bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100";
+      ? "border-track bg-track-tint text-track-deep"
+      : "border-win bg-win-tint text-win";
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={`rounded-md p-3 text-sm ${styles}`}>
+    <div role={tone === "error" ? "alert" : "status"} className={`rounded-xs border p-3 text-sm font-medium ${styles}`}>
       {children}
     </div>
   );

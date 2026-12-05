@@ -31,36 +31,36 @@ export function QuickAdd() {
   }, [state]);
 
   return (
-    <form action={action} className="flex flex-col gap-3 text-sm">
+    <form action={action} className="flex flex-col gap-3.5 text-sm">
       {state.status !== "idle" && <Alert tone={state.status === "error" ? "error" : "success"}>{state.message}</Alert>}
       <div className="flex flex-col gap-1">
-        <label htmlFor="qa-name" className="font-medium">
+        <label htmlFor="qa-name" className="label">
           Name
         </label>
         <input ref={nameRef} id="qa-name" name="full_name" required maxLength={200} className={inputClass} />
       </div>
       <div className="grid grid-cols-2 gap-2">
         <div className="flex flex-col gap-1">
-          <label htmlFor="qa-company" className="font-medium">
+          <label htmlFor="qa-company" className="label">
             Company
           </label>
           <input id="qa-company" name="company" maxLength={200} className={inputClass} />
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor="qa-role" className="font-medium">
+          <label htmlFor="qa-role" className="label">
             Role
           </label>
           <input id="qa-role" name="role" maxLength={200} className={inputClass} />
         </div>
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="qa-met" className="font-medium">
-          How you met <span className="font-normal opacity-60">(optional)</span>
+        <label htmlFor="qa-met" className="label">
+          How you met <span className="font-normal text-muted">(optional)</span>
         </label>
         <input id="qa-met" name="how_met" maxLength={500} placeholder="e.g. Career fair, intro from Sam" className={inputClass} />
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="qa-cadence" className="font-medium">
+        <label htmlFor="qa-cadence" className="label">
           Keep in touch
         </label>
         <select id="qa-cadence" name="cadence_days" defaultValue="60" className={selectClass}>
@@ -72,7 +72,7 @@ export function QuickAdd() {
         </select>
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="qa-ask" className="font-medium">
+        <label htmlFor="qa-ask" className="label">
           Something to ask them?
         </label>
         <select id="qa-ask" name="ask_kind" value={askKind} onChange={(e) => setAskKind(e.target.value)} className={selectClass}>
@@ -86,17 +86,17 @@ export function QuickAdd() {
       </div>
       {askKind && (
         <div className="flex flex-col gap-1">
-          <label htmlFor="qa-detail" className="font-medium">
-            What exactly? <span className="font-normal opacity-60">(optional)</span>
+          <label htmlFor="qa-detail" className="label">
+            What exactly? <span className="font-normal text-muted">(optional)</span>
           </label>
           <input id="qa-detail" name="ask_detail" maxLength={250} placeholder="e.g. Referral for Software Engineer, Payments" className={inputClass} />
-          <p className="text-xs opacity-60">It&apos;ll show up in Due today so you can send it.</p>
+          <p className="text-xs text-muted">It&apos;ll show up in Due today so you can send it.</p>
         </div>
       )}
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-500 disabled:opacity-60"
+        className="btn btn-primary btn-lg mt-1"
       >
         {pending ? "Adding…" : "Add contact"}
       </button>

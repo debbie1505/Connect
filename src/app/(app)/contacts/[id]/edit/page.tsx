@@ -1,3 +1,4 @@
+import { ArrowLeft } from "@/components/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "Edit contact · Connect" };
 export default function EditContactPage({ params }: PageProps<"/contacts/[id]/edit">) {
   return (
     <div className="space-y-6">
-      <Suspense fallback={<div aria-hidden className="h-96 animate-pulse rounded-xl bg-black/5 dark:bg-white/10" />}>
+      <Suspense fallback={<div aria-hidden className="h-96 animate-pulse rounded-xs bg-line-soft" />}>
         <EditContact params={params} />
       </Suspense>
     </div>
@@ -34,10 +35,10 @@ async function EditContact({ params }: Pick<PageProps<"/contacts/[id]/edit">, "p
   return (
     <>
       <div>
-        <Link href={`/contacts/${c.id}`} className="text-sm text-indigo-600 hover:underline">
-          ← {c.full_name}
+        <Link href={`/contacts/${c.id}`} className="text-sm text-track hover:underline">
+          <ArrowLeft /> {c.full_name}
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold">Edit contact</h1>
+        <h1 className="mt-2 display text-[2.75rem] leading-none text-balance">Edit contact</h1>
       </div>
       <ContactForm
         // bind() fixes the id on the server: the browser can't swap in a different contact.

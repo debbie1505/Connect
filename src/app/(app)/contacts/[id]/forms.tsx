@@ -8,7 +8,7 @@ import { INTERACTION_KINDS } from "@/lib/schemas";
 import { addAsk, logInteraction, type FormState } from "../actions";
 
 const idle: FormState = { status: "idle" };
-const btn = "rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-60";
+const btn = "rounded-xs bg-ink px-3 py-1.5 text-sm font-medium text-white hover:bg-ink/85 disabled:text-muted";
 
 export function LogInteractionForm({ contactId, today }: { contactId: string; today: string }) {
   const [state, action, pending] = useActionState(logInteraction, idle);
@@ -44,7 +44,7 @@ export function LogInteractionForm({ contactId, today }: { contactId: string; to
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor="summary" className="font-medium">
-          Notes <span className="font-normal opacity-60">(optional)</span>
+          Notes <span className="font-normal text-muted">(optional)</span>
         </label>
         <textarea
           ref={summaryRef}

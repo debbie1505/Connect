@@ -13,8 +13,8 @@ export default function ForgotPasswordPage() {
   return (
     <>
       <div>
-        <h1 className="text-2xl font-semibold">Reset your password</h1>
-        <p className="mt-1 text-sm opacity-70">We&apos;ll email you a link to choose a new one.</p>
+        <h1 className="display text-[2.75rem] leading-none text-balance">Reset your password</h1>
+        <p className="mt-1 text-sm text-muted">We&apos;ll email you a link to choose a new one.</p>
       </div>
       {state.status === "success" ? (
         <Alert tone="success">
@@ -30,7 +30,7 @@ export default function ForgotPasswordPage() {
           </button>
         </form>
       )}
-      <Link href="/login" className="text-sm text-indigo-600 hover:underline">
+      <Link href="/login" className="text-sm text-track hover:underline">
         Back to sign in
       </Link>
     </>
