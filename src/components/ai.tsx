@@ -189,10 +189,14 @@ function DraftResult({
     }
   }
 
-  function copyAndMark() {
+  /** With openLinkedIn, also opens their profile: copy, open and record in one press. */
+  function copyAndMark(openLinkedIn = false) {
     if (!sent) return;
+    // Start the copy while this tab still has focus, and open the tab inside the click (not a popup).
+    const copying = copy();
+    if (openLinkedIn && linkedin) window.open(linkedin, "_blank", "noopener,noreferrer");
     startSaving(async () => {
-      await copy();
+      await copying;
       const result = await markDraftSent(sent);
       notify(result);
       if (result.ok) setMarked(true);
@@ -225,17 +229,30 @@ function DraftResult({
         className={`${inputClass} leading-relaxed`}
       />
       <div className="mt-1 flex flex-wrap items-center gap-2">
+        {sent && linkedin && !marked && (
+          <button type="button" onClick={() => copyAndMark(true)} disabled={saving} aria-busy={saving} className="btn btn-primary">
+            <ExternalLink aria-hidden className="size-4" />
+            {saving ? "Saving…" : "Copy and send on LinkedIn"}
+            <span className="sr-only"> (opens LinkedIn in a new tab and marks it sent)</span>
+          </button>
+        )}
         {sent && (
-          <button type="button" onClick={copyAndMark} disabled={saving || marked} aria-busy={saving} className="btn btn-primary">
+          <button
+            type="button"
+            onClick={() => copyAndMark()}
+            disabled={saving || marked}
+            aria-busy={saving}
+            className={linkedin && !marked ? "btn" : "btn btn-primary"}
+          >
             {marked ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
-            {marked ? "Marked sent" : saving ? "Saving…" : "Copy and mark sent"}
+            {marked ? "Marked sent" : saving && !linkedin ? "Saving…" : "Copy and mark sent"}
           </button>
         )}
         <button type="button" onClick={copy} className="btn">
           {copied ? <Check aria-hidden className="size-4 text-success-ink" /> : <Copy aria-hidden className="size-4" />}
           {copied ? "Copied" : sent ? "Copy only" : "Copy"}
         </button>
-        {linkedin && (
+        {linkedin && (!sent || marked) && (
           <a href={linkedin} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
             <ExternalLink aria-hidden className="size-4" />
             Open LinkedIn<span className="sr-only"> (new tab)</span>
@@ -250,7 +267,7 @@ function DraftResult({
       </div>
       <p role="status" className="text-sm text-muted">
         {marked
-          ? "Logged on their timeline and counted toward today's goal. Paste it and send."
+          ? "Copied, logged on their timeline and counted toward today's goal. Paste it and send."
           : copied
             ? "Copied. Paste it into LinkedIn or your email."
             : "Check it, make it yours, then send it yourself."}

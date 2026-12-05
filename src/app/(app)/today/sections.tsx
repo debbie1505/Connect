@@ -3,6 +3,7 @@ import { ArrowRight, ChevronDown, CircleCheck, MessageSquarePlus, Minus, Plus, U
 import { loadTargets, TargetList, type TargetRow } from "../grow/queue";
 import Link from "next/link";
 import { AskActions, primaryBtn, smallBtn } from "@/components/ask-actions";
+import { OpenAndMark } from "@/components/open-and-mark";
 import { SubmitButton } from "@/components/submit-button";
 import { aiConfigured } from "@/lib/ai/claude";
 import { ASK_KIND_LABEL, waitStatus, nextStepLabel, type AskKind, type AskStatus } from "@/lib/asks";
@@ -208,6 +209,7 @@ export type ReconnectRow = {
   role: string | null;
   last_touch_at: string | null;
   next_touch_on: string;
+  linkedin_url?: string | null;
 };
 
 export async function Reconnect() {
@@ -215,7 +217,7 @@ export async function Reconnect() {
   const [{ data }, { count: dueCount }] = await Promise.all([
     supabase
       .from("contacts")
-      .select("id, full_name, company, role, last_touch_at, next_touch_on")
+      .select("id, full_name, company, role, last_touch_at, next_touch_on, linkedin_url")
       .lte("next_touch_on", today)
       .order("next_touch_on")
       .limit(8)
@@ -313,9 +315,20 @@ export function ReconnectList({
               </p>
               <RowForm action={touchContact} className="mt-4 flex flex-wrap gap-2">
                 <input type="hidden" name="id" value={c.id} />
-                <SubmitButton name="op" value="touched" pendingLabel="Saving…" className={i === 0 && !emphasisTaken ? primaryBtn : smallBtn}>
-                  I reached out
-                </SubmitButton>
+                {c.linkedin_url?.startsWith("https://") ? (
+                  <>
+                    <OpenAndMark href={c.linkedin_url} name="op" value="touched" className={i === 0 && !emphasisTaken ? primaryBtn : smallBtn}>
+                      Message on LinkedIn
+                    </OpenAndMark>
+                    <SubmitButton name="op" value="touched" pendingLabel="Saving…" className={smallBtn}>
+                      Reached out elsewhere
+                    </SubmitButton>
+                  </>
+                ) : (
+                  <SubmitButton name="op" value="touched" pendingLabel="Saving…" className={i === 0 && !emphasisTaken ? primaryBtn : smallBtn}>
+                    I reached out
+                  </SubmitButton>
+                )}
                 <SubmitButton name="op" value="snooze" pendingLabel="Saving…" className={`${smallBtn} btn-ghost`}>
                   Remind me next week
                 </SubmitButton>
