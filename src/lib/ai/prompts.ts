@@ -1,4 +1,4 @@
-// What Connect sends to Claude, built from the user's data. Pure functions (no network, no
+// What Conexus sends to Claude, built from the user's data. Pure functions (no network, no
 // database), so the exact text is easy to test and to review for privacy.
 //
 // Privacy rule (docs/PLAN.md): send only the fields a task needs. Each builder below lists what it

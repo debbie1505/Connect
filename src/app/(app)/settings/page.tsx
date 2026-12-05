@@ -15,7 +15,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getVillageState } from "@/lib/village";
 import { DailyGoalForm } from "../today/sections";
 
-export const metadata: Metadata = { title: "Settings · Connect" };
+export const metadata: Metadata = { title: "Settings · Conexus" };
 
 export default function SettingsPage({ searchParams }: PageProps<"/settings">) {
   return (
@@ -168,7 +168,7 @@ async function DigestForm() {
       <p id="digest-tz" className="text-sm text-muted">
         {profile?.time_zone
           ? `Your time zone: ${profile.time_zone.replaceAll("_", " ")}. It follows the device you last used.`
-          : "Your time zone is saved the next time Connect is open in your browser."}
+          : "Your time zone is saved the next time Conexus is open in your browser."}
       </p>
     </RowForm>
   );

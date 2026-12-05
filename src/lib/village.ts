@@ -6,7 +6,7 @@ import { cache } from "react";
 import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
-// Village (village.ai) maps who each user knows across email, calendar and LinkedIn. Each Connect
+// Village (village.ai) maps who each user knows across email, calendar and LinkedIn. Each Conexus
 // user links their own Village account ("Sign in with Village", OpenID Connect); we keep only their
 // Village id (`sub`). Server calls then send our secret key plus that sub, and each user's calls
 // spend their own Village credits. Guide: node_modules/@villagehq/sdk/docs/sign-in-from-your-server.md
@@ -100,7 +100,7 @@ export type VillageState =
   | { kind: "setup" } // linked, but they haven't added a network source in Village yet
   | { kind: "syncing" }
   | { kind: "ready"; email: string | null; needsAttention: boolean }
-  | { kind: "revoked" } // they removed Connect in Village, or the grant lapsed
+  | { kind: "revoked" } // they removed Conexus in Village, or the grant lapsed
   | { kind: "error" };
 
 /** Where the user's Village connection stands. `user.get()` is free. */

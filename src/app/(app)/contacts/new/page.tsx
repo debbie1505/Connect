@@ -4,7 +4,7 @@ import Link from "next/link";
 import { createContact } from "../actions";
 import { ContactForm } from "../contact-form";
 
-export const metadata: Metadata = { title: "Add contact · Connect" };
+export const metadata: Metadata = { title: "Add contact · Conexus" };
 
 export default function NewContactPage() {
   return (

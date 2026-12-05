@@ -5,7 +5,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { TimezoneSync } from "@/components/timezone-sync";
 import { finishSetup } from "./actions";
 
-export const metadata: Metadata = { title: "Set up Connect" };
+export const metadata: Metadata = { title: "Set up Conexus" };
 
 // First-run setup: no sidebar, one column, one step at a time. "Skip setup" is always one click away.
 export default function WelcomeLayout({ children }: LayoutProps<"/welcome">) {

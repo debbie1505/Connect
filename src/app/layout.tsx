@@ -6,7 +6,7 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Connect: your professional network in one place",
+  title: "Conexus: your professional network in one place",
   description: "Manage your contacts, follow-ups, referrals and introductions in one hub.",
 };
 

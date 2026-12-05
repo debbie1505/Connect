@@ -1,4 +1,4 @@
-# Connect: product and build plan
+# Conexus: product and build plan
 
 > It grows out of the Referral Pipeline artifact (`/Users/taiwo/career/referrals/index.html`, db doc `crm/main`).
 
@@ -93,7 +93,7 @@ Each milestone ends with something deployed, a walkthrough of the design choices
 |---|---|---|
 | **M0** ✅ done (+ Today page) | Scaffold: Next.js 16, Supabase, magic-link auth (Google sign-in added in M5), Vercel deploy, CI (lint, typecheck, test, build) | Sign in on a live URL |
 | **M1** ✅ done | Contacts CRM: schema + RLS, contact list/search, contact page with timeline, log interaction, LinkedIn CSV import | Import your 306 connections |
-| **M2** | Asks pipeline: companies, jobs, asks board (drag between stages), auto follow-ups, **Today** view, **import your `crm/main` data from the artifact** | Retire the artifact and use Connect daily |
+| **M2** | Asks pipeline: companies, jobs, asks board (drag between stages), auto follow-ups, **Today** view, **import your `crm/main` data from the artifact** | Retire the artifact and use Conexus daily |
 | **M3** 🚧 part 1 done: target queue + warm paths (by company), Grow page, "People to reach" on Today; daily goals + streak shipped with Today. Left: daily-hour blocks, relationship strength, alumni paths | Growth engine: daily goals and streak, target queue, daily-hour blocks, relationship strength, warm paths | Your daily hour runs in the app |
 | **M4** 🚧 built (PR pending): drafts (check-in, ask, follow-up, thank-you, 300-char connection note), brief before a call, "Where to start" picks on Today; "About you" filled in from the user's LinkedIn link (Village lookup + Claude); Claude Haiku 5.5; 20 AI uses per user per day | AI assist: message drafts, next best actions, contact summaries; per-user rate limits and cost caps | One-click drafts |
 | **M5** 🚧 first-run setup built (/welcome: about you and goals, profile from LinkedIn, import connections, first people on Today); morning digest built | Launch: onboarding with goals, data export/delete, privacy page, analytics, beta with 20 to 50 users (students and professionals) | Real users |
@@ -107,7 +107,7 @@ Each milestone ends with something deployed, a walkthrough of the design choices
 - **No LinkedIn scraping or automation.** Import from the user's own export only.
 
 ## 7. Decisions
-- ✅ Name: **Connect**. Repo: github.com/debbie1505/Connect (public).
+- ✅ Name: **Conexus** (renamed from Connect on 2026-12-05: too generic to find or own). Hosted at conexus.taiwoomoya.com. Repo: github.com/debbie1505/Connect (public).
 - ✅ Audience: anyone building a professional network, not only students.
 - ✅ Supabase project: `gjqinjagmfuppufydbdd`.
 - ⏳ Vercel: link the repo (M0).

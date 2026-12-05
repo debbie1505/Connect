@@ -34,7 +34,7 @@ export async function Greeting() {
 
 const STEPS: { icon: typeof UserPlus; title: string; body: string; href?: string; cta?: string }[] = [
   { icon: UserPlus, title: "Add a person", body: "Save someone you talked to recently with Quick add and set how often to keep in touch.", href: "/today/add", cta: "Quick add" },
-  { icon: MessageSquarePlus, title: "Add an ask", body: "A referral, an intro or some advice. Connect schedules your follow-ups.", href: "/today/add", cta: "Add an ask" },
+  { icon: MessageSquarePlus, title: "Add an ask", body: "A referral, an intro or some advice. Conexus schedules your follow-ups.", href: "/today/add", cta: "Add an ask" },
   { icon: Upload, title: "Import LinkedIn", body: "Bring in your existing connections in one step.", href: "/contacts/import", cta: "Import connections" },
 ];
 
@@ -45,7 +45,7 @@ export async function GettingStarted() {
   return (
     <section aria-labelledby="getting-started" className="card p-6">
       <h2 id="getting-started" className="text-base font-semibold">
-        Welcome to Connect
+        Welcome to Conexus
       </h2>
       <p className="mt-1 text-sm text-muted">Today fills up as you add people. Start with any of these:</p>
       <ul className="mt-5 grid gap-3 sm:grid-cols-3">

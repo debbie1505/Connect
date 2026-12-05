@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/ui";
 import { getVillageState } from "@/lib/village";
 import { AddTarget } from "../add-target";
 
-export const metadata: Metadata = { title: "Add someone · Grow · Connect" };
+export const metadata: Metadata = { title: "Add someone · Grow · Conexus" };
 
 export default function AddPage() {
   return (

@@ -37,7 +37,7 @@ export type DraftOption = { value: string; label: string };
 
 /**
  * "Draft a message": pick what it's for, optionally say what to mention, and get a draft to edit
- * and copy. The user always sends it themselves; Connect never sends messages.
+ * and copy. The user always sends it themselves; Conexus never sends messages.
  */
 export function DraftMessage({
   subject,

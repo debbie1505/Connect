@@ -1,11 +1,11 @@
 import Link from "next/link";
 
-/** The Connect logo: a simple mark of two linked nodes plus the name. */
+/** The Conexus logo: a simple mark of two linked nodes plus the name. */
 export function Wordmark({ href = "/today", className = "", compact = false }: { href?: string; className?: string; compact?: boolean }) {
   return (
     <Link href={href} className={`inline-flex items-center gap-2 rounded-lg text-[17px] font-semibold tracking-tight ${className}`}>
       <LogoMark />
-      <span className={compact ? "max-sm:sr-only" : ""}>Connect</span>
+      <span className={compact ? "max-sm:sr-only" : ""}>Conexus</span>
     </Link>
   );
 }

@@ -4,7 +4,7 @@ import { SkeletonRows } from "@/components/ui";
 import { GrowHeader } from "../grow-header";
 import { ConnectedTargets } from "../queue";
 
-export const metadata: Metadata = { title: "Connected · Grow · Connect" };
+export const metadata: Metadata = { title: "Connected · Grow · Conexus" };
 
 export default function ConnectedPage() {
   return (

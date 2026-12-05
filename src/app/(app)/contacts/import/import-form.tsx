@@ -17,7 +17,7 @@ export function ImportForm({ next }: { next?: { href: string; label: string } } 
       <div className="space-y-4">
         <Alert tone="success">
           <p className="font-medium">
-            {state.added === 0 ? "Everyone was already in Connect." : `Imported ${state.added.toLocaleString()} new contacts.`}
+            {state.added === 0 ? "Everyone was already in Conexus." : `Imported ${state.added.toLocaleString()} new contacts.`}
           </p>
           {state.alreadyHad > 0 && <p>{state.alreadyHad.toLocaleString()} were already here, so we left them as they were.</p>}
           {state.skipped > 0 && <p>{state.skipped.toLocaleString()} rows were skipped (duplicates or missing a name).</p>}
@@ -63,7 +63,7 @@ export function ImportForm({ next }: { next?: { href: string; label: string } } 
         {pending ? "Importing…" : "Import connections"}
       </button>
       <p className="text-xs text-muted">
-        Re-importing is safe: anyone already in Connect is matched by their LinkedIn profile and left unchanged.
+        Re-importing is safe: anyone already in Conexus is matched by their LinkedIn profile and left unchanged.
       </p>
     </form>
   );

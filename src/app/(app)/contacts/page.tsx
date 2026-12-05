@@ -11,7 +11,7 @@ import { sanitizeSearch } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
 import { userNow } from "@/lib/user-day";
 
-export const metadata: Metadata = { title: "Contacts · Connect" };
+export const metadata: Metadata = { title: "Contacts · Conexus" };
 
 const PAGE_SIZE = 50;
 

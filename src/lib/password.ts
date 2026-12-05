@@ -17,7 +17,7 @@ export const PASSWORD_MAX_BYTES = 72;
 // Supabase's accepted symbols: !@#$%^&*()_+-=[]{};'\:"|<>?,./`~
 const SYMBOLS = "!@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~";
 
-const BANNED_WORDS = ["password", "passw0rd", "connect", "letmein", "welcome", "admin", "qwerty", "iloveyou"];
+const BANNED_WORDS = ["password", "passw0rd", "connect", "conexus", "letmein", "welcome", "admin", "qwerty", "iloveyou"];
 const KEYBOARD_ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm", "1234567890"];
 const SEQUENCES = ["abcdefghijklmnopqrstuvwxyz", "0123456789", ...KEYBOARD_ROWS];
 

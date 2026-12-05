@@ -4,7 +4,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { z } from "zod";
 import { AI_MODEL } from "./config";
 
-// The one place Connect talks to Claude. The API key stays on the server (ANTHROPIC_API_KEY);
+// The one place Conexus talks to Claude. The API key stays on the server (ANTHROPIC_API_KEY);
 // without it, AI features are hidden (see aiConfigured).
 
 export function aiConfigured(): boolean {

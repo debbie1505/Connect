@@ -4,7 +4,7 @@ import { ArrowLeft } from "@/components/icons";
 import { PageHeader } from "@/components/ui";
 import { QuickAdd } from "../quick-add";
 
-export const metadata: Metadata = { title: "Quick add · Connect" };
+export const metadata: Metadata = { title: "Quick add · Conexus" };
 
 export default function QuickAddPage() {
   return (

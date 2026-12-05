@@ -178,7 +178,7 @@ function renderHtml({
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fafafa;">
     <tr><td align="center" style="padding:32px 16px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
-        <tr><td style="padding:0 4px 16px;font:600 17px/1.4 ${FONT};color:#18181b;">Connect</td></tr>
+        <tr><td style="padding:0 4px 16px;font:600 17px/1.4 ${FONT};color:#18181b;">Conexus</td></tr>
         <tr><td style="background:#ffffff;border:1px solid #e4e4e7;border-radius:12px;padding:0 0 24px;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
           <tr><td style="padding:24px 24px 0;font:600 22px/1.3 ${FONT};color:#18181b;">${e(hello)}</td></tr>

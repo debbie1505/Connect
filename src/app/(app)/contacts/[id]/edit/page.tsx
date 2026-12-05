@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { updateContact } from "../../actions";
 import { ContactForm } from "../../contact-form";
 
-export const metadata: Metadata = { title: "Edit contact · Connect" };
+export const metadata: Metadata = { title: "Edit contact · Conexus" };
 
 export default function EditContactPage({ params }: PageProps<"/contacts/[id]/edit">) {
   return (

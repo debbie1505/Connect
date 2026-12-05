@@ -4,7 +4,7 @@ import { SkeletonRows } from "@/components/ui";
 import { GrowHeader } from "./grow-header";
 import { QueuedTargets } from "./queue";
 
-export const metadata: Metadata = { title: "Grow · Connect" };
+export const metadata: Metadata = { title: "Grow · Conexus" };
 
 // Each Grow view is its own page with one list. Same pattern as every app page: static layout,
 // and each data read in its own <Suspense>.
