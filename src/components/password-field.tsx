@@ -64,7 +64,7 @@ export function PasswordField({ id, label, autoComplete, withRules, ctx = {}, on
             {rules.map((rule) => {
               const ok = value.length > 0 && !failedIds.has(rule.id);
               return (
-                <li key={rule.id} className={ok ? "text-win" : "text-muted"}>
+                <li key={rule.id} className={ok ? "text-success-ink" : "text-muted"}>
                   <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" className="mr-2 inline-block align-[-2px]">
                     {ok ? <path d="M3 8.5l3.2 3L13 4.5" /> : <circle cx="8" cy="8" r="5" />}
                   </svg>

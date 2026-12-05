@@ -26,7 +26,7 @@ function PasswordLogin({ next, onUseLink }: { next?: string; onUseLink: () => vo
       <Field id="email" label="Email" type="email" required autoComplete="email" defaultValue={state.email} />
       <PasswordField id="password" label="Password" autoComplete="current-password" />
       <div className="-mt-2 text-right text-sm">
-        <Link href="/forgot-password" className="text-track hover:underline">
+        <Link href="/forgot-password" className="link">
           Forgot password?
         </Link>
       </div>

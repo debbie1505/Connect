@@ -22,7 +22,7 @@ export function ImportForm() {
           {state.skipped > 0 && <p>{state.skipped.toLocaleString()} rows were skipped (duplicates or missing a name).</p>}
         </Alert>
         <div className="flex gap-4 text-sm">
-          <Link href="/contacts?filter=linkedin&sort=added" className="font-medium text-track hover:underline">
+          <Link href="/contacts?filter=linkedin&sort=added" className="link">
             See imported contacts <ArrowRight />
           </Link>
           <Link href="/today" className="text-muted hover:opacity-100">
@@ -38,7 +38,7 @@ export function ImportForm() {
       {state.status === "error" && <Alert tone="error">{state.message}</Alert>}
       <label
         htmlFor="file"
-        className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xs border-2 border-dashed border-line p-8 text-center hover:border-track focus-within:border-track"
+        className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-line p-8 text-center hover:border-accent focus-within:border-accent"
       >
         <span className="font-medium">{fileName || "Choose Connections.csv"}</span>
         <span className="text-sm text-muted">{fileName ? "Ready to import" : "CSV file, up to 4 MB"}</span>

@@ -8,7 +8,7 @@ import { INTERACTION_KINDS } from "@/lib/schemas";
 import { addAsk, logInteraction, type FormState } from "../actions";
 
 const idle: FormState = { status: "idle" };
-const btn = "rounded-xs bg-ink px-3 py-1.5 text-sm font-medium text-white hover:bg-ink/85 disabled:text-muted";
+const btn = "btn btn-primary";
 
 export function LogInteractionForm({ contactId, today }: { contactId: string; today: string }) {
   const [state, action, pending] = useActionState(logInteraction, idle);

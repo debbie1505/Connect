@@ -1,278 +1,338 @@
 ---
 name: Connect
-description: One hub for a professional network, set as a track-meet heat sheet.
+description: One hub for a professional network, in a clean, category-standard product look.
 colors:
-  track: "#c2412a"
-  track-deep: "#9c3120"
-  track-tint: "#fbe9e5"
-  paper: "#f6f6f3"
+  bg: "#fafafa"
   card: "#ffffff"
-  ink: "#141414"
-  muted: "#5c5c56"
-  line: "#cfcfc8"
-  line-soft: "#e3e3dc"
-  amber: "#f0a81e"
-  amber-ink: "#7d5200"
-  win: "#2e7d4f"
-  win-tint: "#e6f2ea"
-  bar-quiet: "#87877f"
+  subtle: "#f4f4f5"
+  ink: "#18181b"
+  muted: "#63636b"
+  line: "#e4e4e7"
+  line-strong: "#d4d4d8"
+  accent: "#4f46e5"
+  accent-strong: "#4338ca"
+  accent-soft: "#eef2ff"
+  accent-ink: "#3730a3"
+  danger: "#dc2626"
+  danger-soft: "#fef2f2"
+  danger-ink: "#b91c1c"
+  warn: "#f59e0b"
+  warn-soft: "#fffbeb"
+  warn-ink: "#92400e"
+  success: "#16a34a"
+  success-soft: "#f0fdf4"
+  success-ink: "#15803d"
+  bar-quiet: "#8a8a93"
 typography:
   display:
-    fontFamily: "Barlow Condensed, Barlow, system-ui, sans-serif"
-    fontSize: "clamp(3rem, 8vw, 6rem)"
-    fontWeight: 700
-    lineHeight: 0.9
-    letterSpacing: "0.01em"
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "3.75rem"
+    fontWeight: 600
+    lineHeight: 1
+    letterSpacing: "-0.025em"
   headline:
-    fontFamily: "Barlow Condensed, Barlow, system-ui, sans-serif"
-    fontSize: "2.75rem"
-    fontWeight: 700
-    lineHeight: 1
-    letterSpacing: "0.01em"
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 600
+    lineHeight: 1.333
+    letterSpacing: "-0.025em"
   title:
-    fontFamily: "Barlow Condensed, Barlow, system-ui, sans-serif"
-    fontSize: "1.375rem"
-    fontWeight: 700
-    lineHeight: 1
-    letterSpacing: "0.03em"
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 600
+    lineHeight: 1.5
+    letterSpacing: "-0.005em"
   body:
-    fontFamily: "Barlow, system-ui, sans-serif"
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
     fontSize: "15px"
     fontWeight: 400
     lineHeight: 1.5
-  label:
-    fontFamily: "Barlow, system-ui, sans-serif"
+    fontFeature: "\"cv11\", \"ss01\""
+  body-sm:
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
-    fontWeight: 600
-    lineHeight: 1.5
-  clock-xl:
-    fontFamily: "Barlow Condensed, Barlow, system-ui, sans-serif"
-    fontSize: "6rem"
-    fontWeight: 700
-    lineHeight: 0.85
-    fontFeature: "tnum"
-  clock-lg:
-    fontFamily: "Barlow Condensed, Barlow, system-ui, sans-serif"
-    fontSize: "2.75rem"
-    fontWeight: 700
-    lineHeight: 1
-    fontFeature: "tnum"
-  clock-md:
-    fontFamily: "Barlow Condensed, Barlow, system-ui, sans-serif"
+    fontWeight: 400
+    lineHeight: 1.43
+  label:
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 500
+    lineHeight: 1.43
+  caption:
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 500
+    lineHeight: 1.33
+  figure:
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.875rem"
-    fontWeight: 700
-    lineHeight: 1
-    fontFeature: "tnum"
-  clock-sm:
-    fontFamily: "Barlow Condensed, Barlow, system-ui, sans-serif"
-    fontSize: "0.8125rem"
     fontWeight: 600
-    lineHeight: 1
-    letterSpacing: "0.12em"
-    fontFeature: "tnum"
+    lineHeight: 1.2
+    letterSpacing: "-0.025em"
+    fontFeature: "\"tnum\""
 rounded:
-  xs: "2px"
+  sm: "0.375rem"
+  md: "0.5rem"
+  lg: "0.75rem"
+  full: "9999px"
 spacing:
-  gutter: "20px"
-  gutter-wide: "40px"
-  section: "48px"
-  column-gap: "40px"
-  lane-y: "16px"
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "20px"
+  2xl: "24px"
+  3xl: "32px"
 components:
-  button:
-    backgroundColor: "{colors.card}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.xs}"
-    padding: "6px 12px"
-  button-hover:
-    backgroundColor: "{colors.paper}"
   button-primary:
-    backgroundColor: "{colors.ink}"
+    backgroundColor: "{colors.accent}"
     textColor: "{colors.card}"
-    rounded: "{rounded.xs}"
-    padding: "6px 12px"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    padding: "6px 14px"
+    height: "34px"
   button-primary-hover:
-    backgroundColor: "#2e2e2b"
-  button-track:
-    backgroundColor: "{colors.track}"
-    textColor: "{colors.card}"
-    rounded: "{rounded.xs}"
-    padding: "10px 18px"
-  button-track-hover:
-    backgroundColor: "{colors.track-deep}"
+    backgroundColor: "{colors.accent-strong}"
+  button-secondary:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: "6px 14px"
+    height: "34px"
+  button-secondary-hover:
+    backgroundColor: "{colors.subtle}"
+  button-ghost:
+    backgroundColor: "transparent"
+    textColor: "{colors.muted}"
+    rounded: "{rounded.md}"
+    padding: "6px 14px"
+  button-ghost-hover:
+    backgroundColor: "{colors.subtle}"
+    textColor: "{colors.ink}"
   button-danger:
-    backgroundColor: "{colors.card}"
-    textColor: "{colors.track}"
-    rounded: "{rounded.xs}"
-    padding: "6px 12px"
+    backgroundColor: "{colors.danger}"
+    textColor: "{colors.card}"
+    rounded: "{rounded.md}"
+    padding: "6px 14px"
   button-danger-hover:
-    backgroundColor: "{colors.track}"
-    textColor: "{colors.card}"
-  input-field:
+    backgroundColor: "{colors.danger-ink}"
+  button-lg:
+    padding: "8px 18px"
+    height: "40px"
+  button-icon:
+    rounded: "{rounded.md}"
+    size: "32px"
+  field:
     backgroundColor: "{colors.card}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.xs}"
+    rounded: "{rounded.md}"
     padding: "8px 12px"
-  tag:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.xs}"
-    padding: "1px 6px"
-  panel:
+  card:
     backgroundColor: "{colors.card}"
-    rounded: "{rounded.xs}"
-  nav-band:
-    backgroundColor: "{colors.track}"
-    textColor: "{colors.card}"
-    height: "64px"
-  lane-overdue:
-    backgroundColor: "{colors.track-tint}"
-    padding: "16px 12px"
+    rounded: "{rounded.lg}"
+    padding: "20px"
+  tag:
+    backgroundColor: "{colors.subtle}"
+    textColor: "#3f3f46"
+    typography: "{typography.caption}"
+    rounded: "{rounded.sm}"
+    padding: "1px 7px"
+  badge-overdue:
+    backgroundColor: "{colors.danger-soft}"
+    textColor: "{colors.danger-ink}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.full}"
+    padding: "2px 8px"
+  badge-due:
+    backgroundColor: "{colors.warn-soft}"
+    textColor: "{colors.warn-ink}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.full}"
+    padding: "2px 8px"
+  badge-send:
+    backgroundColor: "{colors.accent-soft}"
+    textColor: "{colors.accent-ink}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.full}"
+    padding: "2px 8px"
+  badge-later:
+    backgroundColor: "{colors.subtle}"
+    textColor: "{colors.muted}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.full}"
+    padding: "2px 8px"
+  avatar:
+    backgroundColor: "{colors.accent-soft}"
+    textColor: "{colors.accent-ink}"
+    rounded: "{rounded.full}"
+    size: "36px"
+  nav-item:
+    textColor: "{colors.muted}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    padding: "6px 10px"
+  nav-item-active:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
 ---
 
 # Design System: Connect
 
 ## Overview
 
-**Creative North Star: "The Heat Sheet"**
+**Creative North Star: "The Quiet Workbench"**
 
-Connect is set like a track-meet heat sheet and timing board (direction seed 4bf91c7d745ec81d). Track red is the running surface: it owns the top band and the active, overdue lane as flat fields. Everything else is ink on cool infield paper, divided by one-pixel lane lines. Figures are timing numerals in condensed tabular type at four fixed sizes; states are marks on a line rather than badges or glows.
+Connect looks like an established, trustworthy product in its category: the familiar SaaS grammar of Linear, Attio or Notion, used plainly. Neutral zinc surfaces carry almost everything. A near-white page ground holds white cards with hairline borders and a barely-there shadow; ink text sits on them, muted grey carries the secondary line. One indigo accent marks what you can act on and where you are. Red, amber and green appear only when a row has a state that needs them.
 
-The density is a working sheet, not a dashboard of cards. Sections have no boxes: a condensed caps title sits over a two-pixel ink rule, and rows below are ruled by one-pixel lines. The one distinctive graphic is the split bar, whose length is exactly the days an ask has waited against its follow-up mark. The system is light only; heat sheets are printed.
+Density is that of a working tool, not a showcase. The signed-in app is a left sidebar and a two-column page of titled cards whose lists run edge to edge, ruled by one-pixel dividers. Type is Inter throughout, at a small set of sizes, with tabular figures wherever numbers line up. There is no themed concept, no novelty metaphor and no decorative flourish: the product earns trust by being familiar and calm.
 
-The world lives in the form, never in the words. Copy stays plain, direct and non-gamified ("Nothing due today", "I followed up"): no race metaphors in labels, no confetti, badges, points or mascots.
+The system is light only. `color-scheme: light` is declared on the root and there are no dark variants.
 
 **Key Characteristics:**
-- Flat track-red fields for the top band, landing hero and overdue lanes; no gradients, no shadows.
-- Ink on paper; one-pixel lane lines carry all division; corners at 2px at most.
-- Barlow Condensed tabular numerals at four clock sizes; Barlow for UI text.
-- Amber and green are lamps with one meaning each, never decoration.
-- The split bar is the signature: one shared day scale per sheet.
+- Neutral zinc ground (bg, card, subtle, line) with a single indigo accent.
+- Semantic colour only where it carries meaning: red overdue/destructive, amber due, green done.
+- White cards, 1px hairline border, 12px radius, soft two-layer shadow.
+- Inter at 15px base; semibold headings with tight tracking; tabular numerals.
+- lucide-react icons at 16px, 2px stroke.
+- Standard patterns: sidebar nav, titled cards, list rows with avatar and badge, pill status badges.
 
 ## Colors
 
-A single hot accent on a cool neutral ground, with two single-purpose signal lamps.
+A neutral zinc palette with one indigo voice and a small semantic set that only speaks when a state demands it.
 
 ### Primary
-- **Track Red** (#c2412a): the running surface. The app and auth top band, the landing hero, lane numbers, the follow-up mark on a split bar, a split bar that has run past its mark, today's bar in the weekly run, links, and the field focus ring. Text on it is solid white.
-- **Deep Track** (#9c3120): hover and pressed state of track buttons, and every small red text that sits on the track tint (the due line in an overdue lane, mark labels, error alerts).
-- **Track Tint** (#fbe9e5): the overdue lane field and the error alert ground.
-
-### Secondary
-- **Due Amber** (#f0a81e): the "due" lamp, used as a 25% field behind "Reconnect due" on contact rows. Never text.
-- **Amber Ink** (#7d5200): text of a due lamp and due dates for reconnects (5.9:1 on white).
-
-### Tertiary
-- **Infield Green** (#2e7d4f): done and won only: the lap counter once the goal is met, "Goal met for today", satisfied password rules, success alerts.
-- **Green Tint** (#e6f2ea): success alert ground.
+- **Indigo** (accent): primary buttons, links, the active nav icon, focus rings, caret, progress fills, the logo tile and "send today" state. 6.3:1 on white.
+- **Deep Indigo** (accent-strong): hover state of primary buttons.
+- **Indigo Wash** (accent-soft): avatar fill, feature-icon tiles, the "send today" badge ground.
+- **Indigo Ink** (accent-ink): text on Indigo Wash (avatar initials, badge text).
 
 ### Neutral
-- **Infield Paper** (#f6f6f3): page ground, button hover, tag ground, row hover.
-- **Card White** (#ffffff): panels, inputs, default buttons, the landing sample sheet.
-- **Ink** (#141414): body text, primary buttons, two-pixel section rules, split bars under the mark, met days in the weekly run.
-- **Muted** (#5c5c56): secondary text, hints, column headers (6.3:1 on paper).
-- **Lane Line** (#cfcfc8): every one-pixel divider, panel and input borders, day ticks on the split track.
-- **Soft Line** (#e3e3dc): the track under a split bar, empty lap-counter ticks, skeleton rows.
-- **Quiet Bar** (#87877f): under-goal days in the weekly bar run (3.3:1 on paper).
+- **Page Ground** (bg): the app and auth page background; also the footer strip under a list ("1 more ask coming up this week").
+- **Card White** (card): cards, inputs, secondary buttons, the active nav item, the landing page ground.
+- **Subtle Zinc** (subtle): hover fills, tags, skeletons, empty tracks of meters and progress bars, the "Coming later" badge.
+- **Ink** (ink): primary text.
+- **Muted Zinc** (muted): secondary text, hints, inactive nav, ghost buttons. 5.9:1 on white.
+- **Hairline** (line): card borders and row dividers.
+- **Strong Hairline** (line-strong): button and input borders; scrollbar thumb.
+- **Quiet Bar** (bar-quiet): under-goal bars in the 7-day outreach chart. 3.4:1 on white, which meets the 3:1 non-text minimum; never use it for text.
+
+### Semantic
+- **Danger Red** (danger) with **Red Wash** (danger-soft) and **Red Ink** (danger-ink, 5.9:1 on its wash): overdue badges, invalid fields, destructive buttons.
+- **Amber** (warn) with **Amber Wash** (warn-soft) and **Amber Ink** (warn-ink, 7:1 on its wash): "due today" badges.
+- **Green** (success) with **Green Wash** (success-soft) and **Green Ink** (success-ink, 4.8:1 on its wash): a met outreach goal ("Goal met for today") and done states.
 
 ### Named Rules
-**The Solid White Rule.** Text and icons on track red are solid white (#fff). No opacity, no tinted white, ever.
+**The One Accent Rule.** Indigo is the only brand colour. It marks actions, links, selection, focus and progress; it is never a decorative fill, gradient or second-voice tint.
 
-**The Deep on Tint Rule.** Small red text on the track tint uses Deep Track, not Track Red. Track Red is for large clock figures and marks.
+**The Meaning-Only Colour Rule.** Red, amber and green appear only when the element carries that state: red = overdue or destructive, amber = due, green = done. A row with no state gets no colour.
 
-**The Lamp Rule.** Amber means due; green means done or won. Neither is used for anything else, and neither is decoration.
-
-**The Quiet Bar Rule.** Data bars that have not met their goal use Quiet Bar (3:1 on paper), not Soft Line; a bar must stay visible as data.
+**The AA Floor Rule.** Text pairs meet WCAG AA at the ratios noted in globals.css: muted 5.9:1 and accent 6.3:1 on white, placeholder (#71717a) 4.8:1, danger-ink 5.9:1, warn-ink 7:1 and success-ink 4.8:1 on their washes. Badge text always uses the -ink shade on the -soft wash, never the raw semantic colour.
 
 ## Typography
 
-**Display Font:** Barlow Condensed (with Barlow, system-ui), weights 500 to 700
-**Body Font:** Barlow (with system-ui), weights 400 to 700
+**Display Font:** Inter (self-hosted via next/font, with ui-sans-serif, system-ui fallback)
+**Body Font:** Inter
+**Label/Mono Font:** Inter with tabular numerals; no mono face.
 
-**Character:** A timing board's condensed caps over a sturdy grotesque. Condensed type carries headings, the wordmark and every number; Barlow carries reading and controls.
+**Character:** One neutral grotesque used at a few weights. Stylistic sets cv11 and ss01 are on globally; headings get semibold weight and slightly negative tracking rather than a second family.
 
 ### Hierarchy
-- **Display** (700, clamp(3rem, 8vw, 6rem), 0.9, uppercase): the landing hero headline only.
-- **Headline** (700, 2.75rem, 1, uppercase): the page h1 (Today's greeting). Landing pillar heads use the same face at 1.75rem.
-- **Title** (700, 1.375rem, 1, uppercase, 0.03em): section titles, always over a two-pixel ink rule.
-- **Body** (400, 15px, 1.5): all UI text; secondary lines at 0.875rem in Muted; lane names at 17px semibold.
-- **Label** (600, 0.875rem): form labels. Buttons are 600 at 0.8125rem (0.9375rem large).
-- **Clock XL / LG / MD / SM** (700 6rem; 700 2.75rem; 700 1.875rem; 600 0.8125rem caps at 0.12em): the timing numeral. XL is the outreach count, LG the lane number, MD the days-waited clock and counters, SM column headers and mark labels.
+- **Display** (600, 2.25rem rising to 3.75rem at sm, tight tracking, balanced): the landing hero headline only. Landing section heads step down to 1.875rem and 1.5rem.
+- **Headline** (600, 1.5rem, tight tracking): the page heading in the app (the greeting, "Good evening"); auth headings use 1.25rem.
+- **Title** (600, 0.9375rem, -0.005em): card section titles ("Due today", "Today's outreach").
+- **Body** (400, 15px, 1.5): default text. Row names are body at 500.
+- **Body small** (400, 0.875rem): hints, row metadata, feature copy, nav items.
+- **Label** (500, 0.875rem): form labels, buttons at 0.8125rem, nav items.
+- **Caption** (500, 0.75rem): tags, badges, chart axis letters, "Last 7 days".
+- **Figure** (600, 1.875rem, tabular): the one big number on a card ("4 of 5 sent today").
 
 ### Named Rules
-**The Four Clocks Rule.** Every figure that counts something is set in Barlow Condensed tabular at one of the four clock sizes. No other numeral sizes.
+**The Tabular Figures Rule.** Any number that changes or aligns (counts, days waited, dates, times) uses tabular numerals.
 
-**The Wordmark Rule.** Until a mark exists, the wordmark is the word "Connect" in condensed caps at 26px, in whatever color surrounds it (white on the band).
+**The Sentence Case Rule.** Headings, labels, buttons and badges are sentence case. There are no uppercase tracked labels or eyebrows above headings.
 
 ## Layout
 
-The app shell is a full-width track-red band (64px) over a centered column, max 80rem (max-w-7xl), with 20px gutters that widen to 40px from 640px. The landing and auth bands use a 72rem column; auth forms sit alone in a 28rem column on the paper. Today is a two-column sheet from 1024px: the heat sheet takes the flexible column and a 22rem aside holds outreach, reconnect and quick add, separated by a 40 to 48px gap. Sections stack 48px apart. Lanes are 16px tall-padded rows on a fixed grid (lane number 3rem, ask, split 9rem widening to 15rem at 1280px, clock 6.5rem); below 640px the split drops under the ask and the column header hides.
+The app shell is a fixed 240px left sidebar on desktop (lg and up) that becomes a single top bar on phones; content sits in a centred container capped at 72rem with 16px side padding on phones and 32px from sm. The Today page is a two-column grid of cards: the wider left column holds the due list and recent activity, the narrower right column holds outreach, reconnect and quick add. Cards stack with 24px gaps.
+
+Inside cards, a header band (16px vertical, 20px horizontal) is separated from the body by a hairline. Lists run edge to edge with 16px by 20px rows divided by hairlines; non-list bodies get 20px padding. Auth pages centre one card (max 26rem, 24px padding rising to 32px) under the wordmark. The landing page uses the same 72rem container with generous vertical rhythm (64-96px hero, 80px feature section) and a three-column feature grid at lg.
 
 ## Elevation & Depth
 
-Flat. There are no shadows anywhere. Depth comes from field color alone: paper ground, white panels, the track-red band, and the track tint on an overdue lane. Hierarchy comes from rules: a two-pixel ink rule under a section title, one-pixel lane lines between rows.
+Depth is nearly flat: hairline borders do most of the separating, and a soft two-layer shadow lifts cards just off the ground. Buttons and fields carry a single 1px shadow. Focus adds a ring, not elevation.
+
+### Shadow Vocabulary
+- **Card** (`box-shadow: 0 1px 2px 0 rgb(24 24 27 / 0.04), 0 1px 3px 0 rgb(24 24 27 / 0.05)`): cards, panels, the active nav item, the skip link.
+- **Control** (`box-shadow: 0 1px 2px 0 rgb(24 24 27 / 0.05)`): buttons and fields at rest. Ghost buttons drop it.
+- **Focus ring** (`box-shadow: 0 0 0 3px rgb(79 70 229 / 0.2)` on fields; `outline: 2px solid accent, offset 2px` elsewhere): keyboard focus.
 
 ### Named Rules
-**The Flat Field Rule.** Track red and the tints are flat fields owning a whole region (band, hero, lane). The only pattern is the lane-band: one-pixel white rules every 180px at 45% in the band's bottom 6px.
+**The Hairline First Rule.** Separate with a 1px line before reaching for a shadow; the card shadow is the strongest elevation in the app.
 
 ## Shapes
 
-Square-shouldered. One radius, 2px, on buttons, inputs, tags, panels and alerts; most rows and bars have none. Borders are one pixel; the only heavier line is the two-pixel ink rule under a section title and the 3px white underline marking the active nav item. Bars and lap-counter ticks are plain rectangles.
+Gently rounded and consistent. Tags use 6px corners; buttons, inputs, nav items, inner tiles and skeleton rows use 8px; cards use 12px. Badges, avatars, meters and progress bars are fully round; chart bars use 2px corners. The logo is an indigo 24px tile with 6px corners holding two linked rings in white.
 
 ## Components
 
 ### Buttons
-Standard, quiet controls; the sheet does the talking.
-- **Shape:** gently squared (2px), one-pixel ink border, 600 weight at 0.8125rem, padding 6px 12px; large adds 10px 18px at 0.9375rem.
-- **Default:** white with ink text; hover to paper.
-- **Primary:** ink field, white text; hover to #2e2e2b. The one action per lane ("I followed up", "I sent it").
-- **Track:** track-red field and border, white text; hover to Deep Track. Landing calls to action off the hero.
-- **On the hero:** white field, ink text, white border.
-- **Danger:** white with track-red border and text; hover fills track red with white text.
-- **Disabled:** 45% opacity, not-allowed cursor. Transitions are 120ms ease-out on color only.
+Standard, compact and quiet; the primary is the only filled colour in a row of actions.
+- **Shape:** gently rounded (8px), 34px minimum height, 13px medium text, 6px icon gap.
+- **Primary:** indigo fill, white text; hover darkens to Deep Indigo. One per row or form.
+- **Secondary (default):** white with a Strong Hairline border and control shadow; hover fills Subtle Zinc.
+- **Ghost:** transparent and muted; hover fills Subtle Zinc and turns ink. Used for "Sign in" in the landing header.
+- **Danger:** red fill for destructive confirmation; hover goes to Red Ink.
+- **Large:** 40px tall, 14px text, for landing calls to action.
+- **Icon:** 32px square, for steppers (minus / plus).
+- **States:** disabled at 50% opacity; busy shows a progress cursor and a pending label ("Saving…"). Transitions are 120ms ease-out on colour only.
 
 ### Chips
-- **Tag:** paper ground, one-pixel lane line, 0.75rem medium text, 1px 6px padding. Used for ask kind, contact tags, and "Coming later" on planned landing features.
-- **Lamps:** "N open asks" is an ink-outlined chip; "Reconnect due" is a 25% amber field with Amber Ink text.
+- **Tag:** Subtle Zinc ground, #3f3f46 caption text, 6px corners. Names an ask's kind (Referral, Intro, Advice) inline before its title.
+- **Badge:** fully round pill with a 1px inset ring of its own hue at 20-30% opacity. Overdue = red wash / red ink; due = amber wash / amber ink; send today = indigo wash / indigo ink; Coming later = Subtle Zinc / muted with a hairline ring.
 
 ### Cards / Containers
-- **Corner Style:** 2px.
-- **Background:** white on paper.
-- **Shadow Strategy:** none (see Elevation & Depth).
-- **Border:** one-pixel lane line.
-- **Internal Padding:** 24px for the getting-started panel. Most sections are unboxed: title, ink rule, ruled rows.
+- **Corner Style:** 12px.
+- **Background:** Card White on the Page Ground.
+- **Shadow Strategy:** the Card shadow.
+- **Border:** 1px Hairline.
+- **Internal Padding:** 20px; section cards have a titled header band (title plus optional muted hint) above a hairline.
 
 ### Inputs / Fields
-- **Style:** white, one-pixel lane line, 2px corners, 8px 12px padding; hover darkens the border to #a9a9a1; caret is track red; placeholder #75756e.
-- **Focus:** two-pixel track-red outline at 0 offset with a track-red border.
-- **Error:** aria-invalid turns the border track red; alerts are a track-tint field with a track-red border and Deep Track text.
+- **Style:** white, 1px Strong Hairline, 8px corners, 8px by 12px padding, control shadow; placeholder #71717a; indigo caret.
+- **Focus:** border turns indigo with a 3px indigo ring at 20%.
+- **Hover:** border darkens to #a1a1aa.
+- **Error:** `aria-invalid` turns the border red.
 
 ### Navigation
-The track-red band holds the wordmark, Today and Contacts at 15px semibold white, and Sign out at the far end. The active item carries a 3px white underline at the band's bottom edge; others underline on hover (2px, offset 8px). Lane-line stripes run along the band's bottom.
+- **Sidebar:** wordmark at top, nav items stacked with 4px gaps, sign out pinned to the bottom. Each item is a 16px lucide icon plus a 14px medium label in an 8px-rounded row.
+- **Inactive:** muted text; hover fills Subtle Zinc and turns ink.
+- **Active:** white fill, hairline ring and Card shadow, ink text, indigo icon; marked `aria-current="page"`.
+- **Phone:** the same items in a horizontal top bar; sign out keeps its icon and hides its label below sm.
 
-### Split Bar (signature)
-A lane's waiting time drawn to scale. Each lane in a heat sheet shares one day scale: the larger of seven days and the longest waited or mark value on the sheet, so a day is the same length on every lane. The track is a 4px Soft Line strip with one-pixel Lane Line day ticks; the bar is an 8px ink rectangle as long as the days waited, turning track red once it passes the mark. The mark is a one-pixel, 20px track-red tick labelled in Clock SM Deep Track ("5d", or "SEND" for an ask not yet sent). The bar's width eases over 500ms. Beside it, the days-waited clock (Clock MD) turns track red on an overdue lane, with its due line in Deep Track.
+### Due List Row
+The core row of Today: a 36px indigo-wash avatar with initials; name (medium, linked) with company in muted; a status badge at the right (under the name on phones); a kind tag and the ask title; a muted "Next:" line with plain timing ("Asked 7 days ago · follow up after 5 days"); then a row of buttons led by one primary.
 
-### Lap Counter
-Today's outreach as a Clock XL count over "/ goal" in Clock MD Muted, then a row of 10px ticks (one per unit up to 12, otherwise ten segments) filling track red, all green once the goal is met. Below, a seven-day bar run: today in track red, met days in ink, under-goal days in Quiet Bar.
+### Outreach Progress
+- **Outreach progress:** an 8px round track filled indigo, green once the goal is met, with a 500ms ease-out width transition; exposed as `role="progressbar"`.
+- **7-day bars:** seven 40px-tall columns; days at goal solid indigo, days under goal Quiet Bar (3:1 non-text contrast); weekday initials below, today's set in semibold ink; each day has a screen-reader label.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** set text on track red in solid white (#fff).
-- **Do** use Deep Track (#9c3120) for small red text on the track tint.
-- **Do** keep the focus ring a two-pixel track-red outline, switching to white inside the track band or hero (lane-band, on-track).
-- **Do** draw under-goal data bars in Quiet Bar (#87877f), never Soft Line.
-- **Do** put every split bar on a sheet on one shared day scale, at least seven days wide.
-- **Do** divide with one-pixel lane lines and head sections with condensed caps over a two-pixel ink rule.
-- **Do** draw icons as authored inline SVG at a 2px stroke in currentColor.
-- **Do** keep copy plain and non-gamified, in the product's own words (ask, follow-up, contact, Today).
+- **Do** use one indigo accent for actions, links, selection, focus and progress, and nothing else.
+- **Do** use red, amber and green only for overdue/destructive, due and done states.
+- **Do** keep every surface light; the root declares `color-scheme: light`.
+- **Do** put text on semantic washes in the matching -ink shade, at the AA ratios noted in globals.css.
+- **Do** build screens from the standard parts: sidebar shell, titled cards, hairline-ruled list rows, pill badges, 8px-rounded buttons and fields.
+- **Do** mark planned features with a "Coming later" badge (Subtle Zinc pill, muted text, hairline ring).
+- **Do** label sample content in marketing illustrations as example data.
+- **Do** use lucide-react icons at 16px with a 2px stroke, `aria-hidden` when a text label is present.
 
 ### Don't:
-- **Don't** put one-sided accent stripes on rows, cards or alerts; an overdue lane is a full tint field, not an edge.
-- **Don't** put kickers or eyebrow labels above headings.
-- **Don't** use Unicode glyphs (arrows, checks, stars) as icons.
-- **Don't** carry track-meet vocabulary into UI copy (lanes, heats, races, laps, splits); the world is visual only.
-- **Don't** add shadows, gradients, or radius above 2px.
-- **Don't** use amber or green for anything but due and done.
-- **Don't** add a dark theme; the system is light only.
+- **Don't** add a second brand colour, gradients or decorative tints.
+- **Don't** ship dark mode or dark sections.
+- **Don't** introduce a themed or novelty concept (track meets, games, metaphors in the visuals or copy); Connect looks like a standard product.
+- **Don't** present planned features as available.
+- **Don't** invent metrics, user counts, logos or testimonials.
+- **Don't** use uppercase tracked eyebrows or labels above headings.
+- **Don't** use bar-quiet or the raw semantic colours for text; they are for fills and bars only.

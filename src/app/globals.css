@@ -1,111 +1,109 @@
 @import "tailwindcss";
 
 /*
- * Connect: Heat Sheet.
- * A track-meet timing world: track red owns the bar and the active lane as flat fields, everything else
- * is ink on infield paper divided by one-pixel lane lines. Barlow Condensed (tabular) carries every
- * clock figure and lane number; Barlow carries the UI. Light only: heat sheets are printed.
+ * Connect: a clean, modern product look.
+ * Neutral zinc surfaces, one indigo accent for actions and selection, and semantic colours only where
+ * they carry meaning (danger = overdue / destructive, warn = due, success = done). Inter throughout.
  */
 @theme {
-  --color-track: #c2412a;       /* track surface: top bar, active lane, primary marks */
-  --color-track-deep: #9c3120;  /* hover / pressed on track */
-  --color-track-tint: #fbe9e5;  /* overdue lane field */
-  --color-paper: #f6f6f3;       /* infield paper ground */
-  --color-card: #ffffff;
-  --color-ink: #141414;
-  --color-muted: #5c5c56;       /* secondary text: 6.3:1 on paper */
-  --color-line: #cfcfc8;        /* lane lines */
-  --color-line-soft: #e3e3dc;   /* track under a split */
-  --color-amber: #f0a81e;       /* "due" lamp fill */
-  --color-amber-ink: #7d5200;   /* "due" lamp text: 5.9:1 on white */
-  --color-win: #2e7d4f;         /* done / won */
-  --color-win-tint: #e6f2ea;
-  --color-bar-quiet: #87877f;  /* under-goal data bars: 3.3:1 on paper */
+  --color-bg: #fafafa;           /* page ground */
+  --color-card: #ffffff;         /* cards, inputs */
+  --color-subtle: #f4f4f5;       /* hover fills, quiet chips, skeletons */
+  --color-ink: #18181b;          /* primary text */
+  --color-muted: #63636b;        /* secondary text: 5.9:1 on white */
+  --color-line: #e4e4e7;         /* borders, dividers */
+  --color-line-strong: #d4d4d8;  /* input and button borders */
 
-  --font-sans: var(--font-barlow), system-ui, sans-serif;
-  --font-display: var(--font-barlow-condensed), var(--font-barlow), system-ui, sans-serif;
+  --color-accent: #4f46e5;       /* primary actions, links, selection: 6.3:1 on white */
+  --color-accent-strong: #4338ca;
+  --color-accent-soft: #eef2ff;
+  --color-accent-ink: #3730a3;   /* text on accent-soft */
 
-  --radius-xs: 2px;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fef2f2;
+  --color-danger-ink: #b91c1c;   /* 5.9:1 on danger-soft */
+  --color-warn: #f59e0b;
+  --color-warn-soft: #fffbeb;
+  --color-warn-ink: #92400e;     /* 7:1 on warn-soft */
+  --color-success: #16a34a;
+  --color-success-soft: #f0fdf4;
+  --color-success-ink: #15803d;  /* 4.8:1 on success-soft */
+  --color-bar-quiet: #8a8a93;    /* under-goal data bars: 3.4:1 on white (non-text 3:1) */
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px 0 rgb(24 24 27 / 0.04), 0 1px 3px 0 rgb(24 24 27 / 0.05);
 }
 
-/* The four fixed sizes of the timing numeral (raise from the bitmap specimen). */
-@utility clock-xl { font: 700 6rem/0.85 var(--font-display); font-variant-numeric: tabular-nums; }
-@utility clock-lg { font: 700 2.75rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
-@utility clock-md { font: 700 1.875rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
-@utility clock-sm { font: 600 0.8125rem/1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: 0.12em; text-transform: uppercase; }
-
-@utility display { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.01em; }
-
 @layer base {
-  html { background: var(--color-paper); color-scheme: light; }
+  html { background: var(--color-bg); color-scheme: light; }
   body {
-    background: var(--color-paper);
+    background: var(--color-bg);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 15px;
     line-height: 1.5;
+    font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
   }
-  ::selection { background: var(--color-track); color: #fff; }
-  input, textarea { caret-color: var(--color-track); }
-  :focus-visible { outline: 2px solid var(--color-track); outline-offset: 2px; }
+  ::selection { background: #c7d2fe; color: var(--color-ink); }
+  input, textarea { caret-color: var(--color-accent); }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
   a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
   table, time, .tabular { font-variant-numeric: tabular-nums; }
-  * { scrollbar-color: var(--color-line) transparent; }
-  ::placeholder { color: #75756e; } /* 4.6:1 on white */
+  * { scrollbar-color: var(--color-line-strong) transparent; }
+  ::placeholder { color: #71717a; } /* 4.8:1 on white */
 }
 
 @layer components {
-  /* Buttons: ink is the primary action, outline the secondary; both square-shouldered. */
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
-    border-radius: var(--radius-xs); border: 1px solid var(--color-ink);
-    padding: 0.375rem 0.75rem; font-size: 0.8125rem; font-weight: 600; line-height: 1.25;
-    background: var(--color-card); color: var(--color-ink);
-    transition: background-color 120ms ease-out, color 120ms ease-out;
+    min-height: 2.125rem; padding: 0.375rem 0.875rem; border-radius: 0.5rem;
+    border: 1px solid var(--color-line-strong); background: var(--color-card); color: var(--color-ink);
+    font-size: 0.8125rem; font-weight: 500; line-height: 1.25; white-space: nowrap;
+    box-shadow: 0 1px 2px 0 rgb(24 24 27 / 0.05);
+    transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
   }
-  .btn:hover { background: var(--color-paper); }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn-primary { background: var(--color-ink); color: #fff; }
-  .btn-primary:hover { background: #2e2e2b; }
-  .btn-track { background: var(--color-track); border-color: var(--color-track); color: #fff; }
-  .btn-track:hover { background: var(--color-track-deep); border-color: var(--color-track-deep); }
-  .btn-lg { padding: 0.625rem 1.125rem; font-size: 0.9375rem; }
-  .btn-danger { border-color: var(--color-track); color: var(--color-track); }
-  .btn-danger:hover { background: var(--color-track); color: #fff; }
+  .btn:hover { background: var(--color-subtle); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn[aria-busy="true"] { cursor: progress; }
+  .btn-primary { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+  .btn-primary:hover { background: var(--color-accent-strong); border-color: var(--color-accent-strong); }
+  .btn-ghost { border-color: transparent; background: transparent; box-shadow: none; color: var(--color-muted); }
+  .btn-ghost:hover { background: var(--color-subtle); color: var(--color-ink); }
+  .btn-danger { background: var(--color-danger); border-color: var(--color-danger); color: #fff; }
+  .btn-danger:hover { background: var(--color-danger-ink); border-color: var(--color-danger-ink); }
+  .btn-lg { min-height: 2.5rem; padding: 0.5rem 1.125rem; font-size: 0.875rem; }
+  .btn-icon { min-height: 0; width: 2rem; height: 2rem; padding: 0; }
 
   .field {
-    width: 100%; border-radius: var(--radius-xs); border: 1px solid var(--color-line);
-    background: var(--color-card); padding: 0.5rem 0.75rem; color: var(--color-ink);
-    transition: border-color 120ms ease-out;
+    width: 100%; min-width: 0; border-radius: 0.5rem; border: 1px solid var(--color-line-strong);
+    background: var(--color-card); padding: 0.5rem 0.75rem; color: var(--color-ink); line-height: 1.35;
+    box-shadow: 0 1px 2px 0 rgb(24 24 27 / 0.04);
+    transition: border-color 120ms ease-out, box-shadow 120ms ease-out;
   }
-  .field:hover { border-color: #a9a9a1; }
-  .field:focus-visible { outline: 2px solid var(--color-track); outline-offset: 0; border-color: var(--color-track); }
-  .field[aria-invalid="true"] { border-color: var(--color-track); }
+  .field:hover { border-color: #a1a1aa; }
+  .field:focus-visible { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px rgb(79 70 229 / 0.2); }
+  .field[aria-invalid="true"] { border-color: var(--color-danger); }
 
-  .label { font-size: 0.875rem; font-weight: 600; }
-  .link { color: var(--color-track); font-weight: 600; }
+  .label { font-size: 0.875rem; font-weight: 500; }
+  .link { color: var(--color-accent); font-weight: 500; }
   .link:hover { text-decoration: underline; }
 
-  /* A panel is a white field on the paper, ruled by a lane line. */
-  .panel { background: var(--color-card); border: 1px solid var(--color-line); border-radius: var(--radius-xs); }
+  .card, .panel { background: var(--color-card); border: 1px solid var(--color-line); border-radius: 0.75rem; box-shadow: var(--shadow-card); }
 
-  /* Section heads read like a heat-sheet title: condensed caps over an ink rule. */
-  .sheet-title { font: 700 1.375rem/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.03em; }
+  .section-title { font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.005em; }
 
-  .tag { border-radius: var(--radius-xs); background: var(--color-paper); border: 1px solid var(--color-line); padding: 0.0625rem 0.375rem; font-size: 0.75rem; font-weight: 500; }
+  .tag {
+    display: inline-flex; align-items: center; border-radius: 0.375rem; background: var(--color-subtle);
+    padding: 0.0625rem 0.4375rem; font-size: 0.75rem; font-weight: 500; color: #3f3f46;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 0.25rem; border-radius: 9999px;
+    padding: 0.125rem 0.5rem; font-size: 0.75rem; font-weight: 500; white-space: nowrap;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
-
-/* Lane lines under the track-red band: one-pixel white rules every 180px, at half strength. */
-.lane-band { position: relative; }
-.lane-band::after {
-  content: ""; position: absolute; inset: auto 0 0 0; height: 6px; pointer-events: none;
-  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.45) 0 1px, transparent 1px 180px);
-}
-
-/* On track red, the red focus ring would vanish: switch it to white. */
-.on-track :focus-visible, .lane-band :focus-visible { outline-color: #fff; }
