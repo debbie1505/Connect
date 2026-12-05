@@ -41,3 +41,11 @@ yarn-error.log*
 next-env.d.ts
 
 !.env.example
+
+# impeccable: generated screenshots, caches and question state
+.impeccable/review/
+.impeccable/hook.cache.json
+.impeccable/questions/
+
+# supabase cli local state
+supabase/.temp/

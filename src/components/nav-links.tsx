@@ -18,7 +18,7 @@ export function NavLinks() {
         key={item.href}
         href={item.href}
         aria-current={active ? "page" : undefined}
-        className={`text-sm ${active ? "font-medium" : "opacity-70 hover:opacity-100"}`}
+        className={`relative flex h-full items-center text-[15px] font-semibold text-white ${active ? "after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-white" : "hover:underline hover:decoration-2 hover:underline-offset-8"}`}
       >
         {item.label}
       </Link>

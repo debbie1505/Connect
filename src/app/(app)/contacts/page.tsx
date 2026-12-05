@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight } from "@/components/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -41,15 +42,15 @@ export default function ContactsPage({ searchParams }: PageProps<"/contacts">) {
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Contacts</h1>
+        <h1 className="display text-[2.75rem] leading-none text-balance">Contacts</h1>
         <div className="flex gap-3">
           <Link
             href="/contacts/import"
-            className="rounded-md border border-black/15 px-3 py-1.5 text-sm hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/10"
+            className="rounded-xs border border-line px-3 py-1.5 text-sm hover:bg-paper"
           >
             Import from LinkedIn
           </Link>
-          <Link href="/contacts/new" className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-500">
+          <Link href="/contacts/new" className="rounded-xs bg-ink px-3 py-1.5 text-sm font-medium text-white hover:bg-ink/85">
             Add contact
           </Link>
         </div>
@@ -83,7 +84,7 @@ function SearchBar({ query }: { query: Query }) {
       </div>
       <Select name="filter" label="Show" value={query.filter} options={FILTERS} />
       <Select name="sort" label="Sort by" value={query.sort} options={SORTS} />
-      <button className="rounded-md border border-black/15 px-3 py-2 text-sm hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/10">
+      <button className="rounded-xs border border-line px-3 py-2 text-sm hover:bg-paper">
         Apply
       </button>
     </form>
@@ -149,7 +150,7 @@ async function ContactList({ searchParams }: Pick<PageProps<"/contacts">, "searc
   const { data, count, error } = await req.range(from, from + PAGE_SIZE - 1).returns<Row[]>();
 
   if (error) {
-    return <p className="rounded-md bg-red-50 p-4 text-sm text-red-800 dark:bg-red-950 dark:text-red-100">Couldn&apos;t load contacts. Refresh to try again.</p>;
+    return <p className="rounded-xs bg-track-tint p-4 text-sm text-track-deep">Couldn&apos;t load contacts. Refresh to try again.</p>;
   }
 
   const total = count ?? 0;
@@ -168,11 +169,11 @@ async function ContactList({ searchParams }: Pick<PageProps<"/contacts">, "searc
 
   return (
     <div>
-      <p className="mb-3 text-sm opacity-60" aria-live="polite">
+      <p className="mb-3 text-sm text-muted" aria-live="polite">
         {total === 1 ? "1 contact" : `${total.toLocaleString()} contacts`}
         {total > PAGE_SIZE && ` · showing ${from + 1}–${from + data.length}`}
       </p>
-      <ul className="divide-y divide-black/10 rounded-xl border border-black/10 dark:divide-white/10 dark:border-white/10">
+      <ul className="divide-y divide-line rounded-xs border border-line">
         {data.map((c) => {
           const openAsks = c.asks.filter((a) => !a.closed_at).length;
           const reconnectDue = c.next_touch_on && c.next_touch_on <= today;
@@ -183,28 +184,28 @@ async function ContactList({ searchParams }: Pick<PageProps<"/contacts">, "searc
               : "Not in touch yet";
           return (
             <li key={c.id}>
-              <Link href={`/contacts/${c.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-black/[0.03] dark:hover:bg-white/5">
+              <Link href={`/contacts/${c.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-paper">
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{c.full_name}</p>
-                  <p className="truncate text-sm opacity-60">{[c.role, c.company].filter(Boolean).join(" at ") || " "}</p>
+                  <p className="truncate text-sm text-muted">{[c.role, c.company].filter(Boolean).join(" at ") || " "}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   {c.tags.slice(0, 3).map((t) => (
-                    <span key={t} className="rounded bg-black/5 px-1.5 py-0.5 dark:bg-white/10">
+                    <span key={t} className="tag">
                       {t}
                     </span>
                   ))}
                   {openAsks > 0 && (
-                    <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-indigo-900 dark:bg-indigo-900 dark:text-indigo-100">
+                    <span className="rounded-xs border border-ink px-1.5 py-0.5 font-semibold">
                       {openAsks} open ask{openAsks > 1 ? "s" : ""}
                     </span>
                   )}
                   {reconnectDue && (
-                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-900 dark:bg-amber-900 dark:text-amber-100">
+                    <span className="rounded-xs bg-amber/25 px-1.5 py-0.5 font-semibold text-amber-ink">
                       Reconnect {describeDue(c.next_touch_on!, today).toLowerCase()}
                     </span>
                   )}
-                  <span className="w-36 text-right opacity-60">{touch}</span>
+                  <span className="tabular w-36 text-right text-muted">{touch}</span>
                 </div>
               </Link>
             </li>
@@ -215,18 +216,18 @@ async function ContactList({ searchParams }: Pick<PageProps<"/contacts">, "searc
       {total > PAGE_SIZE && (
         <nav aria-label="Pages" className="mt-4 flex items-center justify-between text-sm">
           {query.page > 1 ? (
-            <Link href={pageHref(query.page - 1)} className="text-indigo-600 hover:underline">
-              ← Previous
+            <Link href={pageHref(query.page - 1)} className="text-track hover:underline">
+              <ArrowLeft /> Previous
             </Link>
           ) : (
             <span />
           )}
-          <span className="opacity-60">
+          <span className="text-muted">
             Page {query.page} of {Math.ceil(total / PAGE_SIZE)}
           </span>
           {from + data.length < total ? (
-            <Link href={pageHref(query.page + 1)} className="text-indigo-600 hover:underline">
-              Next →
+            <Link href={pageHref(query.page + 1)} className="text-track hover:underline">
+              Next <ArrowRight />
             </Link>
           ) : (
             <span />
@@ -240,22 +241,22 @@ async function ContactList({ searchParams }: Pick<PageProps<"/contacts">, "searc
 function EmptyState({ query }: { query: Query }) {
   if (query.q || query.filter !== "all") {
     return (
-      <p className="rounded-xl border border-dashed border-black/15 p-8 text-center text-sm opacity-75 dark:border-white/20">
-        No contacts match. <Link href="/contacts" className="text-indigo-600 hover:underline">Clear the search</Link>
+      <p className="rounded-xs border border-dashed border-line p-8 text-center text-sm text-muted">
+        No contacts match. <Link href="/contacts" className="text-track hover:underline">Clear the search</Link>
       </p>
     );
   }
   return (
-    <div className="rounded-xl border border-dashed border-black/15 p-10 text-center dark:border-white/20">
+    <div className="rounded-xs border border-dashed border-line p-10 text-center">
       <p className="font-medium">Your network starts here</p>
-      <p className="mx-auto mt-1 max-w-md text-sm opacity-70">
+      <p className="mx-auto mt-1 max-w-md text-sm text-muted">
         Import your LinkedIn connections in one go, or add the people you talk to one at a time.
       </p>
       <div className="mt-4 flex justify-center gap-3">
-        <Link href="/contacts/import" className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-500">
+        <Link href="/contacts/import" className="rounded-xs bg-ink px-3 py-1.5 text-sm font-medium text-white hover:bg-ink/85">
           Import from LinkedIn
         </Link>
-        <Link href="/contacts/new" className="rounded-md border border-black/15 px-3 py-1.5 text-sm hover:bg-black/5 dark:border-white/20">
+        <Link href="/contacts/new" className="rounded-xs border border-line px-3 py-1.5 text-sm hover:bg-paper">
           Add contact
         </Link>
       </div>
@@ -267,7 +268,7 @@ function ListSkeleton() {
   return (
     <div aria-hidden className="space-y-2">
       {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} className="h-14 animate-pulse rounded-md bg-black/5 dark:bg-white/10" />
+        <div key={i} className="h-14 animate-pulse rounded-xs bg-line-soft" />
       ))}
     </div>
   );

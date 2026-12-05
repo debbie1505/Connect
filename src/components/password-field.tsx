@@ -49,7 +49,7 @@ export function PasswordField({ id, label, autoComplete, withRules, ctx = {}, on
           onClick={() => setVisible((v) => !v)}
           aria-pressed={visible}
           aria-controls={id}
-          className="absolute inset-y-0 right-0 px-3 text-sm opacity-70 hover:opacity-100"
+          className="absolute inset-y-0 right-0 px-3 text-sm text-muted hover:opacity-100"
         >
           {visible ? "Hide" : "Show"}
         </button>
@@ -64,10 +64,10 @@ export function PasswordField({ id, label, autoComplete, withRules, ctx = {}, on
             {rules.map((rule) => {
               const ok = value.length > 0 && !failedIds.has(rule.id);
               return (
-                <li key={rule.id} className={ok ? "text-emerald-700 dark:text-emerald-400" : "opacity-70"}>
-                  <span aria-hidden className="inline-block w-5">
-                    {ok ? "✓" : "○"}
-                  </span>
+                <li key={rule.id} className={ok ? "text-win" : "text-muted"}>
+                  <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" className="mr-2 inline-block align-[-2px]">
+                    {ok ? <path d="M3 8.5l3.2 3L13 4.5" /> : <circle cx="8" cy="8" r="5" />}
+                  </svg>
                   {rule.label}
                   <span className="sr-only">{ok ? " (met)" : " (not met)"}</span>
                 </li>

@@ -26,14 +26,14 @@ function PasswordLogin({ next, onUseLink }: { next?: string; onUseLink: () => vo
       <Field id="email" label="Email" type="email" required autoComplete="email" defaultValue={state.email} />
       <PasswordField id="password" label="Password" autoComplete="current-password" />
       <div className="-mt-2 text-right text-sm">
-        <Link href="/forgot-password" className="text-indigo-600 hover:underline">
+        <Link href="/forgot-password" className="text-track hover:underline">
           Forgot password?
         </Link>
       </div>
       <button type="submit" disabled={pending} className={buttonClass}>
         {pending ? "Signing in…" : "Sign in"}
       </button>
-      <button type="button" onClick={onUseLink} className="text-sm opacity-75 hover:opacity-100">
+      <button type="button" onClick={onUseLink} className="text-sm text-muted hover:opacity-100">
         Email me a sign-in link instead
       </button>
     </form>
@@ -57,7 +57,7 @@ function LinkLogin({ next, onUsePassword }: { next?: string; onUsePassword: () =
       <button type="submit" disabled={pending} className={buttonClass}>
         {pending ? "Sending…" : "Email me a sign-in link"}
       </button>
-      <button type="button" onClick={onUsePassword} className="text-sm opacity-75 hover:opacity-100">
+      <button type="button" onClick={onUsePassword} className="text-sm text-muted hover:opacity-100">
         Use my password instead
       </button>
     </form>

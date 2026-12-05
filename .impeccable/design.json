@@ -1,0 +1,446 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T00:00:00Z",
+  "title": "Design System: Connect",
+  "extensions": {
+    "colorMeta": {
+      "track": {
+        "role": "primary",
+        "displayName": "Track Red",
+        "canonical": "oklch(55.5% 0.169 32)",
+        "tonalRamp": [
+          "#1b0301",
+          "#441108",
+          "#732214",
+          "#a63521",
+          "#cd5944",
+          "#e48976",
+          "#f9b6a8",
+          "#ffe4db"
+        ]
+      },
+      "track-deep": {
+        "role": "primary",
+        "displayName": "Deep Track",
+        "canonical": "oklch(47.1% 0.145 32)",
+        "tonalRamp": [
+          "#190503",
+          "#41150e",
+          "#6d291e",
+          "#9e3f2f",
+          "#c4614f",
+          "#dc8d7e",
+          "#f3b9ad",
+          "#ffe5de"
+        ]
+      },
+      "track-tint": {
+        "role": "primary",
+        "displayName": "Track Tint",
+        "canonical": "oklch(94.7% 0.020 33)",
+        "tonalRamp": [
+          "#0d0a0a",
+          "#2a2322",
+          "#493f3d",
+          "#6b5e5b",
+          "#8d7f7b",
+          "#aea29f",
+          "#cfc7c5",
+          "#f2edec"
+        ]
+      },
+      "amber": {
+        "role": "secondary",
+        "displayName": "Due Amber",
+        "canonical": "oklch(78.1% 0.158 76)",
+        "tonalRamp": [
+          "#150800",
+          "#391e00",
+          "#613700",
+          "#8d5200",
+          "#b17400",
+          "#cc9c51",
+          "#e6c392",
+          "#ffebcf"
+        ]
+      },
+      "amber-ink": {
+        "role": "secondary",
+        "displayName": "Amber Ink",
+        "canonical": "oklch(47.5% 0.100 74)",
+        "tonalRamp": [
+          "#120901",
+          "#332106",
+          "#583c11",
+          "#7f591d",
+          "#a27a41",
+          "#bf9f74",
+          "#dcc5a7",
+          "#faecdb"
+        ]
+      },
+      "win": {
+        "role": "tertiary",
+        "displayName": "Infield Green",
+        "canonical": "oklch(52.9% 0.106 155)",
+        "tonalRamp": [
+          "#020f06",
+          "#0d2c1a",
+          "#1c4d30",
+          "#2d7148",
+          "#509369",
+          "#80b391",
+          "#b0d3bb",
+          "#e0f5e6"
+        ]
+      },
+      "win-tint": {
+        "role": "tertiary",
+        "displayName": "Green Tint",
+        "canonical": "oklch(95.0% 0.017 157)",
+        "tonalRamp": [
+          "#060d08",
+          "#1f2822",
+          "#3b453e",
+          "#5a645d",
+          "#7b857e",
+          "#9da8a1",
+          "#c1cdc5",
+          "#e6f2ea"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Infield Paper",
+        "canonical": "oklch(97.2% 0.004 106)",
+        "tonalRamp": [
+          "#0b0b09",
+          "#252523",
+          "#424240",
+          "#61615f",
+          "#828280",
+          "#a5a5a2",
+          "#c9c9c6",
+          "#efefec"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(19.1% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "oklch(47.3% 0.009 107)",
+        "tonalRamp": [
+          "#0c0b07",
+          "#252520",
+          "#42423d",
+          "#62625c",
+          "#83837c",
+          "#a5a59f",
+          "#cacac3",
+          "#efefe8"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Lane Line",
+        "canonical": "oklch(85.3% 0.010 107)",
+        "tonalRamp": [
+          "#0c0b07",
+          "#252520",
+          "#42423d",
+          "#62625b",
+          "#83837c",
+          "#a5a59f",
+          "#cacac3",
+          "#efefe8"
+        ]
+      },
+      "line-soft": {
+        "role": "neutral",
+        "displayName": "Soft Line",
+        "canonical": "oklch(91.4% 0.009 107)",
+        "tonalRamp": [
+          "#0c0b07",
+          "#252520",
+          "#42423d",
+          "#62625c",
+          "#83837c",
+          "#a5a59f",
+          "#cacac3",
+          "#efefe8"
+        ]
+      },
+      "bar-quiet": {
+        "role": "neutral",
+        "displayName": "Quiet Bar",
+        "canonical": "oklch(62.1% 0.012 107)",
+        "tonalRamp": [
+          "#0c0c06",
+          "#26251f",
+          "#43423b",
+          "#62625a",
+          "#83837b",
+          "#a6a69d",
+          "#cacac1",
+          "#efefe6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing hero headline only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page h1 (Today greeting)."
+      },
+      "title": {
+        "displayName": "Sheet Title",
+        "purpose": "Section titles over a two-pixel ink rule."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All UI text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels."
+      },
+      "clock-xl": {
+        "displayName": "Clock XL",
+        "purpose": "Today's outreach count."
+      },
+      "clock-lg": {
+        "displayName": "Clock LG",
+        "purpose": "Lane numbers."
+      },
+      "clock-md": {
+        "displayName": "Clock MD",
+        "purpose": "Days-waited clock, counters, step numbers."
+      },
+      "clock-sm": {
+        "displayName": "Clock SM",
+        "purpose": "Column headers, captions and split-bar mark labels, uppercase."
+      }
+    },
+    "shadows": [],
+    "focus": [
+      {
+        "name": "focus-default",
+        "value": "outline: 2px solid #c2412a; outline-offset: 2px",
+        "purpose": "Every focusable element on paper or white."
+      },
+      {
+        "name": "focus-field",
+        "value": "outline: 2px solid #c2412a; outline-offset: 0; border-color: #c2412a",
+        "purpose": "Inputs."
+      },
+      {
+        "name": "focus-on-track",
+        "value": "outline-color: #fff",
+        "purpose": "Inside the track-red band or hero (.lane-band, .on-track)."
+      }
+    ],
+    "patterns": [
+      {
+        "name": "lane-band",
+        "value": "repeating-linear-gradient(90deg, rgb(255 255 255 / 0.45) 0 1px, transparent 1px 180px), 6px tall at the band's bottom edge",
+        "purpose": "Lane-line stripes under the track-red band."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state",
+        "value": "120ms ease-out",
+        "purpose": "Button background/color and field border transitions."
+      },
+      {
+        "name": "split-grow",
+        "value": "width 500ms ease-out",
+        "purpose": "Split bar length."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition/animation duration 0.01ms",
+        "purpose": "prefers-reduced-motion: reduce collapses all motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default secondary action: white, one-pixel ink border, 2px corners.",
+      "html": "<button class=\"ds-btn\">Snooze 3 days</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:2px;border:1px solid var(--color-ink,#141414);padding:6px 12px;font:600 13px/1.25 Barlow,system-ui,sans-serif;background:var(--color-card,#fff);color:var(--color-ink,#141414);transition:background-color 120ms ease-out,color 120ms ease-out;cursor:pointer}.ds-btn:hover{background:var(--color-paper,#f6f6f3)}.ds-btn:focus-visible{outline:2px solid var(--color-track,#c2412a);outline-offset:2px}.ds-btn:disabled{opacity:.45;cursor:not-allowed}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one action per lane, in ink.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">I followed up</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:2px;border:1px solid var(--color-ink,#141414);padding:6px 12px;font:600 13px/1.25 Barlow,system-ui,sans-serif;background:var(--color-card,#fff);color:var(--color-ink,#141414);transition:background-color 120ms ease-out,color 120ms ease-out;cursor:pointer}.ds-btn:hover{background:var(--color-paper,#f6f6f3)}.ds-btn:focus-visible{outline:2px solid var(--color-track,#c2412a);outline-offset:2px}.ds-btn:disabled{opacity:.45;cursor:not-allowed}.ds-btn-primary{background:#141414;color:#fff}.ds-btn-primary:hover{background:#2e2e2b}"
+    },
+    {
+      "name": "Track Button",
+      "kind": "button",
+      "refersTo": "button-track",
+      "description": "Large track-red call to action on paper (landing).",
+      "html": "<button class=\"ds-btn ds-btn-track ds-btn-lg\">Get started free</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:2px;border:1px solid var(--color-ink,#141414);padding:6px 12px;font:600 13px/1.25 Barlow,system-ui,sans-serif;background:var(--color-card,#fff);color:var(--color-ink,#141414);transition:background-color 120ms ease-out,color 120ms ease-out;cursor:pointer}.ds-btn:hover{background:var(--color-paper,#f6f6f3)}.ds-btn:focus-visible{outline:2px solid var(--color-track,#c2412a);outline-offset:2px}.ds-btn:disabled{opacity:.45;cursor:not-allowed}.ds-btn-track{background:#c2412a;border-color:#c2412a;color:#fff}.ds-btn-track:hover{background:#9c3120;border-color:#9c3120}.ds-btn-lg{padding:10px 18px;font-size:15px}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive action: red outline that fills on hover.",
+      "html": "<button class=\"ds-btn ds-btn-danger\">Delete contact</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:2px;border:1px solid var(--color-ink,#141414);padding:6px 12px;font:600 13px/1.25 Barlow,system-ui,sans-serif;background:var(--color-card,#fff);color:var(--color-ink,#141414);transition:background-color 120ms ease-out,color 120ms ease-out;cursor:pointer}.ds-btn:hover{background:var(--color-paper,#f6f6f3)}.ds-btn:focus-visible{outline:2px solid var(--color-track,#c2412a);outline-offset:2px}.ds-btn:disabled{opacity:.45;cursor:not-allowed}.ds-btn-danger{border-color:#c2412a;color:#c2412a}.ds-btn-danger:hover{background:#c2412a;color:#fff}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Text input with label; track-red focus ring at zero offset.",
+      "html": "<label class=\"ds-label\" for=\"ds-f\">Full name</label><input id=\"ds-f\" class=\"ds-field\" placeholder=\"Maya Chen\">",
+      "css": ".ds-label{display:block;margin-bottom:6px;font:600 14px/1.5 Barlow,system-ui,sans-serif;color:#141414}.ds-field{width:100%;border-radius:2px;border:1px solid #cfcfc8;background:#fff;padding:8px 12px;color:#141414;font:400 15px/1.5 Barlow,system-ui,sans-serif;caret-color:#c2412a;transition:border-color 120ms ease-out}.ds-field::placeholder{color:#75756e}.ds-field:hover{border-color:#a9a9a1}.ds-field:focus-visible{outline:2px solid #c2412a;outline-offset:0;border-color:#c2412a}"
+    },
+    {
+      "name": "Track Band Navigation",
+      "kind": "nav",
+      "refersTo": "nav-band",
+      "description": "Track-red top band with wordmark, nav, sign out and lane-line stripes.",
+      "html": "<nav class=\"ds-band\"><a class=\"ds-wordmark\" href=\"#\">Connect</a><a class=\"ds-nav ds-active\" href=\"#\">Today</a><a class=\"ds-nav\" href=\"#\">Contacts</a><button class=\"ds-out\">Sign out</button></nav>",
+      "css": ".ds-band{position:relative;display:flex;align-items:center;gap:32px;height:64px;padding:0 40px;background:#c2412a;color:#fff;font-family:Barlow,system-ui,sans-serif}.ds-band::after{content:\"\";position:absolute;left:0;right:0;bottom:0;height:6px;pointer-events:none;background:repeating-linear-gradient(90deg,rgb(255 255 255/.45) 0 1px,transparent 1px 180px)}.ds-wordmark{font:700 26px/1 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase;letter-spacing:.01em;color:#fff;text-decoration:none}.ds-nav{position:relative;display:flex;align-items:center;height:100%;font-size:15px;font-weight:600;color:#fff;text-decoration:none}.ds-nav:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}.ds-active::after{content:\"\";position:absolute;left:0;right:0;bottom:0;height:3px;background:#fff}.ds-out{margin-left:auto;background:none;border:0;color:#fff;font:500 14px Barlow,sans-serif;cursor:pointer}.ds-band :focus-visible{outline:2px solid #fff;outline-offset:2px}"
+    },
+    {
+      "name": "Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Ask kind, contact tag, or Coming later marker.",
+      "html": "<span class=\"ds-tag\">Referral</span> <span class=\"ds-lamp\">Reconnect due today</span>",
+      "css": ".ds-tag{display:inline-block;border-radius:2px;background:#f6f6f3;border:1px solid #cfcfc8;padding:1px 6px;font:500 12px/1.5 Barlow,system-ui,sans-serif;color:#141414}.ds-lamp{display:inline-block;border-radius:2px;background:rgb(240 168 30/.25);padding:2px 6px;font:600 12px/1.5 Barlow,system-ui,sans-serif;color:#7d5200}"
+    },
+    {
+      "name": "Heat Sheet Lane with Split Bar",
+      "kind": "custom",
+      "refersTo": "lane-overdue",
+      "description": "Signature: a ruled section title, then an overdue lane with number, ask, split bar on a shared 8-day scale past its 5-day mark, and the clock.",
+      "html": "<div class=\"ds-sheet\"><h2 class=\"ds-title\">Due today</h2><div class=\"ds-lane ds-over\"><span class=\"ds-num\">1</span><div><p class=\"ds-who\">Maya Chen <span>· Stripe</span></p><p class=\"ds-ask\"><span class=\"ds-tag\">Referral</span> SWE intern referral</p></div><div class=\"ds-split\"><div class=\"ds-trk\"></div><div class=\"ds-bar\" style=\"width:87.5%\"></div><div class=\"ds-mark\" style=\"left:62.5%\"><span>5d</span></div></div><p class=\"ds-clock\"><b>7d</b><small>2 days late</small></p></div></div>",
+      "css": ".ds-sheet{font-family:Barlow,system-ui,sans-serif;color:#141414;background:#f6f6f3;padding:16px}.ds-title{margin:0;padding-bottom:8px;border-bottom:2px solid #141414;font:700 22px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em}.ds-lane{display:grid;grid-template-columns:3rem minmax(0,1fr) 12rem 6.5rem;gap:20px;align-items:center;padding:16px 12px;border-bottom:1px solid #cfcfc8}.ds-over{background:#fbe9e5}.ds-num{font:700 44px/1 'Barlow Condensed',sans-serif;color:#c2412a;text-align:center;font-variant-numeric:tabular-nums}.ds-who{margin:0;font-size:17px;font-weight:600}.ds-who span{font-weight:400;color:#5c5c56}.ds-ask{margin:2px 0 0;font-size:14px}.ds-tag{border-radius:2px;background:#f6f6f3;border:1px solid #cfcfc8;padding:1px 6px;font-size:12px;font-weight:500}.ds-split{position:relative;height:20px;margin-top:16px}.ds-trk{position:absolute;left:0;right:0;top:8px;height:4px;background:#e3e3dc;background-image:repeating-linear-gradient(90deg,#cfcfc8 0 1px,transparent 1px 12.5%)}.ds-bar{position:absolute;left:0;top:6px;height:8px;background:#c2412a;transition:width 500ms ease-out}.ds-mark{position:absolute;top:0;width:1px;height:20px;background:#c2412a}.ds-mark span{position:absolute;top:-16px;transform:translateX(-50%);font:600 13px/1 'Barlow Condensed',sans-serif;color:#9c3120}.ds-clock{margin:0;text-align:right;color:#c2412a}.ds-clock b{display:block;font:700 30px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}.ds-clock small{display:block;margin-top:4px;font-size:12px;font-weight:600;color:#9c3120}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Heat Sheet",
+    "overview": "Connect is set like a track-meet heat sheet and timing board (direction seed 4bf91c7d745ec81d). Track red is the running surface: it owns the top band and the active, overdue lane as flat fields. Everything else is ink on cool infield paper, divided by one-pixel lane lines. Figures are timing numerals in condensed tabular type at four fixed sizes; states are marks on a line rather than badges or glows.\n\nThe density is a working sheet, not a dashboard of cards. Sections have no boxes: a condensed caps title sits over a two-pixel ink rule, and rows below are ruled by one-pixel lines. The one distinctive graphic is the split bar, whose length is exactly the days an ask has waited against its follow-up mark. The system is light only; heat sheets are printed.\n\nThe world lives in the form, never in the words. Copy stays plain, direct and non-gamified (\"Nothing due today\", \"I followed up\"): no race metaphors in labels, no confetti, badges, points or mascots.",
+    "keyCharacteristics": [
+      "Flat track-red fields for the top band, landing hero and overdue lanes; no gradients, no shadows.",
+      "Ink on paper; one-pixel lane lines carry all division; corners at 2px at most.",
+      "Barlow Condensed tabular numerals at four clock sizes; Barlow for UI text.",
+      "Amber and green are lamps with one meaning each, never decoration.",
+      "The split bar is the signature: one shared day scale per sheet."
+    ],
+    "rules": [
+      {
+        "name": "The Solid White Rule",
+        "body": "Text and icons on track red are solid white (#fff). No opacity, no tinted white, ever.",
+        "section": "colors"
+      },
+      {
+        "name": "The Deep on Tint Rule",
+        "body": "Small red text on the track tint uses Deep Track, not Track Red. Track Red is for large clock figures and marks.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lamp Rule",
+        "body": "Amber means due; green means done or won. Neither is used for anything else, and neither is decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quiet Bar Rule",
+        "body": "Data bars that have not met their goal use Quiet Bar (3:1 on paper), not Soft Line; a bar must stay visible as data.",
+        "section": "colors"
+      },
+      {
+        "name": "The Four Clocks Rule",
+        "body": "Every figure that counts something is set in Barlow Condensed tabular at one of the four clock sizes. No other numeral sizes.",
+        "section": "typography"
+      },
+      {
+        "name": "The Wordmark Rule",
+        "body": "Until a mark exists, the wordmark is the word \"Connect\" in condensed caps at 26px, in whatever color surrounds it (white on the band).",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Field Rule",
+        "body": "Track red and the tints are flat fields owning a whole region (band, hero, lane). The only pattern is the lane-band: one-pixel white rules every 180px at 45% in the band's bottom 6px.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** set text on track red in solid white (#fff).",
+      "**Do** use Deep Track (#9c3120) for small red text on the track tint.",
+      "**Do** keep the focus ring a two-pixel track-red outline, switching to white inside the track band or hero (lane-band, on-track).",
+      "**Do** draw under-goal data bars in Quiet Bar (#87877f), never Soft Line.",
+      "**Do** put every split bar on a sheet on one shared day scale, at least seven days wide.",
+      "**Do** divide with one-pixel lane lines and head sections with condensed caps over a two-pixel ink rule.",
+      "**Do** draw icons as authored inline SVG at a 2px stroke in currentColor.",
+      "**Do** keep copy plain and non-gamified, in the product's own words (ask, follow-up, contact, Today)."
+    ],
+    "donts": [
+      "**Don't** put one-sided accent stripes on rows, cards or alerts; an overdue lane is a full tint field, not an edge.",
+      "**Don't** put kickers or eyebrow labels above headings.",
+      "**Don't** use Unicode glyphs (arrows, checks, stars) as icons.",
+      "**Don't** carry track-meet vocabulary into UI copy (lanes, heats, races, laps, splits); the world is visual only.",
+      "**Don't** add shadows, gradients, or radius above 2px.",
+      "**Don't** use amber or green for anything but due and done.",
+      "**Don't** add a dark theme; the system is light only."
+    ]
+  }
+}
