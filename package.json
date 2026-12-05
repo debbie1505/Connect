@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:push:dev": "supabase db push --remote=qxyxgdbkjjnedwjgymsr",
+    "db:push:prod": "supabase db push --remote=gjqinjagmfuppufydbdd",
+    "db:status": "supabase migration list --remote=qxyxgdbkjjnedwjgymsr && supabase migration list --remote=gjqinjagmfuppufydbdd"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -27,6 +30,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "supabase": "^3.5.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"
