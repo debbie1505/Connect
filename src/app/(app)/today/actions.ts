@@ -3,33 +3,15 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { addDays } from "@/lib/dates";
-import { applyAskOp, ASK_KINDS, ASK_KIND_LABEL, type AskOp } from "@/lib/asks";
+import { applyAskOp, ASK_KIND_LABEL, type AskOp } from "@/lib/asks";
+import { quickAddSchema } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
 import { userNow } from "@/lib/user-day";
 
 // Every action re-validates its input: a server action is a public HTTP endpoint, and the form's
 // own checks can be skipped. RLS stops cross-user writes no matter what; Zod stops bad data.
 
-const optionalText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .transform((s) => s || null);
-
-// ─── Quick add ────────────────────────────────────────────────────────────────
-
 export type QuickAddState = { status: "idle" | "success" | "error"; message?: string };
-
-const quickAddSchema = z.object({
-  full_name: z.string().trim().min(1, "Enter a name.").max(200),
-  company: optionalText(200),
-  role: optionalText(200),
-  how_met: optionalText(500),
-  cadence_days: z.enum(["", "14", "30", "60", "90", "180"]).transform((v) => (v ? Number(v) : null)),
-  ask_kind: z.enum(["", ...ASK_KINDS]),
-  ask_detail: optionalText(250),
-});
 
 export async function quickAddContact(_prev: QuickAddState, formData: FormData): Promise<QuickAddState> {
   const parsed = quickAddSchema.safeParse(Object.fromEntries(formData));
