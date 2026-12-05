@@ -6,7 +6,7 @@ import { sanitizeSearch } from "@/lib/schemas";
 import { GrowHeader } from "../grow-header";
 import { CompanyLookup } from "../queue";
 
-export const metadata: Metadata = { title: "Find warm paths · Grow · Connect" };
+export const metadata: Metadata = { title: "Find warm paths · Grow · Conexus" };
 
 export default function FindPage({ searchParams }: PageProps<"/grow/find">) {
   return (

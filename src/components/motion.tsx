@@ -1,6 +1,6 @@
 import { ViewTransition, type ReactNode } from "react";
 
-// Motion in Connect explains one thing: a list changed because you acted on it. Every animation
+// Motion in Conexus explains one thing: a list changed because you acted on it. Every animation
 // here is keyed to the "row-action" transition type, which RowForm and Undo add to their
 // transitions, so navigations, streaming and refreshes stay instant. CSS lives in globals.css
 // (search "view transitions").

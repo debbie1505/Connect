@@ -28,7 +28,7 @@ export function prevStepHref(id: StepId): string | null {
   return prev ? `/welcome?step=${prev.id}` : null;
 }
 
-/** What people use Connect for. Stored in profiles.goals; AI drafts read them. */
+/** What people use Conexus for. Stored in profiles.goals; AI drafts read them. */
 export const GOALS = [
   { value: "job_search", label: "Find a job or internship", hint: "Referrals, intros and coffee chats" },
   { value: "mentorship", label: "Find mentors", hint: "People a few steps ahead of you" },

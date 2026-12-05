@@ -1,4 +1,4 @@
-# Connect
+# Conexus
 
 Your whole professional network in one place: contacts, every interaction, the asks you're working on (referrals, intros, advice) and a daily plan for growing your network, with AI that drafts the messages.
 

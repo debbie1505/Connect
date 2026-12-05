@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ImportForm } from "./import-form";
 
-export const metadata: Metadata = { title: "Import from LinkedIn · Connect" };
+export const metadata: Metadata = { title: "Import from LinkedIn · Conexus" };
 
 export default function ImportPage() {
   return (
@@ -43,7 +43,7 @@ export default function ImportPage() {
           </li>
         </ol>
         <p className="mt-3 text-xs text-muted">
-          Connect never asks for your LinkedIn password and never scrapes LinkedIn. You stay in control of what you
+          Conexus never asks for your LinkedIn password and never scrapes LinkedIn. You stay in control of what you
           share.
         </p>
       </section>

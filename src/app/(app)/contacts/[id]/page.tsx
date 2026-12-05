@@ -25,7 +25,7 @@ import { deleteContact, deleteInteraction } from "../actions";
 import { AddAskForm, EditAsk, LogInteractionForm } from "./forms";
 import { Deadline } from "@/components/deadline";
 
-export const metadata: Metadata = { title: "Contact · Connect" };
+export const metadata: Metadata = { title: "Contact · Conexus" };
 
 type Contact = {
   id: string;

@@ -11,7 +11,7 @@ import { ABOUT_SYSTEM, aboutPrompt, clip, type OwnProfile } from "./prompts";
 
 // "About you" from one pasted link: look up the user's own LinkedIn profile through Village, and
 // have Claude write their headline and blurb from it. Sends to Claude: the profile's name, headline,
-// location, last 5 jobs and 3 schools, plus the user's goals in Connect. Nothing from their contacts.
+// location, last 5 jobs and 3 schools, plus the user's goals in Conexus. Nothing from their contacts.
 //
 // Why a link and not their email: Village's lookup by email isn't open to "Sign in with Village"
 // apps (it answers 403 insufficient_scope), and it would send the email on to a third party.

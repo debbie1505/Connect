@@ -1,5 +1,5 @@
 ---
-name: Connect
+name: Conexus
 description: One hub for a professional network, in a clean, category-standard product look.
 colors:
   bg: "#fafafa"
@@ -176,13 +176,13 @@ components:
     textColor: "{colors.ink}"
 ---
 
-# Design System: Connect
+# Design System: Conexus
 
 ## Overview
 
 **Creative North Star: "The Quiet Workbench"**
 
-Connect looks like an established, trustworthy product in its category: the familiar SaaS grammar of Linear, Attio or Notion, used plainly. Neutral zinc surfaces carry almost everything. A near-white page ground holds white cards with hairline borders and a barely-there shadow; ink text sits on them, muted grey carries the secondary line. One indigo accent marks what you can act on and where you are. Red, amber and green appear only when a row has a state that needs them.
+Conexus looks like an established, trustworthy product in its category: the familiar SaaS grammar of Linear, Attio or Notion, used plainly. Neutral zinc surfaces carry almost everything. A near-white page ground holds white cards with hairline borders and a barely-there shadow; ink text sits on them, muted grey carries the secondary line. One indigo accent marks what you can act on and where you are. Red, amber and green appear only when a row has a state that needs them.
 
 The app feels open rather than packed: each page does one job, in a single centred column with generous space between cards, and a page that grows a second job splits it into tabs. Cards are titled, and their lists run edge to edge, ruled by one-pixel dividers. Type is Inter throughout, at a small set of sizes, with tabular figures wherever numbers line up. There is no themed concept, no novelty metaphor and no decorative flourish: the product earns trust by being familiar and calm.
 
@@ -334,7 +334,7 @@ Standard, compact and quiet; the primary is the only filled colour in a row of a
 - **Phone:** the same items in a horizontal top bar; sign out keeps its icon and hides its label below sm.
 
 ### AI features
-Drafts, the brief before a call, and "Where to start" share one pattern (components/ai.tsx). Nothing goes to Claude until the user presses a button. Under every AI button: "N of 20 AI uses left today" and a "What's sent to Claude?" disclosure that lists the exact fields. Drafts land in an editable textarea with Copy; Connect never sends a message for the user. A connection note shows a live "n / 300" count that turns Red Ink past LinkedIn's limit. No sparkle icons or gradient "AI" styling: AI buttons are ordinary outlined buttons (the draft panel's Write draft is filled, because the user opened the panel to do exactly that). Today and Grow rows link into drafts with a text link ("Draft it", "Draft a check-in") or a ghost button, so rows don't gain another button.
+Drafts, the brief before a call, and "Where to start" share one pattern (components/ai.tsx). Nothing goes to Claude until the user presses a button. Under every AI button: "N of 20 AI uses left today" and a "What's sent to Claude?" disclosure that lists the exact fields. Drafts land in an editable textarea with Copy; Conexus never sends a message for the user. A connection note shows a live "n / 300" count that turns Red Ink past LinkedIn's limit. No sparkle icons or gradient "AI" styling: AI buttons are ordinary outlined buttons (the draft panel's Write draft is filled, because the user opened the panel to do exactly that). Today and Grow rows link into drafts with a text link ("Draft it", "Draft a check-in") or a ghost button, so rows don't gain another button.
 
 ### Due List Row
 The core row of Today: a 36px indigo-wash avatar with initials; name (medium, linked) with company in muted; a status badge at the right (under the name on phones); a kind tag and the ask title; a muted "Next:" line with plain timing ("Asked 7 days ago · follow up after 5 days"); then a row of buttons led by one primary.
@@ -358,7 +358,7 @@ The core row of Today: a 36px indigo-wash avatar with initials; name (medium, li
 ### Don't:
 - **Don't** add a second brand colour, gradients or decorative tints.
 - **Don't** ship dark mode or dark sections.
-- **Don't** introduce a themed or novelty concept (track meets, games, metaphors in the visuals or copy); Connect looks like a standard product.
+- **Don't** introduce a themed or novelty concept (track meets, games, metaphors in the visuals or copy); Conexus looks like a standard product.
 - **Don't** present planned features as available.
 - **Don't** invent metrics, user counts, logos or testimonials.
 - **Don't** use uppercase tracked eyebrows or labels above headings.

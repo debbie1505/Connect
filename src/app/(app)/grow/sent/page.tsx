@@ -4,7 +4,7 @@ import { SkeletonRows } from "@/components/ui";
 import { GrowHeader } from "../grow-header";
 import { RequestedTargets } from "../queue";
 
-export const metadata: Metadata = { title: "Request sent · Grow · Connect" };
+export const metadata: Metadata = { title: "Request sent · Grow · Conexus" };
 
 export default function SentPage() {
   return (

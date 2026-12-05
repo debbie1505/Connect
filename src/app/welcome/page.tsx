@@ -115,7 +115,7 @@ async function StepYou() {
 
   return (
     <>
-      <StepHeader title="Welcome to Connect">
+      <StepHeader title="Welcome to Conexus">
         A few quick questions, then we&apos;ll set up Today so you know exactly who to reach out to first.
       </StepHeader>
       <ActionForm action={saveBasics} className="card flex flex-col gap-8 p-6 sm:p-8">
@@ -252,7 +252,7 @@ async function StepNetwork() {
     return (
       <>
         <StepHeader title="Your network is in">
-          You have <span className="tabular-nums">{count.toLocaleString()}</span> {count === 1 ? "contact" : "contacts"} in Connect. Next, choose who
+          You have <span className="tabular-nums">{count.toLocaleString()}</span> {count === 1 ? "contact" : "contacts"} in Conexus. Next, choose who
           to reach out to first.
         </StepHeader>
         <Footer step="network">
@@ -267,7 +267,7 @@ async function StepNetwork() {
   return (
     <>
       <StepHeader title="Bring in your LinkedIn connections">
-        Import everyone at once: names, companies, roles and when you connected. Connect never asks for your LinkedIn password.
+        Import everyone at once: names, companies, roles and when you connected. Conexus never asks for your LinkedIn password.
       </StepHeader>
       <section aria-labelledby="get-file" className="card p-6 sm:p-8">
         <h2 id="get-file" className="section-title">
@@ -351,7 +351,7 @@ async function StepPeople() {
             id="ask_deadline"
             type="date"
             className="field w-48"
-            hint={<p className="text-sm text-muted">When the application closes, for example. Connect reminds you early enough.</p>}
+            hint={<p className="text-sm text-muted">When the application closes, for example. Conexus reminds you early enough.</p>}
           />
           <Footer step="people" skip={skip}>
             <SubmitButton pendingLabel="Adding…" className="btn btn-primary btn-lg">

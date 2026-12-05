@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { PageHeader, SkeletonRows } from "@/components/ui";
 import { Recent } from "../today/sections";
 
-export const metadata: Metadata = { title: "Activity · Connect" };
+export const metadata: Metadata = { title: "Activity · Conexus" };
 
 const PER_PAGE = 50;
 

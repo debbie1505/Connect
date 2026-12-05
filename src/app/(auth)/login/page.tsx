@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Alert } from "@/components/form";
 import { LoginForms } from "./login-forms";
 
-export const metadata: Metadata = { title: "Sign in · Connect" };
+export const metadata: Metadata = { title: "Sign in · Conexus" };
 
 // The heading is static and prerendered; only the part that reads the URL renders per request.
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
@@ -13,7 +13,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Sign in</h1>
         <p className="mt-1 text-sm text-muted">
-          New to Connect?{" "}
+          New to Conexus?{" "}
           <Link href="/signup" className="link">
             Create an account
           </Link>

@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { userNow } from "@/lib/user-day";
 import { touchContact, updateAsk } from "../actions";
 
-export const metadata: Metadata = { title: "Did you do it? · Connect" };
+export const metadata: Metadata = { title: "Did you do it? · Conexus" };
 
 // Where the morning email's "I did it" links land. Opening the link changes nothing (mail apps and
 // link scanners open links on their own): the user confirms with a button here.

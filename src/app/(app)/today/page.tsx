@@ -7,7 +7,7 @@ import { SortNetwork } from "./sort-network";
 import { WhereToStart } from "./where-to-start";
 import { AllDone, DueAsks, GettingStarted, Greeting, Outreach, OutreachSummary, Reconnect } from "./sections";
 
-export const metadata: Metadata = { title: "Today · Connect" };
+export const metadata: Metadata = { title: "Today · Conexus" };
 
 // Today answers one question: what do I do now? Deadlines first (asks that are due, then people to
 // check in with), then today's outreach. Everything else lives on its own tab.

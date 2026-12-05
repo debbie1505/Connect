@@ -1,6 +1,6 @@
 // Pure helpers for Village data: no network, no secrets, so they are unit-tested.
 
-/** One warm intro path, trimmed to what Connect shows (and stores in targets.village_paths). */
+/** One warm intro path, trimmed to what Conexus shows (and stores in targets.village_paths). */
 export type VillagePath = {
   /** The person who can introduce you. */
   name: string;
@@ -30,7 +30,7 @@ type RawPath = {
 const fullName = (p: Profile) => `${p.first_name} ${p.last_name}`.trim();
 const text = (s: string | null | undefined, max = 300) => (s?.trim() ? s.trim().slice(0, max) : null);
 
-/** Village's person-paths answer → the few paths Connect shows, strongest first (Village's order). */
+/** Village's person-paths answer → the few paths Conexus shows, strongest first (Village's order). */
 export function compactPaths(raw: { count: number; paths: RawPath[] } | null, keep = 3): SavedPaths {
   if (!raw) return { count: 0, paths: [] };
   const paths = raw.paths.slice(0, keep).map((p): VillagePath => {

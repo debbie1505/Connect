@@ -16,13 +16,13 @@ The job: turn a scattered network into a short, concrete list of what to do toda
 
 ## Product Purpose
 
-Connect is one hub for a professional network: every person, every touchpoint, every ask, and a daily plan for growing the network. It replaces the fragmented mix of LinkedIn, spreadsheets, notes apps and memory.
+Conexus is one hub for a professional network: every person, every touchpoint, every ask, and a daily plan for growing the network. It replaces the fragmented mix of LinkedIn, spreadsheets, notes apps and memory.
 
-Success means a user opens Connect daily, works through Today in a few minutes, and gets the referrals and introductions they asked for because their follow-ups went out on time.
+Success means a user opens Conexus daily, works through Today in a few minutes, and gets the referrals and introductions they asked for because their follow-ups went out on time.
 
 ## Positioning
 
-Three things together define Connect against LinkedIn, spreadsheets and personal CRMs (Dex, Folk):
+Three things together define Conexus against LinkedIn, spreadsheets and personal CRMs (Dex, Folk):
 
 1. **It tells you what to do today.** The Today page is a coach, not a database: asks that are due, people to reconnect with, and a daily outreach goal with a streak.
 2. **Asks are a pipeline.** A referral, intro, advice, partnership or hire request is tracked from the first message to the thank-you, with polite follow-up timing built in (wait 5 days, then a week, at most two follow-ups, then close gracefully).
@@ -32,7 +32,7 @@ Three things together define Connect against LinkedIn, spreadsheets and personal
 
 - Daily ritual: a short session (the "daily hour", or less) working through Today: send due asks, follow up, reconnect, log outreach counts.
 - Logging happens right after real-world moments, often on a phone: a coffee chat, a career fair, an event, a call.
-- Data comes in through the user's own LinkedIn data export (`Connections.csv`), quick add, or the full contact form. Connect never asks for LinkedIn credentials and never scrapes LinkedIn.
+- Data comes in through the user's own LinkedIn data export (`Connections.csv`), quick add, or the full contact form. Conexus never asks for LinkedIn credentials and never scrapes LinkedIn.
 - The product grew out of the founder's own referral-tracking page, used during a Summer 2027 internship search.
 
 ## Capabilities and Constraints
@@ -54,7 +54,7 @@ Three things together define Connect against LinkedIn, spreadsheets and personal
 
 ## Brand Commitments
 
-- Name: **Connect**.
+- Name: **Conexus**.
 - Voice so far: plain, direct, encouraging; short sentences; speaks to "you"; no jargon ("Nothing due today", "Met someone? Save them now.").
 - No logo yet. Visual direction (decided 2026-12-04): a professional, modern product look in the category standard (clean neutrals, one accent colour, familiar app patterns); no themed or novelty visual concept.
 
@@ -69,7 +69,7 @@ Three things together define Connect against LinkedIn, spreadsheets and personal
 2. **Never drop a thread.** Follow-ups, reconnects and thank-yous are scheduled for the user, so remembering isn't their job.
 3. **Respect the people in the network.** Polite follow-up limits, no spam tactics, no scraping; the user's contacts are treated as people, not leads.
 4. **Fast in the moment.** Logging a conversation or adding a person takes seconds, including on a phone.
-5. **Looks legit.** Connect should feel like an established, trustworthy product: a clean, modern, conventional interface people already know how to use. It is not a design showcase.
+5. **Looks legit.** Conexus should feel like an established, trustworthy product: a clean, modern, conventional interface people already know how to use. It is not a design showcase.
 
 ## Accessibility & Inclusion
 

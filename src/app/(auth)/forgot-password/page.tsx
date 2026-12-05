@@ -18,7 +18,7 @@ export default function ForgotPasswordPage() {
       </div>
       {state.status === "success" ? (
         <Alert tone="success">
-          If <strong>{state.email}</strong> has a Connect account, a reset link is on its way. Open
+          If <strong>{state.email}</strong> has a Conexus account, a reset link is on its way. Open
           it in this browser.
         </Alert>
       ) : (

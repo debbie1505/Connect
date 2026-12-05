@@ -59,7 +59,7 @@ export default function Home() {
             Your whole professional network, in one place.
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-muted text-pretty">
-            Stop managing relationships across LinkedIn, your inbox, spreadsheets and memory. Connect keeps track of who
+            Stop managing relationships across LinkedIn, your inbox, spreadsheets and memory. Conexus keeps track of who
             you know, what you discussed, and who to reach out to next.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -115,7 +115,7 @@ export default function Home() {
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl items-center gap-2 px-5 py-6 text-sm text-muted sm:px-8">
           <LogoMark className="size-5" />
-          Connect
+          Conexus
         </div>
       </footer>
     </div>
