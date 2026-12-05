@@ -17,7 +17,7 @@ export default function SignupPage() {
   if (state.status === "success") {
     return (
       <>
-        <h1 className="text-2xl font-semibold">Confirm your email</h1>
+        <h1 className="display text-[2.75rem] leading-none text-balance">Confirm your email</h1>
         <Alert tone="success">
           We sent a confirmation link to <strong>{state.email}</strong>. Open it in this browser to
           finish creating your account.
@@ -33,10 +33,10 @@ export default function SignupPage() {
   return (
     <>
       <div>
-        <h1 className="text-2xl font-semibold">Create your account</h1>
-        <p className="mt-1 text-sm opacity-70">
+        <h1 className="display text-[2.75rem] leading-none text-balance">Create your account</h1>
+        <p className="mt-1 text-sm text-muted">
           Already have one?{" "}
-          <Link href="/login" className="text-indigo-600 hover:underline">
+          <Link href="/login" className="text-track hover:underline">
             Sign in
           </Link>
         </p>
@@ -70,11 +70,11 @@ export default function SignupPage() {
           onValueChange={setPassword}
         />
         <PasswordField id="confirm" label="Confirm password" autoComplete="new-password" onValueChange={setConfirm} />
-        {mismatch && <p className="-mt-2 text-sm text-red-600">The passwords don&apos;t match.</p>}
+        {mismatch && <p className="-mt-2 text-sm text-track">The passwords don&apos;t match.</p>}
         <button type="submit" disabled={pending || !ready} className={buttonClass}>
           {pending ? "Creating account…" : "Create account"}
         </button>
-        <p className="text-xs opacity-60">
+        <p className="text-xs text-muted">
           We also check new passwords against known data breaches. Only a short, anonymous fragment
           of a hash leaves our server, never your password.
         </p>

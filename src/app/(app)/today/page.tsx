@@ -10,13 +10,13 @@ export const metadata: Metadata = { title: "Today · Connect" };
 // The layout's boundary isn't enough: on client navigation only the page re-renders, below it.
 export default function TodayPage() {
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <header>
         <Suspense
           fallback={
             <>
-              <p className="text-sm opacity-60">&nbsp;</p>
-              <h1 className="mt-1 text-2xl font-semibold">Today</h1>
+              <h1 className="display text-[2.75rem] leading-none">Today</h1>
+              <p className="mt-2 text-muted">&nbsp;</p>
             </>
           }
         >
@@ -28,16 +28,11 @@ export default function TodayPage() {
         <GettingStarted />
       </Suspense>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="space-y-8">
-          <Section title="Due today" hint="Asks to send and follow-ups that are due.">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+        <div className="space-y-12">
+          <Section title="Due today" hint="Asks to send and follow-ups on the clock.">
             <Suspense fallback={<SkeletonRows rows={3} />}>
               <DueAsks />
-            </Suspense>
-          </Section>
-          <Section title="Reconnect" hint="People you planned to keep in touch with.">
-            <Suspense fallback={<SkeletonRows />}>
-              <Reconnect />
             </Suspense>
           </Section>
           <Section title="Recent activity">
@@ -47,10 +42,15 @@ export default function TodayPage() {
           </Section>
         </div>
 
-        <aside className="space-y-8" aria-label="Outreach and quick add">
+        <aside className="space-y-12" aria-label="Outreach, reconnect and quick add">
           <Section title="Today's outreach" hint="Requests and messages you sent.">
             <Suspense fallback={<SkeletonRows rows={3} />}>
               <Outreach />
+            </Suspense>
+          </Section>
+          <Section title="Reconnect" hint="People you planned to keep in touch with.">
+            <Suspense fallback={<SkeletonRows />}>
+              <Reconnect />
             </Suspense>
           </Section>
           <Section title="Quick add" hint="Met someone? Save them now.">

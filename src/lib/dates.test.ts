@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyAskOp, nextStepLabel } from "./asks";
+import { applyAskOp, laneSplit, nextStepLabel } from "./asks";
 import { addDays, dayIn, daysBetween, describeAgo, describeDue, greeting, hourIn, isValidTimeZone, streak } from "./dates";
 
 describe("days", () => {
@@ -84,5 +84,26 @@ describe("ask state machine", () => {
     expect(nextStepLabel(planned)).toBe("Send the ask");
     expect(nextStepLabel({ status: "asked", follow_ups: 0 })).toBe("Follow up");
     expect(nextStepLabel({ status: "following_up", follow_ups: 2 })).toMatch(/Close it/);
+  });
+});
+
+describe("laneSplit", () => {
+  const today = "2026-12-04";
+  it("counts days waited against the 5-day mark after an ask", () => {
+    // asked on Dec 1 → next action Dec 6
+    expect(laneSplit({ status: "asked", follow_ups: 0, next_action_on: "2026-12-06" }, today)).toEqual({ waited: 3, mark: 5, over: 0 });
+  });
+  it("reports days over the mark", () => {
+    expect(laneSplit({ status: "asked", follow_ups: 0, next_action_on: "2026-12-02" }, today)).toEqual({ waited: 7, mark: 5, over: 2 });
+  });
+  it("uses the 7-day mark after a follow-up", () => {
+    expect(laneSplit({ status: "following_up", follow_ups: 1, next_action_on: "2026-12-04" }, today)).toEqual({ waited: 7, mark: 7, over: 0 });
+  });
+  it("treats unsent asks as zero on the clock", () => {
+    expect(laneSplit({ status: "planned", follow_ups: 0, next_action_on: "2026-12-04" }, today)).toEqual({ waited: 0, mark: 0, over: 0 });
+    expect(laneSplit({ status: "planned", follow_ups: 0, next_action_on: "2026-12-01" }, today).over).toBe(3);
+  });
+  it("never goes negative after a long snooze", () => {
+    expect(laneSplit({ status: "asked", follow_ups: 0, next_action_on: "2026-12-20" }, today).waited).toBe(0);
   });
 });

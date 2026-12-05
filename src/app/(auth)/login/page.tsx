@@ -11,10 +11,10 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <>
       <div>
-        <h1 className="text-2xl font-semibold">Sign in</h1>
-        <p className="mt-1 text-sm opacity-70">
+        <h1 className="display text-[2.75rem] leading-none text-balance">Sign in</h1>
+        <p className="mt-1 text-sm text-muted">
           New to Connect?{" "}
-          <Link href="/signup" className="text-indigo-600 hover:underline">
+          <Link href="/signup" className="text-track hover:underline">
             Create an account
           </Link>
         </p>
