@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Edit contact · Connect" };
 export default function EditContactPage({ params }: PageProps<"/contacts/[id]/edit">) {
   return (
     <div className="space-y-6">
-      <Suspense fallback={<div aria-hidden className="h-96 animate-pulse rounded-xs bg-line-soft" />}>
+      <Suspense fallback={<div aria-hidden className="h-96 animate-pulse rounded-lg bg-subtle" />}>
         <EditContact params={params} />
       </Suspense>
     </div>
@@ -35,10 +35,10 @@ async function EditContact({ params }: Pick<PageProps<"/contacts/[id]/edit">, "p
   return (
     <>
       <div>
-        <Link href={`/contacts/${c.id}`} className="text-sm text-track hover:underline">
+        <Link href={`/contacts/${c.id}`} className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-ink">
           <ArrowLeft /> {c.full_name}
         </Link>
-        <h1 className="mt-2 display text-[2.75rem] leading-none text-balance">Edit contact</h1>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Edit contact</h1>
       </div>
       <ContactForm
         // bind() fixes the id on the server: the browser can't swap in a different contact.

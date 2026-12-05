@@ -19,10 +19,10 @@ export function Field({ label, id, hint, ...props }: ComponentProps<"input"> & {
 export function Alert({ tone, children }: { tone: "error" | "success"; children: ReactNode }) {
   const styles =
     tone === "error"
-      ? "border-track bg-track-tint text-track-deep"
-      : "border-win bg-win-tint text-win";
+      ? "border-danger/25 bg-danger-soft text-danger-ink"
+      : "border-success bg-success-soft text-success";
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={`rounded-xs border p-3 text-sm font-medium ${styles}`}>
+    <div role={tone === "error" ? "alert" : "status"} className={`rounded-lg border p-3 text-sm font-medium ${styles}`}>
       {children}
     </div>
   );

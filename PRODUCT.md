@@ -56,7 +56,7 @@ Three things together define Connect against LinkedIn, spreadsheets and personal
 
 - Name: **Connect**.
 - Voice so far: plain, direct, encouraging; short sentences; speaks to "you"; no jargon ("Nothing due today", "Met someone? Save them now.").
-- No logo or visual identity exists yet.
+- No logo yet. Visual direction (decided 2026-12-04): a professional, modern product look in the category standard (clean neutrals, one accent colour, familiar app patterns); no themed or novelty visual concept.
 
 ## Evidence on Hand
 
@@ -69,7 +69,7 @@ Three things together define Connect against LinkedIn, spreadsheets and personal
 2. **Never drop a thread.** Follow-ups, reconnects and thank-yous are scheduled for the user, so remembering isn't their job.
 3. **Respect the people in the network.** Polite follow-up limits, no spam tactics, no scraping; the user's contacts are treated as people, not leads.
 4. **Fast in the moment.** Logging a conversation or adding a person takes seconds, including on a phone.
-5. **Built to be shown.** Connect is also a portfolio piece; quality, accessibility and polish are part of the product.
+5. **Looks legit.** Connect should feel like an established, trustworthy product: a clean, modern, conventional interface people already know how to use. It is not a design showcase.
 
 ## Accessibility & Inclusion
 

@@ -10,10 +10,10 @@ export default function NewContactPage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/contacts" className="text-sm text-track hover:underline">
+        <Link href="/contacts" className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-ink">
           <ArrowLeft /> Contacts
         </Link>
-        <h1 className="mt-2 display text-[2.75rem] leading-none text-balance">Add contact</h1>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Add contact</h1>
       </div>
       <ContactForm action={createContact} defaults={{ cadence_days: "60" }} submitLabel="Save contact" cancelHref="/contacts" />
     </div>

@@ -82,7 +82,7 @@ export function nextStepLabel(ask: AskState): string {
   return ask.follow_ups === 0 ? "Follow up" : `Follow up again (${ask.follow_ups} sent)`;
 }
 
-export type LaneSplit = {
+export type WaitStatus = {
   /** Days the ask has been waiting since it was sent (or 0 if it hasn't been sent yet). */
   waited: number;
   /** Days it should wait before the next follow-up: 5 after the ask, 7 after a follow-up, 0 if unsent. */
@@ -92,11 +92,11 @@ export type LaneSplit = {
 };
 
 /**
- * The heat-sheet split: how long an ask has been on the clock against its follow-up mark.
+ * How long an ask has been waiting for a reply, against the wait before the next follow-up is due.
  * Derived from next_action_on, which applyAskOp sets to "sent day + wait": waited = wait − days left.
  * A snooze pushes next_action_on later, so waited can drop below zero; it's clamped.
  */
-export function laneSplit(ask: { status: AskStatus; follow_ups: number; next_action_on: Day }, today: Day): LaneSplit {
+export function waitStatus(ask: { status: AskStatus; follow_ups: number; next_action_on: Day }, today: Day): WaitStatus {
   const daysLeft = daysBetween(today, ask.next_action_on);
   if (ask.status === "planned") {
     return { waited: 0, mark: 0, over: Math.max(0, -daysLeft) };

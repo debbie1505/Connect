@@ -47,10 +47,10 @@ type Ask = {
 export default function ContactPage({ params }: PageProps<"/contacts/[id]">) {
   return (
     <div className="space-y-6">
-      <Link href="/contacts" className="text-sm text-track hover:underline">
+      <Link href="/contacts" className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-ink">
         <ArrowLeft /> Contacts
       </Link>
-      <Suspense fallback={<div aria-hidden className="h-96 animate-pulse rounded-xs bg-line-soft" />}>
+      <Suspense fallback={<div aria-hidden className="h-96 animate-pulse rounded-lg bg-subtle" />}>
         <ContactDetail params={params} />
       </Suspense>
     </div>
@@ -86,22 +86,22 @@ async function ContactDetail({ params }: Pick<PageProps<"/contacts/[id]">, "para
   const closedAsks = (asks ?? []).filter((a) => a.closed_at);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="display text-[2.75rem] leading-none text-balance">{contact.full_name}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{contact.full_name}</h1>
           {(contact.role || contact.company) && (
             <p className="mt-1 text-muted">{[contact.role, contact.company].filter(Boolean).join(" at ")}</p>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
             {contact.linkedin_url && (
               // rel=noopener noreferrer: the new tab can't control this one or see where it came from.
-              <a href={contact.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-track hover:underline">
+              <a href={contact.linkedin_url} target="_blank" rel="noopener noreferrer" className="link">
                 LinkedIn <ExternalLink />
               </a>
             )}
             {contact.email && (
-              <a href={`mailto:${contact.email}`} className="text-track hover:underline">
+              <a href={`mailto:${contact.email}`} className="link">
                 {contact.email}
               </a>
             )}
@@ -109,7 +109,7 @@ async function ContactDetail({ params }: Pick<PageProps<"/contacts/[id]">, "para
               <Link
                 key={t}
                 href={`/contacts?q=${encodeURIComponent(t)}`}
-                className="rounded-xs bg-line-soft px-1.5 py-0.5 text-xs hover:bg-paper"
+                className="rounded-lg bg-subtle px-1.5 py-0.5 text-xs hover:bg-subtle"
               >
                 {t}
               </Link>
@@ -121,8 +121,8 @@ async function ContactDetail({ params }: Pick<PageProps<"/contacts/[id]">, "para
         </Link>
       </header>
 
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="space-y-12">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="space-y-6">
           <Card title="Asks" hint="Referrals, intros or advice you want from them.">
             {openAsks.length > 0 && (
               <ul className="mb-5 divide-y divide-line">
@@ -133,7 +133,7 @@ async function ContactDetail({ params }: Pick<PageProps<"/contacts/[id]">, "para
                         <Badge>{ASK_KIND_LABEL[a.kind]}</Badge> {a.title}
                       </p>
                       {a.next_action_on && (
-                        <p className={`text-xs ${a.next_action_on < today ? "font-medium text-track" : "text-muted"}`}>
+                        <p className={`text-xs ${a.next_action_on < today ? "font-medium text-danger-ink" : "text-muted"}`}>
                           {describeDue(a.next_action_on, today)}
                         </p>
                       )}
@@ -162,7 +162,7 @@ async function ContactDetail({ params }: Pick<PageProps<"/contacts/[id]">, "para
               <ol className="mt-6 space-y-4 border-l border-line pl-4">
                 {interactions.map((i) => (
                   <li key={i.id} className="group relative">
-                    <span aria-hidden className="absolute -left-[1.3rem] top-1.5 h-2 w-2 rounded-full bg-ink" />
+                    <span aria-hidden className="absolute -left-[1.3rem] top-1.5 h-2 w-2 rounded-full bg-accent ring-4 ring-card" />
                     <div className="flex items-baseline justify-between gap-3">
                       <p className="text-sm font-medium">{INTERACTION_LABEL[i.kind] ?? i.kind}</p>
                       <div className="flex items-center gap-3">
@@ -173,14 +173,14 @@ async function ContactDetail({ params }: Pick<PageProps<"/contacts/[id]">, "para
                           <input type="hidden" name="id" value={i.id} />
                           <SubmitButton
                             aria-label={`Delete this ${INTERACTION_LABEL[i.kind] ?? "entry"}`}
-                            className="text-xs opacity-0 transition hover:text-track focus-visible:opacity-100 group-hover:text-muted"
+                            className="text-xs text-muted transition hover:text-danger-ink sm:opacity-0 sm:focus-visible:opacity-100 sm:group-hover:opacity-100"
                           >
                             Delete
                           </SubmitButton>
                         </form>
                       </div>
                     </div>
-                    {i.summary && <p className="mt-0.5 whitespace-pre-wrap text-sm text-ink/85">{i.summary}</p>}
+                    {i.summary && <p className="mt-0.5 whitespace-pre-wrap text-sm text-ink">{i.summary}</p>}
                   </li>
                 ))}
               </ol>
@@ -190,13 +190,13 @@ async function ContactDetail({ params }: Pick<PageProps<"/contacts/[id]">, "para
           </Card>
         </div>
 
-        <aside className="space-y-10">
+        <aside className="space-y-6">
           <Card title="Details">
             <dl className="space-y-3 text-sm">
               <Fact label="Keep in touch">
                 {cadenceLabel(contact.cadence_days)}
                 {contact.next_touch_on && (
-                  <span className={`block ${contact.next_touch_on <= today ? "text-amber-ink" : "text-muted"}`}>
+                  <span className={`block ${contact.next_touch_on <= today ? "text-warn-ink" : "text-muted"}`}>
                     Next: {describeDue(contact.next_touch_on, today).replace("Due ", "")}
                   </span>
                 )}
@@ -214,12 +214,12 @@ async function ContactDetail({ params }: Pick<PageProps<"/contacts/[id]">, "para
               <p className="whitespace-pre-wrap text-sm">{contact.notes}</p>
             </Card>
           )}
-          <details className="rounded-xs border border-track/40 bg-card p-4 text-sm">
-            <summary className="cursor-pointer font-medium text-track">Delete contact</summary>
+          <details className="rounded-lg border border-danger/25 bg-card p-4 text-sm">
+            <summary className="cursor-pointer font-medium text-danger-ink">Delete contact</summary>
             <p className="mt-2 text-muted">This also deletes their timeline and asks. It can&apos;t be undone.</p>
             <form action={deleteContact} className="mt-3">
               <input type="hidden" name="id" value={contact.id} />
-              <SubmitButton pendingLabel="Deleting…" className="btn btn-track">
+              <SubmitButton pendingLabel="Deleting…" className="btn btn-danger">
                 Delete {contact.full_name}
               </SubmitButton>
             </form>
@@ -232,12 +232,12 @@ async function ContactDetail({ params }: Pick<PageProps<"/contacts/[id]">, "para
 
 function Card({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <section>
-      <div className="border-b-2 border-ink pb-2">
-        <h2 className="sheet-title">{title}</h2>
-        {hint && <p className="mt-1 text-sm text-muted">{hint}</p>}
+    <section className="card overflow-hidden">
+      <div className="border-b border-line px-5 py-4">
+        <h2 className="section-title">{title}</h2>
+        {hint && <p className="mt-0.5 text-sm text-muted">{hint}</p>}
       </div>
-      <div className="mt-4">{children}</div>
+      <div className="p-5">{children}</div>
     </section>
   );
 }
@@ -245,12 +245,12 @@ function Card({ title, hint, children }: { title: string; hint?: string; childre
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
+      <dt className="text-xs font-medium text-muted">{label}</dt>
       <dd className="mt-0.5">{children}</dd>
     </div>
   );
 }
 
 function Badge({ children }: { children: ReactNode }) {
-  return <span className="rounded-xs bg-line-soft px-1.5 py-0.5 text-xs">{children}</span>;
+  return <span className="rounded-lg bg-subtle px-1.5 py-0.5 text-xs">{children}</span>;
 }

@@ -23,7 +23,7 @@ export function ContactForm({ action, defaults = {}, submitLabel, cancelHref }: 
   const v = (name: keyof ContactDefaults) => state.values?.[name] ?? defaults[name] ?? "";
 
   return (
-    <form action={formAction} className="flex max-w-2xl flex-col gap-4">
+    <form action={formAction} className="card flex max-w-2xl flex-col gap-4 p-6">
       {state.status === "error" && <Alert tone="error">{state.message}</Alert>}
 
       <Row>

@@ -39,7 +39,7 @@ export function QuickAdd() {
         </label>
         <input ref={nameRef} id="qa-name" name="full_name" required maxLength={200} className={inputClass} />
       </div>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2 *:min-w-0">
         <div className="flex flex-col gap-1">
           <label htmlFor="qa-company" className="label">
             Company
@@ -96,7 +96,7 @@ export function QuickAdd() {
       <button
         type="submit"
         disabled={pending}
-        className="btn btn-primary btn-lg mt-1"
+        className="btn btn-primary btn-lg mt-1 w-full"
       >
         {pending ? "Adding…" : "Add contact"}
       </button>

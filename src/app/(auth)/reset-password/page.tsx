@@ -20,14 +20,14 @@ export default function ResetPasswordPage() {
   return (
     <>
       <div>
-        <h1 className="display text-[2.75rem] leading-none text-balance">Choose a new password</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Choose a new password</h1>
         <p className="mt-1 text-sm text-muted">This signs you out on your other devices.</p>
       </div>
       <form action={action} className="flex flex-col gap-4">
         {state.status === "error" && <Alert tone="error">{state.message}</Alert>}
         <PasswordField id="password" label="New password" autoComplete="new-password" withRules onValueChange={setPassword} />
         <PasswordField id="confirm" label="Confirm new password" autoComplete="new-password" onValueChange={setConfirm} />
-        {mismatch && <p className="-mt-2 text-sm text-track">The passwords don&apos;t match.</p>}
+        {mismatch && <p className="-mt-2 text-sm text-danger-ink">The passwords don&apos;t match.</p>}
         <button type="submit" disabled={pending || !ready} className={buttonClass}>
           {pending ? "Saving…" : "Save new password"}
         </button>
