@@ -86,7 +86,12 @@ describe("targetSchema", () => {
       role: null,
       linkedin_url: null,
       why: null,
+      company_domain: null,
     });
+  });
+  it("normalizes the company website and rejects a bad one", () => {
+    expect(targetSchema.parse({ full_name: "Ana", company_domain: "https://www.Stripe.com" }).company_domain).toBe("stripe.com");
+    expect(targetSchema.safeParse({ full_name: "Ana", company_domain: "not a site" }).success).toBe(false);
   });
   it("canonicalizes the LinkedIn link", () => {
     expect(targetSchema.parse({ full_name: "Ana", linkedin_url: "linkedin.com/in/Ana-Silva/" }).linkedin_url).toBe(

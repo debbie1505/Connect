@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { inputClass } from "@/components/form";
 import { Section, SkeletonRows } from "@/components/ui";
+import { VillageStatus } from "@/components/village";
 import { sanitizeSearch } from "@/lib/schemas";
+import { getVillageState, villageEnabled } from "@/lib/village";
 import { AddTarget } from "./add-target";
 import { CompanyLookup, ConnectedTargets, QueuedTargets, RequestedTargets } from "./queue";
 
@@ -39,17 +41,36 @@ export default function GrowPage({ searchParams }: PageProps<"/grow">) {
 
         <aside className="space-y-6" aria-label="Add someone and look up a company">
           <Section title="Add someone to meet" hint="Someone you'd like to know, and why.">
-            <AddTarget />
+            <Suspense fallback={<AddTarget village={false} />}>
+              <AddTargetWithVillage />
+            </Suspense>
           </Section>
           <Section title="Who do I know at…" hint="Find warm paths into a company.">
             <Suspense fallback={<CompanyForm company="" />}>
               <CompanySearch searchParams={searchParams} />
             </Suspense>
           </Section>
+          {villageEnabled && (
+            <Section title="Village" hint="Warm intro paths from your whole network.">
+              <Suspense fallback={<SkeletonRows rows={1} />}>
+                <VillageFromUrl searchParams={searchParams} />
+              </Suspense>
+            </Section>
+          )}
         </aside>
       </div>
     </div>
   );
+}
+
+async function AddTargetWithVillage() {
+  const state = await getVillageState();
+  return <AddTarget village={state.kind === "ready"} />;
+}
+
+async function VillageFromUrl({ searchParams }: Pick<PageProps<"/grow">, "searchParams">) {
+  const sp = await searchParams;
+  return <VillageStatus result={typeof sp.village === "string" ? sp.village : undefined} />;
 }
 
 async function CompanySearch({ searchParams }: Pick<PageProps<"/grow">, "searchParams">) {
@@ -70,7 +91,7 @@ function CompanyForm({ company }: { company: string }) {
       <label htmlFor="company" className="sr-only">
         Company
       </label>
-      <input id="company" name="company" defaultValue={company} placeholder="e.g. Stripe" className={inputClass} />
+      <input id="company" name="company" defaultValue={company} placeholder="e.g. Stripe or stripe.com" className={inputClass} />
       <button className="btn btn-icon h-auto w-11 shrink-0" aria-label="Look up company">
         <Search aria-hidden className="size-4" />
       </button>

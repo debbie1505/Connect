@@ -3,11 +3,14 @@ import { cache } from "react";
 import { primaryBtn, smallBtn } from "@/components/ask-actions";
 import { SubmitButton } from "@/components/submit-button";
 import { Avatar, Empty } from "@/components/ui";
+import { ProblemNote, VillageCompanyCheck, VillagePaths } from "@/components/village";
 import { describeAgo } from "@/lib/dates";
 import { companyKey, warmPathsByCompany, warmPathsFor, type PathContact, type TargetStatus } from "@/lib/grow";
 import { createClient } from "@/lib/supabase/server";
 import { userNow } from "@/lib/user-day";
+import { normalizeDomain, type SavedPaths } from "@/lib/village-data";
 import { updateTarget } from "./actions";
+import { withVillagePaths } from "./village-paths";
 
 export type TargetRow = {
   id: string;
@@ -19,9 +22,13 @@ export type TargetRow = {
   status: TargetStatus;
   requested_on: string | null;
   contact_id: string | null;
+  company_domain: string | null;
+  village_paths: SavedPaths | null;
+  village_checked_at: string | null;
 };
 
-const TARGET_COLUMNS = "id, full_name, company, role, linkedin_url, why, status, requested_on, contact_id";
+const TARGET_COLUMNS =
+  "id, full_name, company, role, linkedin_url, why, status, requested_on, contact_id, company_domain, village_paths, village_checked_at";
 
 /**
  * Everyone you know who has a company, grouped for warm paths. cache() runs it once per request,
@@ -53,18 +60,29 @@ export async function loadTargets(status: TargetStatus, limit = 100) {
 // ─── Queue sections ───────────────────────────────────────────────────────────
 
 export async function QueuedTargets() {
-  const [targets, paths] = await Promise.all([loadTargets("queued"), loadWarmPaths()]);
-  if (!targets.length) {
+  const [queued, paths] = await Promise.all([loadTargets("queued"), loadWarmPaths()]);
+  if (!queued.length) {
     return <Empty>Your queue is empty. Add someone you&apos;d like to meet, with the reason why.</Empty>;
   }
-  return <TargetList targets={targets} paths={paths} />;
+  const { targets, problem } = await withVillagePaths(queued);
+  return (
+    <>
+      {problem && (
+        <div className="border-b border-line px-5 py-3">
+          <ProblemNote problem={problem} />
+        </div>
+      )}
+      <TargetList targets={targets} paths={paths} />
+    </>
+  );
 }
 
 export async function RequestedTargets() {
-  const [targets, paths, { today }] = await Promise.all([loadTargets("requested"), loadWarmPaths(), userNow()]);
-  if (!targets.length) {
+  const [requested, paths, { today }] = await Promise.all([loadTargets("requested"), loadWarmPaths(), userNow()]);
+  if (!requested.length) {
     return <Empty>No requests waiting. When you send someone a request, mark it here and it moves to this list.</Empty>;
   }
+  const { targets } = await withVillagePaths(requested);
   return <TargetList targets={targets} paths={paths} today={today} />;
 }
 
@@ -129,6 +147,7 @@ export function TargetList({
               <p className="mt-1 text-xs text-muted">Request sent {describeAgo(t.requested_on, today)}</p>
             )}
             {!compact && <WarmPaths people={warmPathsFor(t, paths)} company={t.company} />}
+            {!compact && t.village_paths && <VillagePaths saved={t.village_paths} />}
             <TargetActions id={t.id} status={t.status} compact={compact} />
           </div>
         </li>
@@ -199,6 +218,22 @@ function TargetActions({ id, status, compact }: { id: string; status: TargetStat
 // ─── Who do I know at…? ───────────────────────────────────────────────────────
 
 export async function CompanyLookup({ company }: { company: string }) {
+  // A website ("stripe.com") also searches the user's Village network.
+  const domain = normalizeDomain(company);
+  if (domain) {
+    return (
+      <>
+        <LocalLookup company={domain.split(".")[0]} />
+        <div className="mt-4">
+          <VillageCompanyCheck domain={domain} company={domain} />
+        </div>
+      </>
+    );
+  }
+  return <LocalLookup company={company} />;
+}
+
+async function LocalLookup({ company }: { company: string }) {
   const key = companyKey(company);
   if (!key) return null;
   const paths = await loadWarmPaths();

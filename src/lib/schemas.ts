@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeDomain } from "./village-data";
 import { ASK_KINDS } from "./asks";
 import { normalizeLinkedInUrl } from "./linkedin";
 
@@ -104,6 +105,16 @@ export function sanitizeSearch(q: string | undefined | null): string {
 // ─── Growth queue ─────────────────────────────────────────────────────────────
 
 export const targetSchema = z.object({
+  // Filled by "Fill from LinkedIn" (Village); lets Village look the company up later.
+  company_domain: z
+    .string()
+    .optional()
+    .transform((v, ctx) => {
+      if (!v?.trim()) return null;
+      const d = normalizeDomain(v);
+      if (!d) ctx.addIssue({ code: "custom", message: "That company website doesn't look right." });
+      return d;
+    }),
   full_name: z.string({ error: "Enter a name." }).trim().min(1, "Enter a name.").max(200),
   company: optionalText(200),
   role: optionalText(200),

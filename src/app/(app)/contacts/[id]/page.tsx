@@ -5,12 +5,16 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { z } from "zod";
 import { AskActions, smallBtn } from "@/components/ask-actions";
+import { inputClass } from "@/components/form";
 import { SubmitButton } from "@/components/submit-button";
+import { VillageCompanyCheck } from "@/components/village";
 import { ASK_KIND_LABEL, nextStepLabel, type AskKind, type AskStatus } from "@/lib/asks";
 import { describeAgo, describeDue, formatDay, type Day } from "@/lib/dates";
 import { cadenceLabel, INTERACTION_LABEL, type InteractionKind } from "@/lib/labels";
 import { createClient } from "@/lib/supabase/server";
 import { userNow } from "@/lib/user-day";
+import { getVillageState } from "@/lib/village";
+import { setContactDomain } from "@/lib/village-actions";
 import { deleteContact, deleteInteraction } from "../actions";
 import { AddAskForm, LogInteractionForm } from "./forms";
 
@@ -20,6 +24,7 @@ type Contact = {
   id: string;
   full_name: string;
   company: string | null;
+  company_domain: string | null;
   role: string | null;
   email: string | null;
   linkedin_url: string | null;
@@ -209,6 +214,9 @@ async function ContactDetail({ params }: Pick<PageProps<"/contacts/[id]">, "para
               <Fact label="Added">{formatDay(dayOf(contact.created_at))}</Fact>
             </dl>
           </Card>
+          <Suspense fallback={null}>
+            <ContactVillage contact={contact} />
+          </Suspense>
           {contact.notes && (
             <Card title="Notes">
               <p className="whitespace-pre-wrap text-sm">{contact.notes}</p>
@@ -227,6 +235,56 @@ async function ContactDetail({ params }: Pick<PageProps<"/contacts/[id]">, "para
         </aside>
       </div>
     </div>
+  );
+}
+
+/** Who else you know at this contact's company, from Village. Hidden when Village isn't set up. */
+async function ContactVillage({ contact }: { contact: Contact }) {
+  const state = await getVillageState();
+  if (state.kind === "off") return null;
+  const company = contact.company ?? "their company";
+  const title = `Your network at ${company}`;
+  if (state.kind === "unlinked" || state.kind === "revoked") {
+    return (
+      <Card title={title}>
+        <p className="text-sm text-muted">Connect Village to see who else you know at {company}.</p>
+        <a href="/auth/village" className="btn mt-3 w-full">
+          Connect Village
+        </a>
+      </Card>
+    );
+  }
+  if (state.kind !== "ready") return null;
+  if (contact.company_domain) {
+    return (
+      <Card title={title} hint={`From Village · ${contact.company_domain}`}>
+        <VillageCompanyCheck domain={contact.company_domain} company={company} />
+      </Card>
+    );
+  }
+  return (
+    <Card title={title} hint="Village looks companies up by website.">
+      <form action={setContactDomain} className="flex gap-2 *:min-w-0">
+        <input type="hidden" name="id" value={contact.id} />
+        <input type="hidden" name="from" value="website" />
+        <label htmlFor="company-domain" className="sr-only">
+          {company} website
+        </label>
+        <input id="company-domain" name="domain" placeholder="stripe.com" required className={inputClass} />
+        <SubmitButton pendingLabel="Saving…" className="btn shrink-0">
+          Check
+        </SubmitButton>
+      </form>
+      {contact.linkedin_url && (
+        <form action={setContactDomain} className="mt-2">
+          <input type="hidden" name="id" value={contact.id} />
+          <input type="hidden" name="from" value="linkedin" />
+          <SubmitButton pendingLabel="Looking up…" className="btn btn-ghost -ml-3">
+            Find it from their LinkedIn
+          </SubmitButton>
+        </form>
+      )}
+    </Card>
   );
 }
 
