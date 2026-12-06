@@ -20,8 +20,8 @@ export async function GET() {
   }
   const admin = createAdminClient();
   if (admin) {
-    const { data } = await admin.from("google_accounts").select("email, synced_at, connected_at").eq("user_id", auth.claims.sub).maybeSingle();
-    out.gmail = data;
+    const { data } = await admin.from("google_accounts").select("email, synced_at, connected_at").eq("user_id", auth.claims.sub).order("connected_at");
+    out.gmail_accounts = data ?? [];
   }
   const day = new Date().toISOString().slice(0, 10);
   return new Response(JSON.stringify(out, null, 2), {

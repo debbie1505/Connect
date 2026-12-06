@@ -12,6 +12,8 @@ test("a new user's first session, start to finish", async ({ page }) => {
 
   await test.step("sign in lands on setup, which can be skipped", async () => {
     await page.goto("/login");
+    // Typing before the page is interactive can be wiped when it hydrates.
+    await page.waitForLoadState("networkidle");
     await page.getByLabel("Email").fill(user.email);
     await page.getByLabel("Password", { exact: true }).fill(user.password);
     await page.getByRole("button", { name: "Sign in" }).click();

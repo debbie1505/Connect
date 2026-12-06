@@ -15,7 +15,7 @@ export function googleConfigured(): boolean {
   return !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && process.env.SUPABASE_SECRET_KEY);
 }
 
-export function authUrl(state: string, redirectUri: string, loginHint?: string): string {
+export function authUrl(state: string, redirectUri: string): string {
   const u = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   u.search = new URLSearchParams({
     client_id: process.env.GOOGLE_CLIENT_ID!,
@@ -23,11 +23,11 @@ export function authUrl(state: string, redirectUri: string, loginHint?: string):
     response_type: "code",
     scope: SCOPES,
     access_type: "offline",
-    // Always show consent, so Google always returns a refresh token.
-    prompt: "consent",
+    // Let the user pick which Google account (any address, not just the one they signed in with),
+    // and always show consent, so Google always returns a refresh token.
+    prompt: "select_account consent",
     include_granted_scopes: "true",
     state,
-    ...(loginHint ? { login_hint: loginHint } : {}),
   }).toString();
   return u.toString();
 }
@@ -115,6 +115,6 @@ export function gmailClient(access: string) {
         pageToken,
       }),
     message: (id: string) =>
-      get<GmailMessage>(`/messages/${encodeURIComponent(id)}`, { format: "metadata", metadataHeaders: ["From", "To", "Cc", "Subject"] }),
+      get<GmailMessage>(`/messages/${encodeURIComponent(id)}`, { format: "metadata", metadataHeaders: ["From", "To", "Cc", "Subject", "Message-ID"] }),
   };
 }

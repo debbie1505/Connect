@@ -4,6 +4,7 @@ import type { Envelope } from "./parse";
 
 const env = (fromName: string | null, subject: string, from = "invitations@linkedin.com"): Envelope => ({
   id: "m",
+  key: "m",
   at: "2026-12-05T00:00:00.000Z",
   sent: false,
   from,

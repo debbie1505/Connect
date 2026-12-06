@@ -70,13 +70,16 @@ export function Section({
   /** Lists run edge to edge; everything else gets padding. */
   flush?: boolean;
 }) {
+  // With an anchor id, the heading's id is derived from it: from the title alone they can collide
+  // ("Gmail" and id="gmail"), and a duplicate id breaks both the anchor link and aria-labelledby.
+  const headingId = id ? `${id}-title` : slug(title);
   // BlockMotion: when rows leave or return, the card's height and everything below it move with them.
   return (
     <BlockMotion>
-      <section id={id} aria-labelledby={slug(title)} className="card scroll-mt-6 overflow-hidden">
+      <section id={id} aria-labelledby={headingId} className="card scroll-mt-6 overflow-hidden">
         <header className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
           <div>
-            <h2 id={slug(title)} tabIndex={-1} className="section-title">
+            <h2 id={headingId} tabIndex={-1} className="section-title">
               {title}
             </h2>
             {hint && <p className="mt-1 text-sm text-muted">{hint}</p>}

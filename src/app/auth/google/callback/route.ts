@@ -1,12 +1,14 @@
 import { timingSafeEqual } from "node:crypto";
 import { after, NextResponse, type NextRequest } from "next/server";
 import { exchangeCode, GMAIL_SCOPE, gmailClient, googleConfigured, revoke, STATE_COOKIE } from "@/lib/gmail/google";
-import { syncGmail } from "@/lib/gmail/sync";
+import { MAX_GMAIL_ACCOUNTS, syncGmail } from "@/lib/gmail/sync";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-
-/** Google sends the user back here. Saves the connection, then reads the last 30 days in the background. */
+/**
+ * Google sends the user back here. Saves the account (a new one, or a fresh token for one already
+ * connected), then reads its last 30 days in the background.
+ */
 export async function GET(request: NextRequest) {
   const { origin, searchParams } = request.nextUrl;
   const back = (result: string) => {
@@ -43,19 +45,25 @@ export async function GET(request: NextRequest) {
   } catch {
     return back("error");
   }
-  const { error } = await admin.from("google_accounts").upsert({
-    user_id: userId,
-    email,
-    refresh_token: tokens.refreshToken,
-    history_id: null,
-    synced_at: null,
-    last_error: null,
-    connected_at: new Date().toISOString(),
-  });
-  if (error) {
-    console.error("[gmail] couldn't save account", error.message);
+  const { data: existing } = await admin.from("google_accounts").select("id, email").eq("user_id", userId);
+  const again = existing?.find((a) => a.email === email);
+  if (!again && (existing?.length ?? 0) >= MAX_GMAIL_ACCOUNTS) {
+    await revoke(tokens.refreshToken);
+    return back("limit");
+  }
+  // Reconnecting an account keeps its place in the list and its cursor is reset to read afresh.
+  const { data: saved, error } = await admin
+    .from("google_accounts")
+    .upsert(
+      { user_id: userId, email, refresh_token: tokens.refreshToken, history_id: null, synced_at: null, last_error: null, sync_started_at: null, ...(again ? {} : { connected_at: new Date().toISOString() }) },
+      { onConflict: "user_id,email" },
+    )
+    .select("id")
+    .single();
+  if (error || !saved) {
+    console.error("[gmail] couldn't save account", error?.message);
     return back("error");
   }
-  after(() => syncGmail(userId));
-  return back("connected");
+  after(() => syncGmail(userId, saved.id));
+  return back(again ? "reconnected" : "connected");
 }

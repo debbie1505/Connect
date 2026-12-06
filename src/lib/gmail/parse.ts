@@ -1,5 +1,7 @@
 // Gmail message envelopes (gmail.metadata scope: headers and labels, never the body).
 
+import { createHash } from "node:crypto";
+
 export type GmailMessage = {
   id: string;
   labelIds?: string[];
@@ -9,6 +11,11 @@ export type GmailMessage = {
 
 export type Envelope = {
   id: string;
+  /**
+   * The same in every inbox the email reached (from its Message-ID header), so an email in two of the
+   * user's connected accounts is logged once. Gmail's own id when the header is missing.
+   */
+  key: string;
   at: string;
   /** The user sent it (Sent label, or from their own address). */
   sent: boolean;
@@ -40,7 +47,9 @@ export function envelope(m: GmailMessage, self: string): Envelope | null {
   const fromName = displayName(header("from"));
   const recipients = [...new Set([...addresses(header("to")), ...addresses(header("cc"))])].filter((a) => a !== me);
   const subject = header("subject")?.trim().slice(0, 200) || null;
-  return { id: m.id, at: new Date(ms).toISOString(), sent: !!m.labelIds?.includes("SENT") || from === me, from, fromName, recipients, subject };
+  const messageId = header("message-id")?.trim().replace(/^<|>$/g, "").toLowerCase();
+  const key = messageId ? `m${createHash("sha256").update(messageId).digest("hex").slice(0, 32)}` : m.id;
+  return { id: m.id, key, at: new Date(ms).toISOString(), sent: !!m.labelIds?.includes("SENT") || from === me, from, fromName, recipients, subject };
 }
 
 /** `"Lee, Sam" <sam@x.com>` → "Lee, Sam". Null when there's only an address. */

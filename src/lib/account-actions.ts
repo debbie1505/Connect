@@ -23,8 +23,8 @@ export async function deleteAccount(_prev: DeleteState, formData: FormData): Pro
   if (!admin) return { error: "Account deletion isn't set up on this server. Email the site owner to delete your account." };
 
   // Revoke Gmail access at Google first: deleting the row alone would leave the grant live.
-  const { data: google } = await admin.from("google_accounts").select("refresh_token").eq("user_id", userId).maybeSingle();
-  if (google) await revoke(google.refresh_token);
+  const { data: google } = await admin.from("google_accounts").select("refresh_token").eq("user_id", userId);
+  await Promise.all((google ?? []).map((g) => revoke(g.refresh_token)));
 
   const { error } = await admin.auth.admin.deleteUser(userId);
   if (error) {

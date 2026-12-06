@@ -17,7 +17,8 @@ export async function GmailAutoSync() {
   const userId = auth?.claims.sub;
   const admin = createAdminClient();
   if (!userId || !admin) return null;
-  const { data } = await admin.from("google_accounts").select("synced_at").eq("user_id", userId).maybeSingle();
-  if (data && (!data.synced_at || Date.now() - Date.parse(data.synced_at) > STALE_MS)) after(() => syncGmail(userId));
+  const { data } = await admin.from("google_accounts").select("id, synced_at").eq("user_id", userId);
+  const stale = (data ?? []).filter((a) => !a.synced_at || Date.now() - Date.parse(a.synced_at) > STALE_MS);
+  if (stale.length) after(async () => { for (const a of stale) await syncGmail(userId, a.id); });
   return null;
 }

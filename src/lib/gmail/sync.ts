@@ -9,27 +9,55 @@ import { envelope, type Envelope } from "./parse";
 // Reads new Gmail envelopes and logs them on contacts' timelines (matched by email address):
 // - you emailed a contact: logged, counted toward the goal, and a planned ask moves to "asked";
 // - a contact emailed you: logged, and an open ask is flagged "they replied" and put on Today.
-// Each message is logged once per contact (source_key), so overlapping syncs are harmless.
+// Each email is logged once per contact (source_key, from its Message-ID), so overlapping syncs, and
+// the same email in two connected accounts, are harmless.
 
 const FIRST_SYNC_DAYS = 30;
 const RESYNC_DAYS = 7;
 const MAX_MESSAGES = 400; // sent mail: half of this; Primary and Social: 150 each
-/** One sync per user at a time: a sync claims the account for this long. */
+/** One sync per account at a time: a sync claims the account for this long. */
 const CLAIM_MS = 3 * 60_000;
+/** Gmail accounts one user can connect (e.g. personal, school, work). */
+export const MAX_GMAIL_ACCOUNTS = 5;
 
 export type SyncResult = { ok: true; logged: number; replies: number; busy?: boolean } | { ok: false; message: string };
 
 type Admin = NonNullable<ReturnType<typeof createAdminClient>>;
 
-export async function syncGmail(userId: string): Promise<SyncResult> {
+/**
+ * Syncs the user's Gmail accounts (or just one, by id), one after another. Each failure is saved on
+ * its own account; the result fails only when no account could be read.
+ */
+export async function syncGmail(userId: string, accountId?: string): Promise<SyncResult> {
   const admin = createAdminClient();
   if (!admin) return { ok: false, message: "Gmail isn't set up on this server." };
-  const { data: exists } = await admin.from("google_accounts").select("user_id").eq("user_id", userId).maybeSingle();
-  if (!exists) return { ok: false, message: "Gmail isn't connected." };
-  // Claim it: the update only matches when no other sync started in the last few minutes.
+  let q = admin.from("google_accounts").select("id").eq("user_id", userId).order("connected_at");
+  if (accountId) q = q.eq("id", accountId);
+  const { data: accounts } = await q;
+  if (!accounts?.length) return { ok: false, message: "Gmail isn't connected." };
+
+  const total = { logged: 0, replies: 0 };
+  let busy = 0;
+  const errors: string[] = [];
+  for (const { id } of accounts) {
+    const r = await syncAccount(admin, userId, id);
+    if (!r.ok) errors.push(r.message);
+    else if (r.busy) busy++;
+    else {
+      total.logged += r.logged;
+      total.replies += r.replies;
+    }
+  }
+  if (errors.length === accounts.length) return { ok: false, message: errors[0]! };
+  return { ok: true, ...total, busy: busy === accounts.length };
+}
+
+async function syncAccount(admin: Admin, userId: string, accountId: string): Promise<SyncResult> {
+  // Claim it: the update only matches when no other sync of this account started in the last few minutes.
   const { data: acct } = await admin
     .from("google_accounts")
     .update({ sync_started_at: new Date().toISOString() })
+    .eq("id", accountId)
     .eq("user_id", userId)
     .or(`sync_started_at.is.null,sync_started_at.lt.${new Date(Date.now() - CLAIM_MS).toISOString()}`)
     .select("email, refresh_token, history_id")
@@ -43,7 +71,7 @@ export async function syncGmail(userId: string): Promise<SyncResult> {
     await admin
       .from("google_accounts")
       .update({ history_id: cursor, synced_at: new Date().toISOString(), last_error: null, sync_started_at: null })
-      .eq("user_id", userId);
+      .eq("id", accountId);
     return { ok: true, ...result };
   } catch (e) {
     const message =
@@ -53,7 +81,7 @@ export async function syncGmail(userId: string): Promise<SyncResult> {
           ? "Gmail asked Conexus to slow down. It'll pick up where it left off in a few minutes."
           : "Couldn't reach Gmail. It'll try again soon.";
     if (!(e instanceof GoogleAuthError)) console.error("[gmail] sync failed", e instanceof Error ? e.message : e);
-    await admin.from("google_accounts").update({ last_error: message, synced_at: new Date().toISOString(), sync_started_at: null }).eq("user_id", userId);
+    await admin.from("google_accounts").update({ last_error: message, synced_at: new Date().toISOString(), sync_started_at: null }).eq("id", accountId);
     return { ok: false, message };
   }
 }
@@ -153,7 +181,7 @@ async function logMessages(admin: Admin, userId: string, messages: Envelope[]): 
   for (const e of messages) {
     const people = e.sent ? e.recipients : e.from ? [e.from] : [];
     for (const contactId of new Set(people.map((a) => byEmail.get(a)).filter((id): id is string => !!id))) {
-      const source_key = `gmail:${e.id}:${contactId}`;
+      const source_key = `gmail:${e.key}:${contactId}`;
       meta.set(source_key, { e, contactId });
       rows.push({
         user_id: userId,
@@ -269,7 +297,7 @@ async function logLinkedInMail(admin: Admin, userId: string, messages: Envelope[
     const { data } = await admin
       .from("interactions")
       .upsert(
-        { user_id: userId, contact_id: contactId, kind: ev.kind === "accepted" ? "connection_request" : ev.kind, summary, occurred_at: e.at, source_key: `gmail-li:${e.id}` },
+        { user_id: userId, contact_id: contactId, kind: ev.kind === "accepted" ? "connection_request" : ev.kind, summary, occurred_at: e.at, source_key: `gmail-li:${e.key}` },
         { onConflict: "user_id,source_key", ignoreDuplicates: true },
       )
       .select("id");
@@ -308,23 +336,23 @@ async function connectTarget(admin: Admin, userId: string, t: TargetFields, toda
   return contactId;
 }
 
-/** The hourly run: everyone not synced in the last 50 minutes, oldest first, within a time budget. */
+/** The hourly run: every account not synced in the last 50 minutes, oldest first, within a time budget. */
 export async function syncAll(budgetMs = 240_000): Promise<{ synced: number; failed: number }> {
   const admin = createAdminClient();
   if (!admin) return { synced: 0, failed: 0 };
   const cutoff = new Date(Date.now() - 50 * 60_000).toISOString();
   const { data } = await admin
     .from("google_accounts")
-    .select("user_id")
+    .select("id, user_id")
     .or(`synced_at.is.null,synced_at.lt.${cutoff}`)
     .order("synced_at", { ascending: true, nullsFirst: true })
     .limit(200);
   const start = Date.now();
   let synced = 0;
   let failed = 0;
-  for (const { user_id } of data ?? []) {
+  for (const { id, user_id } of data ?? []) {
     if (Date.now() - start > budgetMs) break;
-    const r = await syncGmail(user_id);
+    const r = await syncAccount(admin, user_id, id);
     if (r.ok) synced++;
     else failed++;
   }

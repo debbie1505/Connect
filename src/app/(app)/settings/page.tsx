@@ -1,4 +1,4 @@
-import { Download, LogOut } from "lucide-react";
+import { Download, LogOut, Plus } from "lucide-react";
 import { DeleteAccount } from "@/components/delete-account";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -19,6 +19,7 @@ import { CopyField } from "@/components/copy-field";
 import { inboundConfigured, inboundDomain } from "@/lib/inbound-receive";
 import { logAddress } from "@/lib/inbound";
 import { disconnectGmail, syncGmailNow } from "@/lib/gmail/actions";
+import { MAX_GMAIL_ACCOUNTS } from "@/lib/gmail/sync";
 import { googleConfigured } from "@/lib/gmail/google";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Alert } from "@/components/form";
@@ -244,55 +245,76 @@ async function LogAddress() {
 }
 
 const GMAIL_RESULT: Record<string, { tone: "success" | "error"; text: string }> = {
-  connected: { tone: "success", text: "Gmail connected. Your last 30 days are being read now: refresh in a minute to see them on timelines." },
+  connected: { tone: "success", text: "Gmail connected. Its last 30 days are being read now: refresh in a minute to see them on timelines." },
+  reconnected: { tone: "success", text: "Gmail reconnected. Checking it again now." },
   denied: { tone: "error", text: "Gmail wasn't connected: Google says access was declined." },
   scope: { tone: "error", text: "Gmail wasn't connected: tick “View your email message metadata” on Google's screen, then try again." },
+  limit: { tone: "error", text: `You can connect up to ${MAX_GMAIL_ACCOUNTS} Gmail accounts. Disconnect one to add another.` },
   error: { tone: "error", text: "Couldn't connect Gmail. Try again." },
   off: { tone: "error", text: "Gmail isn't set up on this server yet." },
 };
+
+type GmailAccount = { id: string; email: string; synced_at: string | null; last_error: string | null };
 
 async function GmailSection({ searchParams }: Pick<PageProps<"/settings">, "searchParams">) {
   const supabase = await createClient();
   const [sp, { data: auth }, { today, timeZone }] = await Promise.all([searchParams, supabase.auth.getClaims(), userNow()]);
   const admin = createAdminClient();
-  const { data: acct } =
+  // The admin client skips RLS (the table has no policies, to keep tokens server-only): filter by user.
+  const { data } =
     admin && auth?.claims.sub
-      ? await admin.from("google_accounts").select("email, synced_at, last_error").eq("user_id", auth.claims.sub).maybeSingle()
+      ? await admin.from("google_accounts").select("id, email, synced_at, last_error").eq("user_id", auth.claims.sub).order("connected_at")
       : { data: null };
+  const accounts = (data ?? []) as GmailAccount[];
   const result = typeof sp.gmail === "string" ? GMAIL_RESULT[sp.gmail] : undefined;
+  const checked = (a: GmailAccount) =>
+    a.synced_at ? `Last checked ${describeAgo(new Date(a.synced_at).toLocaleDateString("en-CA", { timeZone }), today)}` : "Reading the last 30 days now";
 
   return (
     <div className="flex max-w-xl flex-col gap-4">
       {result && <Alert tone={result.tone}>{result.text}</Alert>}
-      {acct ? (
+      {accounts.length > 0 ? (
         <>
-          <div className="text-[0.9375rem]">
-            <p>
-              Connected as <span className="font-medium">{acct.email}</span>.
-            </p>
-            <p className="text-sm text-muted">
-              {acct.synced_at
-                ? `Last checked ${describeAgo(new Date(acct.synced_at).toLocaleDateString("en-CA", { timeZone }), today)}. Checks every hour and when you open Today.`
-                : "Reading your last 30 days now."}
-            </p>
-          </div>
-          {acct.last_error && <Alert tone="error">{acct.last_error}</Alert>}
+          <ul className="divide-y divide-line rounded-lg border border-line">
+            {accounts.map((a) => (
+              <li key={a.id} className="flex flex-col gap-3 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+                  <div className="min-w-0">
+                    <p className="break-all font-medium">{a.email}</p>
+                    <p className="text-sm text-muted">{checked(a)}.</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {a.last_error && (
+                      <a href="/auth/google/start" className="btn">
+                        Connect again<span className="sr-only"> {a.email}</span>
+                      </a>
+                    )}
+                    <RowForm action={disconnectGmail} motion={false}>
+                      <input type="hidden" name="id" value={a.id} />
+                      {/* Ghost buttons sit flush with the text edge: right on wide screens, left once they wrap. */}
+                      <SubmitButton pendingLabel="Disconnecting…" className={`btn btn-ghost sm:-mr-3 ${a.last_error ? "" : "max-sm:-ml-3"}`}>
+                        Disconnect<span className="sr-only"> {a.email}</span>
+                      </SubmitButton>
+                    </RowForm>
+                  </div>
+                </div>
+                {a.last_error && <Alert tone="error">{a.last_error}</Alert>}
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm text-muted">Each account is checked every hour and when you open Today.</p>
           <div className="flex flex-wrap gap-2">
             <RowForm action={syncGmailNow} motion={false}>
               <SubmitButton pendingLabel="Checking…" className="btn">
                 Check now
               </SubmitButton>
             </RowForm>
-            {acct.last_error && (
+            {accounts.length < MAX_GMAIL_ACCOUNTS && (
               <a href="/auth/google/start" className="btn">
-                Connect again
+                <Plus aria-hidden className="size-4" />
+                Connect another Gmail account
               </a>
             )}
-            <RowForm action={disconnectGmail} motion={false}>
-              <SubmitButton pendingLabel="Disconnecting…" className="btn btn-ghost">
-                Disconnect
-              </SubmitButton>
-            </RowForm>
           </div>
         </>
       ) : (
@@ -301,12 +323,13 @@ async function GmailSection({ searchParams }: Pick<PageProps<"/settings">, "sear
             <li>Emails you send to a contact are logged and count toward your daily goal.</li>
             <li>When someone with an open ask replies, Today asks you how it went, and follow-up reminders stop.</li>
             <li>Contacts are matched by email address. Everyone else is ignored.</li>
+            <li>Connect any Gmail account, not just the one you sign in with, and add more later (school, work).</li>
           </ul>
           <p className="text-sm text-muted">
             Conexus sees only senders, recipients, subjects and dates, never what an email says. Disconnect at any time.
           </p>
           <div>
-            {/* A plain link: the browser goes to Google's consent screen and back. */}
+            {/* A plain link: the browser goes to Google's account picker and back. */}
             <a href="/auth/google/start" className="btn btn-primary">
               Connect Gmail
             </a>

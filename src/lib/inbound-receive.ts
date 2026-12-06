@@ -32,11 +32,16 @@ export async function receiveEmail(event: InboundEvent): Promise<InboundResult> 
   const resend = new Resend(process.env.RESEND_API_KEY);
   const { data: full, error: getError } = await resend.emails.receiving.get(event.email_id);
   if (getError || !full) throw new Error(`inbound: couldn't fetch email: ${getError?.message ?? "empty"}`);
-  const { data: user } = await admin.auth.admin.getUserById(userId);
+  const [{ data: user }, { data: gmail }] = await Promise.all([
+    admin.auth.admin.getUserById(userId),
+    admin.from("google_accounts").select("email").eq("user_id", userId),
+  ]);
+  // The user's own addresses: the sign-in email and every connected Gmail account.
+  const own = [...(user.user?.email ? [user.user.email] : []), ...(gmail ?? []).map((g) => g.email as string)];
 
   const addresses = candidateAddresses(
     { from: full.from, to: full.to, cc: full.cc, bcc: full.bcc, text: full.text },
-    { inboundDomain: domain, own: user.user?.email ? [user.user.email] : [] },
+    { inboundDomain: domain, own },
   );
 
   // Every query filters by user_id: the secret key bypasses row-level security.
