@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cache } from "react";
 import { primaryBtn, smallBtn } from "@/components/ask-actions";
 import { DraftMessage } from "@/components/ai";
+import { OpenAndMark } from "@/components/open-and-mark";
 import { SubmitButton } from "@/components/submit-button";
 import { Avatar, Empty } from "@/components/ui";
 import { RowMotion } from "@/components/motion";
@@ -200,7 +201,7 @@ export function TargetList({
                   <p className="mt-1.5 text-sm text-muted">Village says you&apos;re already connected to them.</p>
                 )}
                 {warm && <Introducers target={t} known={known} village={village} total={t.village_paths?.count ?? 0} emphasis={emphasis} />}
-                <TargetActions id={t.id} status={t.status} compact={compact} warm={warm} emphasis={emphasis} />
+                <TargetActions id={t.id} status={t.status} compact={compact} warm={warm} emphasis={emphasis} linkedin={t.linkedin_url} />
                 {ai && t.status === "queued" && !compact && (
                   <div className="mt-2">
                     <DraftMessage
@@ -347,12 +348,14 @@ function TargetActions({
   compact,
   warm,
   emphasis,
+  linkedin,
 }: {
   id: string;
   status: TargetStatus;
   compact: boolean;
   warm: boolean;
   emphasis: boolean;
+  linkedin: string | null;
 }) {
   // With someone who can introduce you, the intro is the main action; a cold request is the fallback.
   const main = emphasis && !warm ? primaryBtn : smallBtn;
@@ -360,11 +363,17 @@ function TargetActions({
   return (
     <RowForm action={updateTarget} className="mt-4 flex flex-wrap gap-2">
       <input type="hidden" name="id" value={id} />
-      {status === "queued" && (
-        <SubmitButton name="op" value="requested" pendingLabel="Saving…" className={compact ? smallBtn : sendClass}>
-          {warm ? "I sent a request myself" : "I sent a request"}
-        </SubmitButton>
-      )}
+      {status === "queued" &&
+        (linkedin?.startsWith("https://") ? (
+          // Opens their profile to send the request and records it in the same press (Undo if not sent).
+          <OpenAndMark href={linkedin} name="op" value="requested" className={compact ? smallBtn : sendClass}>
+            {warm ? "Send a request myself" : "Send a request on LinkedIn"}
+          </OpenAndMark>
+        ) : (
+          <SubmitButton name="op" value="requested" pendingLabel="Saving…" className={compact ? smallBtn : sendClass}>
+            {warm ? "I sent a request myself" : "I sent a request"}
+          </SubmitButton>
+        ))}
       {!compact && (status === "queued" || status === "requested") && (
         <SubmitButton name="op" value="connected" pendingLabel="Saving…" className={status === "requested" ? main : smallBtn}>
           They accepted
