@@ -144,7 +144,7 @@ export async function ConnectedTargets() {
 }
 
 /** AI drafting, when the server has it: how many uses the user has left today. */
-async function loadAi(): Promise<{ usesLeft: number } | null> {
+export async function loadAi(): Promise<{ usesLeft: number } | null> {
   if (!aiConfigured()) return null;
   const [supabase, { today }] = await Promise.all([createClient(), userNow()]);
   return { usesLeft: await aiUsesLeft(supabase, today) };

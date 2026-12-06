@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { SkeletonRows } from "@/components/ui";
 import { GrowHeader } from "./grow-header";
 import { QueuedTargets } from "./queue";
+import { PaceNote } from "./pace-note";
 
 export const metadata: Metadata = { title: "Grow · Conexus" };
 
@@ -13,6 +14,9 @@ export default function GrowPage() {
     <div className="space-y-8">
       <GrowHeader current="queue" />
       <p className="text-[0.9375rem] text-muted">Send a request, then mark it here. It counts toward today&apos;s outreach.</p>
+      <Suspense fallback={null}>
+        <PaceNote />
+      </Suspense>
       <div className="card overflow-hidden">
         <Suspense fallback={<SkeletonRows rows={3} />}>
           <QueuedTargets />

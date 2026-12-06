@@ -21,7 +21,7 @@ const FEATURES: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: Mail,
     title: "Logs itself from your inbox",
-    body: "BCC your private Conexus address when you email someone, and the touch is logged and counted toward your goal.",
+    body: "Connect Gmail and every email with a contact is logged, and replies to your asks show up on Today. Conexus never reads what an email says.",
   },
   {
     icon: Upload,

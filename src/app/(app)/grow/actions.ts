@@ -93,7 +93,7 @@ export async function updateTarget(_prev: ActionResult | null, formData: FormDat
       if (target.status !== "queued" && target.status !== "requested") return failed("Already marked.");
       const contactId = await saveAsContact(supabase, target);
       if (!contactId) return failed("Couldn't save them as a contact. Try again.");
-      await supabase.from("targets").update({ status: "connected", contact_id: contactId }).eq("id", id);
+      await supabase.from("targets").update({ status: "connected", contact_id: contactId, connected_on: today }).eq("id", id);
       await supabase.rpc("bump_daily_log", { p_day: today, p_field: "accepts", p_delta: 1 });
       refresh();
       return done(`${target.full_name} accepted. They're now one of your contacts.`);

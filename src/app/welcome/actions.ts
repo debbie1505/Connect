@@ -9,7 +9,8 @@ import { quickAddSchema } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
 import { userNow } from "@/lib/user-day";
 
-export type StepState = { error: string } | null;
+/** done: setup is finished; the page then loads Today (see ActionForm). */
+export type StepState = { error: string } | { done: true } | null;
 
 async function signedIn() {
   const supabase = await createClient();
@@ -120,12 +121,15 @@ export async function addFirstPerson(_prev: StepState, formData: FormData): Prom
 // ─── Done ─────────────────────────────────────────────────────────────────────
 
 /** Finish (or skip) setup and go to Today. */
-export async function finishSetup(): Promise<void> {
+export async function finishSetup(): Promise<StepState> {
   const { supabase, userId } = await signedIn();
-  await finish(supabase, userId);
+  return finish(supabase, userId);
 }
 
-async function finish(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<never> {
-  await supabase.from("profiles").update({ onboarded_at: new Date().toISOString() }).eq("id", userId).is("onboarded_at", null);
-  redirect("/today");
+async function finish(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<StepState> {
+  const { error } = await supabase.from("profiles").update({ onboarded_at: new Date().toISOString() }).eq("id", userId).is("onboarded_at", null);
+  if (error) return { error: "Couldn't finish setup. Try again." };
+  // No redirect() here: the browser's router can reuse the app shell it fetched before setup was
+  // done, which sends it straight back to /welcome. The page does a full load of Today instead.
+  return { done: true };
 }

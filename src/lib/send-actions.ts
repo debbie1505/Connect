@@ -1,5 +1,6 @@
 "use server";
 
+import { recordStep } from "@/app/(app)/grow/followup-actions";
 import { z } from "zod";
 import { refresh } from "next/cache";
 import { done, failed, type ActionResult } from "@/lib/action-result";
@@ -14,7 +15,7 @@ import { updateTarget } from "@/app/(app)/grow/actions";
 const input = z.object({
   subject: z.enum(["contact", "target"]),
   id: z.uuid(),
-  purpose: z.string().regex(/^(check_in|note|(ask|thanks|congrats):[0-9a-f-]{36})$/),
+  purpose: z.string().regex(/^(check_in|note|(ask|thanks|congrats|welcome|chat):[0-9a-f-]{36})$/),
 });
 
 const form = (fields: Record<string, string>) => {
@@ -37,6 +38,12 @@ export async function markDraftSent(raw: unknown): Promise<ActionResult> {
 
   const supabase = await createClient();
   if (purpose.startsWith("congrats:")) return markCongratulated(supabase, id, purpose.slice("congrats:".length));
+  if (purpose.startsWith("welcome:") || purpose.startsWith("chat:")) {
+    const [kind, targetId] = purpose.split(":") as ["welcome" | "chat", string];
+    const { data: t } = await supabase.from("targets").select("id").eq("id", targetId).eq("contact_id", id).maybeSingle();
+    if (!t) return failed("Couldn't find that connection.");
+    return recordStep(targetId, kind === "welcome" ? "thanked" : "chat_invited");
+  }
 
   const [kind, askId] = purpose.split(":") as ["ask" | "thanks", string];
   const { data: ask } = await supabase

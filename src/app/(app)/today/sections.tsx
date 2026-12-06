@@ -77,21 +77,25 @@ export type AskRow = {
   follow_ups: number;
   next_action_on: string;
   deadline: string | null;
+  /** Set when Gmail saw them write back on this ask (DueAsks turns it into the user's local day). */
+  replied_at?: string | null;
   contact: ContactRef;
 };
 
 export async function DueAsks() {
-  const [supabase, { today }] = await Promise.all([createClient(), userNow()]);
+  const [supabase, { today, timeZone }] = await Promise.all([createClient(), userNow()]);
   const { data } = await supabase
     .from("asks")
-    .select("id, title, kind, status, follow_ups, next_action_on, deadline, contact:contacts(id, full_name, company)")
+    .select("id, title, kind, status, follow_ups, next_action_on, deadline, replied_at, contact:contacts(id, full_name, company)")
     .is("closed_at", null)
     .lte("next_action_on", addDays(today, 7))
     .order("next_action_on")
     .limit(30)
     .returns<AskRow[]>();
 
-  const due = (data ?? []).filter((a) => a.next_action_on <= today);
+  // The reply's day in the user's time zone, for "replied yesterday".
+  const local = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date(iso));
+  const due = (data ?? []).filter((a) => a.next_action_on <= today).map((a) => ({ ...a, replied_at: a.replied_at ? local(a.replied_at) : null }));
   return <DueList due={due} upcoming={(data ?? []).length - due.length} today={today} drafts={aiConfigured()} />;
 }
 
@@ -165,7 +169,13 @@ export function DueList({
                       <Deadline deadline={ask.deadline} today={today} />
                     </p>
                   )}
-                  <p className="mt-1.5 text-sm text-muted">
+                  {ask.replied_at && (
+                    <p className="mt-1.5 text-sm font-medium text-success-ink">
+                      {name.split(" ")[0]} replied by email {describeAgo(ask.replied_at, today)}. How did it go?
+                    </p>
+                  )}
+                  {!ask.replied_at && (
+<p className="mt-1.5 text-sm text-muted">
                     Next: {nextStepLabel(ask)}
                     {drafts && ask.contact && (
                       <>
@@ -177,7 +187,8 @@ export function DueList({
                     )}
                     {split.mark > 0 && <span className="block sm:inline"><span className="hidden sm:inline"> · </span>{waitText(ask, split.waited, split.mark)}</span>}
                   </p>
-                  <AskActions id={ask.id} status={ask.status} emphasis={i === 0} />
+)}
+                  <AskActions id={ask.id} status={ask.status} emphasis={i === 0} replied={!!ask.replied_at} />
                 </div>
               </li>
             </RowMotion>

@@ -16,6 +16,8 @@ test("a new user's first session, start to finish", async ({ page }) => {
     await page.getByLabel("Password", { exact: true }).fill(user.password);
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/welcome/);
+    // Let the page finish loading first: a click before then can be lost.
+    await page.waitForLoadState("networkidle");
     await page.getByRole("button", { name: "Skip setup" }).click();
     await expect(page).toHaveURL(/\/today/);
   });
@@ -32,13 +34,15 @@ test("a new user's first session, start to finish", async ({ page }) => {
     await page.getByLabel("Something to ask them?").selectOption("referral");
     await page.getByLabel(/What exactly/).fill("Referral for Software Engineer Intern");
     await page.getByRole("button", { name: "Add contact" }).click();
+    // Wait for the save to finish (its confirmation) before leaving the page.
+    await expect(page.locator('form [role="status"]').first()).toBeVisible();
     await page.goto("/today");
     await expect(page.getByText("Priya E2E").first()).toBeVisible();
   });
 
   await test.step("marking the ask sent counts toward the daily goal", async () => {
     await page.getByRole("button", { name: "I sent it" }).first().click();
-    await expect(page.getByText(/1 of \d+ sent today/)).toBeVisible();
+    await expect(page.getByText(/1 of \d+ sent today/).first()).toBeVisible();
   });
 
   await test.step("download your data includes the contact", async () => {

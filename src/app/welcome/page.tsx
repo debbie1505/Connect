@@ -13,7 +13,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getVillageState } from "@/lib/village";
 import { ImportForm } from "../(app)/contacts/import/import-form";
 import { ActionForm } from "./action-form";
-import { addFirstPerson, chooseFirstPeople, finishSetup, saveBasics, saveProfileStep } from "./actions";
+import { addFirstPerson, chooseFirstPeople, saveBasics, saveProfileStep } from "./actions";
+import { SkipSetup } from "./skip-setup";
 
 // First-run setup, one step per screen (?step=you|profile|network|people). Each step saves on
 // Continue and can be skipped; the last one puts real people on Today, so it isn't empty.
@@ -313,9 +314,7 @@ async function StepPeople() {
     .returns<PersonRow[]>();
 
   const skip = (
-    <button formAction={finishSetup} formNoValidate className="btn btn-ghost">
-      Skip and go to Today
-    </button>
+    <SkipSetup label="Skip and go to Today" className="btn btn-ghost" />
   );
 
   if (!people?.length) {

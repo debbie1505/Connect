@@ -6,6 +6,11 @@
       "schedule": "0 * * * *",
       "path": "/api/digest",
       "requestMethod": "POST"
+    },
+    "gmail-sync": {
+      "schedule": "30 * * * *",
+      "path": "/api/gmail-sync",
+      "requestMethod": "POST"
     }
   }
 }
