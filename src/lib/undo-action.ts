@@ -50,6 +50,23 @@ const undoSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("inbound_restore"), id: z.uuid() }),
   z.object({ kind: z.literal("job_change_restore"), id: z.uuid() }),
   z.object({ kind: z.literal("remove_ask"), id: z.uuid() }),
+  z.object({
+    kind: z.literal("company_restore"),
+    company: z.object({
+      id: z.uuid(),
+      name: z.string().min(1).max(120),
+      domain: z.string().max(253).nullable(),
+      why: z.string().max(300).nullable(),
+      created_at: z.iso.datetime({ offset: true }),
+    }),
+  }),
+  z.object({
+    kind: z.literal("followup"),
+    id: z.uuid(),
+    field: z.enum(["thanked_on", "chat_invited_on", "chatted_on", "followup_closed_on"]),
+    interaction_id: z.uuid().nullable(),
+    unbump_messages: z.number().int().min(0).max(1).optional(),
+  }),
   z.object({ kind: z.literal("contact_sort"), id: z.uuid(), cadence_days: z.number().int().min(1).max(365).nullable(), next_touch_on: day.nullable() }),
   z.object({ kind: z.literal("contact_touch"), id: z.uuid(), next_touch_on: day.nullable() }),
   z.object({
@@ -88,6 +105,13 @@ export async function undoAction(input: unknown): Promise<ActionResult> {
       break;
     case "remove_ask":
       ({ error } = await supabase.from("asks").delete().eq("id", u.id));
+      break;
+    case "company_restore":
+      ({ error } = await supabase.from("target_companies").insert(u.company));
+      break;
+    case "followup":
+      ({ error } = await supabase.from("targets").update({ [u.field]: null }).eq("id", u.id));
+      if (!error && u.interaction_id) await supabase.from("interactions").delete().eq("id", u.interaction_id);
       break;
     case "job_change_restore":
       ({ error } = await supabase.from("job_changes").update({ status: "new" }).eq("id", u.id).eq("status", "dismissed"));

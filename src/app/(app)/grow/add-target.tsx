@@ -15,13 +15,14 @@ const EMPTY: Fields = { full_name: "", company: "", role: "", linkedin_url: "", 
  * or type the details by hand. Both submit the same fields to addTarget.
  * `village`: the user has Village linked, so a pasted link fills in the rest.
  */
-export function AddTarget({ village }: { village: boolean }) {
+export function AddTarget({ village, prefill }: { village: boolean; prefill?: Partial<Fields> }) {
   const [state, action, pending] = useActionState<AddTargetState, FormData>(addTarget, { status: "idle" });
   // key: a fresh, empty form after each successful add; on error it keeps what the user typed.
   return (
     <AddTargetForm
       key={state.status === "success" ? state.message : "form"}
       village={village}
+      prefill={prefill}
       state={state}
       action={action}
       pending={pending}
@@ -31,16 +32,19 @@ export function AddTarget({ village }: { village: boolean }) {
 
 function AddTargetForm({
   village,
+  prefill,
   state,
   action,
   pending,
 }: {
   village: boolean;
+  prefill?: Partial<Fields>;
   state: AddTargetState;
   action: (fd: FormData) => void;
   pending: boolean;
 }) {
-  const initial: Fields = state.status === "error" ? { ...EMPTY, ...(state.values as Partial<Fields>) } : EMPTY;
+  const start: Fields = { ...EMPTY, ...prefill };
+  const initial: Fields = state.status === "error" ? { ...start, ...(state.values as Partial<Fields>) } : start;
   const [mode, setMode] = useState<Mode>(state.status === "error" && !initial.linkedin_url ? "manual" : "linkedin");
   const [f, setF] = useState<Fields>(initial);
   const [looked, setLooked] = useState<{ ok: boolean; text: string; url?: string } | null>(null);

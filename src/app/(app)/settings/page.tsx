@@ -18,6 +18,12 @@ import { DailyGoalForm } from "../today/sections";
 import { CopyField } from "@/components/copy-field";
 import { inboundConfigured, inboundDomain } from "@/lib/inbound-receive";
 import { logAddress } from "@/lib/inbound";
+import { disconnectGmail, syncGmailNow } from "@/lib/gmail/actions";
+import { googleConfigured } from "@/lib/gmail/google";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { Alert } from "@/components/form";
+import { describeAgo } from "@/lib/dates";
+import { userNow } from "@/lib/user-day";
 
 export const metadata: Metadata = { title: "Settings · Conexus" };
 
@@ -45,6 +51,17 @@ export default function SettingsPage({ searchParams }: PageProps<"/settings">) {
         >
           <Suspense fallback={<SkeletonRows rows={1} />}>
             <LogAddress />
+          </Suspense>
+        </Section>
+      )}
+      {googleConfigured() && (
+        <Section
+          id="gmail"
+          title="Gmail"
+          hint="Conexus reads who you email and when, and logs it on your contacts' timelines. No BCC, no typing."
+        >
+          <Suspense fallback={<SkeletonRows rows={1} />}>
+            <GmailSection searchParams={searchParams} />
           </Suspense>
         </Section>
       )}
@@ -222,6 +239,80 @@ async function LogAddress() {
         <li>We match people by email address. If we can&apos;t, the email waits on Today under &ldquo;Emails to sort&rdquo;.</li>
       </ul>
       <p className="text-sm text-muted">We keep the subject and addresses, not the message itself.</p>
+    </div>
+  );
+}
+
+const GMAIL_RESULT: Record<string, { tone: "success" | "error"; text: string }> = {
+  connected: { tone: "success", text: "Gmail connected. Your last 30 days are being read now: refresh in a minute to see them on timelines." },
+  denied: { tone: "error", text: "Gmail wasn't connected: Google says access was declined." },
+  scope: { tone: "error", text: "Gmail wasn't connected: tick “View your email message metadata” on Google's screen, then try again." },
+  error: { tone: "error", text: "Couldn't connect Gmail. Try again." },
+  off: { tone: "error", text: "Gmail isn't set up on this server yet." },
+};
+
+async function GmailSection({ searchParams }: Pick<PageProps<"/settings">, "searchParams">) {
+  const supabase = await createClient();
+  const [sp, { data: auth }, { today, timeZone }] = await Promise.all([searchParams, supabase.auth.getClaims(), userNow()]);
+  const admin = createAdminClient();
+  const { data: acct } =
+    admin && auth?.claims.sub
+      ? await admin.from("google_accounts").select("email, synced_at, last_error").eq("user_id", auth.claims.sub).maybeSingle()
+      : { data: null };
+  const result = typeof sp.gmail === "string" ? GMAIL_RESULT[sp.gmail] : undefined;
+
+  return (
+    <div className="flex max-w-xl flex-col gap-4">
+      {result && <Alert tone={result.tone}>{result.text}</Alert>}
+      {acct ? (
+        <>
+          <div className="text-[0.9375rem]">
+            <p>
+              Connected as <span className="font-medium">{acct.email}</span>.
+            </p>
+            <p className="text-sm text-muted">
+              {acct.synced_at
+                ? `Last checked ${describeAgo(new Date(acct.synced_at).toLocaleDateString("en-CA", { timeZone }), today)}. Checks every hour and when you open Today.`
+                : "Reading your last 30 days now."}
+            </p>
+          </div>
+          {acct.last_error && <Alert tone="error">{acct.last_error}</Alert>}
+          <div className="flex flex-wrap gap-2">
+            <RowForm action={syncGmailNow} motion={false}>
+              <SubmitButton pendingLabel="Checking…" className="btn">
+                Check now
+              </SubmitButton>
+            </RowForm>
+            {acct.last_error && (
+              <a href="/auth/google/start" className="btn">
+                Connect again
+              </a>
+            )}
+            <RowForm action={disconnectGmail} motion={false}>
+              <SubmitButton pendingLabel="Disconnecting…" className="btn btn-ghost">
+                Disconnect
+              </SubmitButton>
+            </RowForm>
+          </div>
+        </>
+      ) : (
+        <>
+          <ul className="list-disc space-y-1 pl-5 text-sm">
+            <li>Emails you send to a contact are logged and count toward your daily goal.</li>
+            <li>When someone with an open ask replies, Today asks you how it went, and follow-up reminders stop.</li>
+            <li>Contacts are matched by email address. Everyone else is ignored.</li>
+          </ul>
+          <p className="text-sm text-muted">
+            Conexus sees only senders, recipients, subjects and dates, never what an email says. Disconnect at any time.
+          </p>
+          <div>
+            {/* A plain link: the browser goes to Google's consent screen and back. */}
+            <a href="/auth/google/start" className="btn btn-primary">
+              Connect Gmail
+            </a>
+          </div>
+        </>
+      )}
     </div>
   );
 }

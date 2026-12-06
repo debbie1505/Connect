@@ -93,6 +93,8 @@ export async function updateAsk(_prev: ActionResult | null, formData: FormData):
       follow_ups: next.follow_ups,
       next_action_on: next.next_action_on,
       closed_at: next.closed ? new Date().toISOString() : null,
+      // Acting on the ask settles any reply Gmail flagged; a later reply flags it again.
+      replied_at: null,
     })
     .eq("id", id);
   if (error) {

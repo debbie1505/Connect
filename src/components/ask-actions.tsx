@@ -12,9 +12,26 @@ export const primaryBtn = "btn btn-primary";
  * `emphasis`: only the most urgent row on a screen gets the filled button; the rest stay outlined,
  * so one thing reads as "do this next".
  */
-export function AskActions({ id, status, emphasis = true }: { id: string; status: AskStatus; emphasis?: boolean }) {
+export function AskActions({ id, status, emphasis = true, replied = false }: { id: string; status: AskStatus; emphasis?: boolean; replied?: boolean }) {
   const open = status !== "planned";
   const main = emphasis ? primaryBtn : smallBtn;
+  // They wrote back (Gmail): the question is how it went, not whether to follow up.
+  if (open && replied) {
+    return (
+      <RowForm action={updateAsk} className="mt-4 flex flex-wrap items-center gap-2">
+        <input type="hidden" name="id" value={id} />
+        <SubmitButton name="op" value="won" pendingLabel="Saving…" className={main}>
+          They said yes
+        </SubmitButton>
+        <SubmitButton name="op" value="declined" pendingLabel="Saving…" className={`${smallBtn} btn-ghost`}>
+          No luck, close it
+        </SubmitButton>
+        <SubmitButton name="op" value="followed_up" pendingLabel="Saving…" className={smallBtn}>
+          Still talking
+        </SubmitButton>
+      </RowForm>
+    );
+  }
   return (
     <RowForm action={updateAsk} className="mt-4 flex flex-wrap items-center gap-2">
       <input type="hidden" name="id" value={id} />

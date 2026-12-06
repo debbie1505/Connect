@@ -1,6 +1,7 @@
 import { ArrowLeft, ExternalLink } from "@/components/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HistoryForm } from "./history-form";
 import { ImportForm } from "./import-form";
 
 export const metadata: Metadata = { title: "Import from LinkedIn · Conexus" };
@@ -34,12 +35,13 @@ export default function ImportPage() {
             .
           </li>
           <li>
-            Choose <strong>“Want something in particular?”</strong>, tick <strong>Connections</strong>, and click{" "}
-            <strong>Request archive</strong>.
+            Choose <strong>“Want something in particular?”</strong>, tick <strong>Connections</strong>,{" "}
+            <strong>Messages</strong> and <strong>Invitations</strong>, and click <strong>Request archive</strong>.
           </li>
           <li>LinkedIn emails you a download link, usually within 10 minutes.</li>
           <li>
-            Download and unzip it. The file you need is <strong>Connections.csv</strong>.
+            Download and unzip it. You need <strong>Connections.csv</strong>, and for step 3,{" "}
+            <strong>messages.csv</strong> and <strong>Invitations.csv</strong>.
           </li>
         </ol>
         <p className="mt-3 text-xs text-muted">
@@ -52,6 +54,17 @@ export default function ImportPage() {
         <h2 className="section-title">2. Upload it here</h2>
         <div className="mt-4">
           <ImportForm />
+        </div>
+      </section>
+
+      <section className="card p-5">
+        <h2 className="section-title">3. Add your LinkedIn history (optional)</h2>
+        <p className="mt-1 text-sm text-muted">
+          Fill in who you&apos;ve messaged and when, so check-in reminders start from your real last conversation, not
+          from today.
+        </p>
+        <div className="mt-4">
+          <HistoryForm />
         </div>
       </section>
     </div>

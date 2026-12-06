@@ -13,6 +13,10 @@ export type Undo =
   | { kind: "inbound_restore"; id: string }
   /** Bring a dismissed job change back to "New jobs". */
   | { kind: "job_change_restore"; id: string }
+  /** Take back a step after someone accepted (thanked, invited to chat, chatted, closed). */
+  | { kind: "followup"; id: string; field: "thanked_on" | "chat_invited_on" | "chatted_on" | "followup_closed_on"; interaction_id: string | null; unbump_messages?: number }
+  /** Put back a target company that was removed. */
+  | { kind: "company_restore"; company: { id: string; name: string; domain: string | null; why: string | null; created_at: string } }
   /** Take back an ask that was just added. */
   | { kind: "remove_ask"; id: string }
   | { kind: "contact_sort"; id: string; cadence_days: number | null; next_touch_on: string | null }

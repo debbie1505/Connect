@@ -33,7 +33,11 @@ export type Purpose =
   | { kind: "ask"; ask: AskContext }
   | { kind: "thanks"; ask: AskContext }
   | { kind: "note" }
-  | { kind: "congrats"; change: JobChangeContext };
+  | { kind: "congrats"; change: JobChangeContext }
+  /** Just accepted the user's request (Grow → Connected). */
+  | { kind: "welcome" }
+  /** Connected and thanked: ask for a short chat. */
+  | { kind: "chat" };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -128,6 +132,10 @@ function purposeInstruction(purpose: Purpose): string {
       const before = [clip(change.old_role, 100), clip(change.old_company, 100)].filter(Boolean).join(" at ");
       return `They just started a new job: ${now}${before ? ` (before: ${before})` : ""}. Write a short, genuine congratulations. If the history gives something specific, connect it. Don't ask for anything. 30 to 70 words.`;
     }
+    case "welcome":
+      return "They just accepted the user's LinkedIn connection request. Write a short thank-you for connecting. If how the user found them or why they reached out is given, mention it in one line. Don't ask for anything. 25 to 60 words.";
+    case "chat":
+      return "They connected recently and the user has already thanked them. Ask for a 15 to 20 minute chat to learn about their work, tied to why the user reached out if that's given. Make it easy to say no, and offer to fit their schedule. 40 to 90 words.";
     case "note":
       return `Write the note for a LinkedIn connection request. Say who the user is and why they'd like to connect, using the reason given if there is one. Hard limit: ${CONNECTION_NOTE_MAX} characters, spaces included. Aim for about 250.`;
     case "ask": {

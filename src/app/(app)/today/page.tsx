@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Section, SkeletonRows } from "@/components/ui";
 import { EmailsToSort } from "./emails-to-sort";
+import { GmailAutoSync } from "./gmail-auto-sync";
 import { NewJobs } from "./new-jobs";
 import { SortNetwork } from "./sort-network";
 import { WhereToStart } from "./where-to-start";
@@ -64,6 +65,9 @@ export default function TodayPage() {
         </Suspense>
       </Section>
 
+      <Suspense fallback={null}>
+        <GmailAutoSync />
+      </Suspense>
       <Suspense fallback={null}>
         <NewJobs />
       </Suspense>

@@ -40,7 +40,7 @@ const fail = (message: string, remaining?: number): AiState => ({ status: "error
 const DraftInput = z.object({
   subject: z.enum(["contact", "target"]),
   id: z.uuid(),
-  purpose: z.string().regex(/^(check_in|note|(ask|thanks|congrats):[0-9a-f-]{36})$/),
+  purpose: z.string().regex(/^(check_in|note|(ask|thanks|congrats|welcome|chat):[0-9a-f-]{36})$/),
   extra: z.string().max(EXTRA_MAX).optional().default(""),
 });
 
@@ -70,6 +70,12 @@ export async function draftMessage(_prev: AiState, formData: FormData): Promise<
       purpose = { kind: "check_in" };
     } else if (rawPurpose === "note") {
       return fail("That kind of message isn't available here.", left);
+    } else if (rawPurpose.startsWith("welcome:") || rawPurpose.startsWith("chat:")) {
+      const [kind, targetId] = rawPurpose.split(":") as ["welcome" | "chat", string];
+      // The connection must be this contact's.
+      const { data: t } = await supabase.from("targets").select("id").eq("id", targetId).eq("contact_id", id).maybeSingle();
+      if (!t) return fail("Couldn't find that connection.", left);
+      purpose = { kind };
     } else if (rawPurpose.startsWith("congrats:")) {
       const { data: change } = await supabase
         .from("job_changes")

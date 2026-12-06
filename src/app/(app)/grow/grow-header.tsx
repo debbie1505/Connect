@@ -3,13 +3,16 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PageHeader, Tabs, type TabItem } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
+import { followupsDue } from "./followups";
 
-export type GrowView = "queue" | "sent" | "connected" | "find";
+export type GrowView = "queue" | "sent" | "connected" | "companies" | "progress" | "find";
 
 const VIEWS: { view: GrowView; href: string; label: string; status?: "queued" | "requested" }[] = [
   { view: "queue", href: "/grow", label: "To reach", status: "queued" },
   { view: "sent", href: "/grow/sent", label: "Request sent", status: "requested" },
   { view: "connected", href: "/grow/connected", label: "Connected" },
+  { view: "companies", href: "/grow/companies", label: "Companies" },
+  { view: "progress", href: "/grow/progress", label: "Progress" },
 ];
 
 /** Title, "Add someone", and the Grow tabs. Counts stream in; the tabs work without them. */
@@ -44,6 +47,8 @@ async function CountedTabs({ current }: { current: GrowView }) {
   const supabase = await createClient();
   const counts = await Promise.all(
     VIEWS.map(async (v) => {
+      // Connected: new connections still waiting for a thank-you.
+      if (v.view === "connected") return (await followupsDue()) || null;
       if (!v.status) return null;
       const { count } = await supabase.from("targets").select("id", { count: "exact", head: true }).eq("status", v.status);
       return count;
